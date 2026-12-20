@@ -64,7 +64,9 @@ function launch(u){
 }
 function isFast(f){return f.species==='rush'&&(voice()?[1,3].includes(f.row):f.row===2)}
 function specialUpdate(f,dt){
+ if(f.k==='strep')return chainSpeed(f);
  if(f.k!=='special')return 1;
+ if(crypt&&f.species==='fork'){takeFork(f);return 1}
  if(f.species==='flakes'){
   const col=xs.findIndex(x=>x+91>f.x);
   if(col!==f.prior){addBlock(f.row,f.prior);f.prior=col}
@@ -134,7 +136,7 @@ function spawn(row,k,col=4){
  if(type==='junction'){k='t';col=joint()}
  const fixed=k==='t';
  if(fixed&&foes.some(f=>f.row===row&&f.col===col&&f.k==='t'))return;
- const f={species:type,k,row,col,turn:crypt&&type==='fork'?col:row===4?3:row+1,prior:4,x:fixed?xs[col]:type==='flakes'?xs[4]:1580,born:time,hp:life[k],max:life[k],res:0,deadline:time+12,hit:-10};
+ const f={species:type,k,row,col,origin:row,leg:0,turn:crypt&&type==='fork'?col:row===4?3:row+1,prior:4,x:fixed?xs[col]:type==='flakes'?xs[4]:1580,born:time,hp:life[k],max:life[k],res:0,deadline:time+12,hit:-10};
  foes.push(f);
  if(type==='flakes')addBlock(row,4);
  if(type==='lobber')specialUpdate(f,0);
@@ -195,7 +197,7 @@ function place(x,y){
  }
  if(sel===10){
   if(!carrier){
-   if(!u||[0,7].includes(u.i))return tell('先点一名免疫细胞。');
+   if(!u||[0,7,15].includes(u.i))return tell('先点一名免疫细胞。');
    carrier=u;return tell('再点一个空格完成转移。')
   }
   if(u||block)return tell('请找一个没有碎屑的空格。');
@@ -240,6 +242,8 @@ function update(dt){
   if(u.due>time||u.mute>time||!period[u.i])continue;
   const x=xs[u.col],y=ys[u.row];
   if(u.i===0){makeCoin(x,y);u.last=time;u.due=time+9;continue}
+  if(u.i>=15){cryptAction(u,x,y);continue}
+  const fold=xs[crypt?gateCols().at(-1):3];
   const near=v=>Math.abs(v.row-u.row)<=1&&Math.abs(v.col-u.col)<=1;
   const f=foes.filter(f=>{
    if(f.res>=f.hp||nodeMode()&&nodeKeeper(f)&&!f.arrival)return false;
@@ -247,7 +251,7 @@ function update(dt){
    if(u.i===8)return f.k==='t'&&f.col===u.col&&near(f);
    if(f.row!==u.row)return false;
    if(u.i===3)return f.k==='t'&&near(f);
-   return f.k!=='t'&&f.x>x&&!(f.species==='lobber'&&!f.sent)&&!(biome===2&&x<xs[3]&&f.x>xs[3]&&!(crypt&&gear.row===u.row&&gear.until>time))
+   return f.k!=='t'&&f.x>x&&!(f.species==='lobber'&&!f.sent)&&!(biome===2&&x<fold&&f.x>fold&&!(crypt&&gear.row===u.row&&gear.until>time))
   }).sort((a,b)=>u.i===1||u.i===9?a.x-b.x:a.deadline-b.deadline)[0];
   let acted=false;
   if(u.i===9&&blocks.some(near)){
@@ -287,6 +291,7 @@ function update(dt){
     const step=Math.min(dt,f.pushTime),dx=f.push*step/f.pushTime;
     f.x+=dx;f.push-=dx;f.pushTime-=step;continue
    }
+   if(f.held>time)continue;
    const speed=nodeHP[f.k]?nodeSpeed(f):specialUpdate(f,dt);
    const wall=blocking(f);
    if(wall){if(!wall.breakAt)wall.breakAt=time+4}
