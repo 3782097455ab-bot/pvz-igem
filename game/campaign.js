@@ -47,7 +47,7 @@ let stage=0,cleared=0,localOK=true,award=-1,awaitCard=false,flashAt=-10;
 const progressKey='epiwatch.story.v1';
 try{const n=Number(localStorage.getItem(progressKey));if(Number.isInteger(n)&&n>=0&&n<=19)cleared=n}catch{localOK=false}
 const owned=i=>!prizes.includes(i)||prizes.indexOf(i)<cleared;
-const usable=i=>nodeMode()?nodeDeck.includes(i)&&(i<13||(nodePractice?prizes.indexOf(i)<stage-1:owned(i))):i<13&&(!stage||owned(i));
+const usable=i=>crypt?cryptRoster.includes(i)&&crypt.n>=(i===15?3:i===16?6:1):nodeMode()?nodeDeck.includes(i)&&(i<13||(nodePractice?prizes.indexOf(i)<stage-1:owned(i))):i<13&&(!stage||owned(i));
 const needT=()=>waves[biome].some(([,list])=>list.some(e=>e[2]==='t'||biome===4&&e[2]==='special'));
 const slots=()=>crypt?crypt.ids.length:stage?chapters[stage-1][1].length:capacity[biome];
 const label=()=>crypt?'试验 3-'+crypt.n+'  '+crypt.title:stage?(nodeMode()&&nodePractice?'练习 ':'')+levelNo(stage)+'  '+chapters[stage-1][0]:maps[biome]+'  ·  自由挑战';

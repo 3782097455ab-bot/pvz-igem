@@ -23,7 +23,7 @@ function terrainArt(){
  }else if(biome===1){
   ['T 区','交界','滤泡'].forEach((s,j)=>txt(c,s,xs[j],161,23,'#ccfff0',6));
  }else if(biome===2){
-  if(crypt)cryptField();
+  if(crypt){cryptField();return}
   dashed(xs[3],213,xs[3],835);
   ys.forEach((y,i)=>{ring(c,xs[3],y,27,'#5d2c68',10);ring(c,xs[3],y,25,'#fff2ac',4)});
   txt(c,'岔口',xs[3],163,26,'#fff7ae',6)
@@ -99,7 +99,8 @@ function battle(){
  }
  for(const u of units){
   const x=xs[u.col],y=ys[u.row],d=time-u.last,id=deck[u.i][2];
-  if(u.i===7){
+  if(u.i>=15)cryptPortrait(u.i,x,y,120,time,d,u.face);
+  else if(u.i===7){
    fieldArt(c,7,x,y,165,time,'battle',u.breakAt?Math.max(0,4+time-u.breakAt):0);
    if(u.breakAt)txt(c,Math.ceil(u.breakAt-time)+'s',x+61,y+34,24,'#fff',6)
   }else actor(c,id,x,y+(u.i===0?-9:3),time+u.row,d<.72?'act':'idle',d/.72,ys.length===6?.72:.9,true,true);
@@ -122,7 +123,12 @@ function battle(){
  hazardArt();
  for(const f of foes)if(f.k!=='t'){
   const y=enemyY(f);
-  if(nodeHP[f.k])nodeFoe(f,y);
+  if(f.k==='strep'){
+   const charging=f.wind&&!f.spent;
+   cryptPortrait('strep',f.x,y,130,time,charging?time-f.wind:10);
+   if(charging)txt(c,time-f.wind<1.6?'蓄力中':'冲刺',f.x,y-55,21,'#ffeb87',5)
+  }
+  else if(nodeHP[f.k])nodeFoe(f,y);
   else if(f.k==='f')bannerActor(c,f.x,y,time,'act',time%1.6/1.6,.87);
   else if(f.species){
    const age=time-f.born;
@@ -134,14 +140,17 @@ function battle(){
    pic(c,f.species,f.x,y+3+Math.sin(5*age)*3,148,148,0,frame)
   }
   else packArt(f.x,y,145,f.k==='g'?Math.ceil(f.hp/15):1,time+f.row*.4,time-f.hit<.23);
+  if(f.held>time)drawTether(f,y);
   if(f.hp<f.max){
    panel(c,f.x-42,y+44,84,10,5,'#402536');
    panel(c,f.x-42,y+44,84*f.hp/f.max,10,5,'#ffad40','',0)
   }
   if(f.k==='special'){
-   const title={flakes:'带屑',lobber:f.sent?'已投球':'后排干扰',fork:f.bound?'原路前进':f.switched?'已换路':'转至 '+(f.turn+1)+' 路',rush:fieldHit(f)?'黏附中':isFast(f)?'冲刺':'蓄力'}[f.species];
+   const title={flakes:'带屑',lobber:f.sent?'已投球':'后排干扰',fork:forkTag(f),rush:fieldHit(f)?'黏附中':isFast(f)?'冲刺':'蓄力'}[f.species];
    const tx=Math.max(f.x,65);
-   panel(c,tx-62,y-78,124,27,13,'#452352');txt(c,title,tx,y-64,18,'#fff5ba');
+   const redirect=crypt&&f.species==='fork'&&!f.bound&&f.leg<gateCols().length;
+   panel(c,tx-62,y-75,124,30,13,redirect?(f.leg?'#075867':'#822f1f'):'#452352');
+   txt(c,title,tx,y-59,20,redirect&&f.leg?'#98fff3':'#fff5ba');
    if(f.species==='lobber'&&!f.sent&&f.target&&units.includes(f.target)){
     const u=f.target,x=xs[u.col],p=clamp((time-f.born-1.45)/2.55);
     const covered=nearbyHelper(u,true);

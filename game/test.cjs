@@ -3,9 +3,9 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const txtFile=f=>fs.readFileSync(f,'utf8');
 const source=['drawing.js','flag.js','motion.js','arena.js','waves.js','friends.js','loadout.js','campaign.js','display.js','screens.js','library.js','combat.js','special.js','node-chapter.js','node-art.js','crypt.js','game.js'].map(txtFile).join('\n');
 const els={};function el(id){return {textContent:'',style:{},classList:{toggle(){},remove(){},add(){}},append(){},firstChild:{getContext:()=>createCanvas(440,254).getContext('2d')},getContext:()=>createCanvas(id==='#world'?1672:960,id==='#world'?941:540).getContext('2d')}}
-let seed=Number(process.argv.find(a=>a.startsWith('--seed='))?.slice(7)||77);const rng=Object.create(Math);rng.random=()=>((seed=seed*16807%2147483647)/2147483647);const scope={write:(f,b)=>fs.writeFileSync(f,b),trial:process.argv.includes('--crypt'),sweep:process.argv.includes("--sweep"),reseed:n=>{seed=n},Math:rng,capture:process.argv.includes('--capture'),elCanvas:(w,h)=>createCanvas(w,h).getContext("2d"),localStorage:{getItem(k){return this[k]||null},setItem(k,v){this[k]=v}},document:{addEventListener(){},querySelector:s=>els[s]??=el(s),createElement:s=>el(s),querySelectorAll:()=>[]},Image:class{async decode(){const m=await loadImage(this.src);this.im=m}},requestAnimationFrame:()=>{},window:{},console,save:(c,f)=>fs.writeFileSync(f+'.png',c.canvas.toBuffer('image/png')),assert,atlas:{}};
+let seed=Number(process.argv.find(a=>a.startsWith('--seed='))?.slice(7)||77);const rng=Object.create(Math);rng.random=()=>((seed=seed*16807%2147483647)/2147483647);const scope={clip:async frames=>require('sharp')(frames,{join:{animated:true}}).gif({delay:80,loop:0,effort:3}).toFile('第三章-图鉴动效.gif'),buf:g=>g.canvas.toBuffer('image/png'),write:(f,b)=>fs.writeFileSync(f,b),trial:process.argv.includes('--crypt'),sweep:process.argv.includes("--sweep"),reseed:n=>{seed=n},Math:rng,capture:process.argv.includes('--capture'),elCanvas:(w,h)=>createCanvas(w,h).getContext("2d"),localStorage:{getItem(k){return this[k]||null},setItem(k,v){this[k]=v}},document:{addEventListener(){},querySelector:s=>els[s]??=el(s),createElement:s=>el(s),querySelectorAll:()=>[]},Image:class{async decode(){const m=await loadImage(this.src);this.im=m}},requestAnimationFrame:()=>{},window:{},console,save:(c,f)=>fs.writeFileSync(f+'.png',c.canvas.toBuffer('image/png')),assert,atlas:{}};
 vm.runInNewContext(source+`
-ready.then(()=>{
+ready.then(async()=>{
  for(const k in imgs)imgs[k]=imgs[k].im;
 
 const shot=name=>{render();if(capture)save(c,name)};
@@ -76,6 +76,10 @@ function play(m,k){
   if(sel>=0)handClick(sel);
   for(const u of units.filter(u=>u.i===1&&u.charge<=time&&!(m===1&&nearbyHelper(u,true))&&foes.some(f=>f.row===u.row&&f.k!=='t'&&f.hp>f.res&&f.x>xs[u.col])))place(xs[u.col],ys[u.row]);
   for(const f of foes.filter(f=>f.k!=='t'&&f.hp>f.res)){
+   if(crypt&&f.x>1000&&f.x<1460){
+    if(f.k==='strep'&&readyCard(16)&&atp>=75&&!units.some(u=>u.row===f.row&&u.i===16))use(16,4,f.row);
+    if(readyCard(15)&&atp>=100&&!units.some(u=>u.i===15&&Math.abs(u.row-f.row)<=1))use(15,5,f.row)
+   }
    if(f.species==='fork'&&f.x>785&&f.x<1010&&readyCard(6)&&!fieldHit(f))use(6,3,f.row);
    if((f.k==='g'||f.species==='rush')&&f.x>900&&f.x<1190&&readyCard(6)&&!fieldHit(f)&&m!==4)use(6,4,f.row);
    if(f.k==='g'&&f.x<1060&&f.x>860&&!fieldHit(f)&&readyCard(7))use(7,3,f.row);
@@ -97,19 +101,50 @@ function play(m,k){
 }
 if(trial){
  const results=[],saved=cleared;
+ if(capture){
+  const frames=[],g=elCanvas(828,420);entered=animTime;
+  for(let i=0;i<48;i++){
+   animTime=entered+i*.08;
+   panel(c,0,0,1656,840,0,'#0c3946','',0);
+   for(let j=0;j<6;j++){
+    const x=282+j%3*546,y=186+Math.floor(j/3)*410;
+    c.save();c.beginPath();c.roundRect(x-264,y-170,528,393,22);c.clip();
+    c.drawImage(imgs.m3,x-268,y-170,683,394);c.fillStyle='#ffe4bb6e';c.fillRect(x-264,y-170,528,393);
+    showItem(j<2?0:j===2?1:2,[15,16,'strep',2,3,4][j],x,y-8,309,true);
+    panel(c,x-264,y+143,528,80,0,'#154c57','',0);
+    txt(c,['黏液网','中性粒细胞','A 群链球菌','ATP','隐窝探灯','回流球囊'][j],x,y+184,39,'#fff1b3');
+    c.restore()
+   }
+   g.drawImage(c.canvas,0,0,828,420);frames.push(buf(g))
+  }
+  await clip(frames)
+ }
+ const savedPage=page;showBook('home');tab=1;detail=16;shot('第三章-敌人图鉴');
+ tab=0;detail=15;shot('第三章-出战图鉴');
+ tab=2;for(const id of [2,3,4]){detail=id;render();animTime+=.4;render()}
+ go(savedPage);
  cryptMenu();shot('第三章-试验场');clickAt(367,550);assert.equal(crypt.n,7);
  render();clickAt(781,840);assert.equal(phase,'plan');start();render();
- script=[[60,0,'p']];spawn(1,'special',2);foes[0].x=782;sim(.2);assert.equal(foes[0].row,2);
- clickAt(522,160);assert.equal(gear.pick,1);clickAt(413,522);assert.equal(atp,175);
- sim(.5);assert(foes[0].x>900);clickAt(300,162);clickAt(379,522);assert.equal(gear.row,2);
- sim(3);assert.equal(foes[0].row,2);assert.equal(gear.used[1],1);assert.equal(gear.used[0],1);
- openPicker();preset(0);confirmDeck();for(const [,x,y] of crypt.spots)place(xs[x],ys[y]);
+ script=[[60,0,'p']];spawn(1,'special',3);const runner=foes[0];runner.x=1163;
+ sim(.2);assert.equal(runner.row,3);assert.equal(runner.turn,1);assert.match(forkTag(runner),/回 2/);
+ clickAt(522,160);assert.equal(gear.pick,1);clickAt(413,656);assert.equal(atp,175);
+ sim(.5);assert(runner.x>1300);clickAt(300,162);clickAt(379,522);assert.equal(gear.row,2);
+ sim(3);assert.equal(runner.row,3);assert.equal(gear.used[1],1);assert.equal(gear.used[0],1);
+ sim(4);assert.equal(runner.row,1);assert.equal(runner.leg,2);
+ runner.x=1230;sim(6);assert.equal(runner.leg,2);assert.equal(runner.row,1);
+ spawn(1,'special',3);const sealed=foes.at(-1);sealed.x=1164;fields.push({slow:true,row:1,col:5,until:time+1});
+ sim(.3);assert(sealed.bound);assert.equal(sealed.row,1);
+ spawn(2,'strep');const b=foes.at(-1);b.x=1159;sim(.3);assert(b.wind);
+ units.push(newUnit(15,5,3));sim(.3);assert(b.held>time&&b.spent);
+ units.push(newUnit(16,4,2));sim(.6);assert(!b.hp);
+ for(let i=0;i<2;i++){enterCrypt(i?6:4);preset(0);shot('第三章-选卡');confirmDeck();start();sim(7.8);shot(i?'第三章-菌链':'第三章-折返')}
+ enterCrypt(7);openPicker();preset(0);confirmDeck();for(const [,x,y] of crypt.spots)place(xs[x],ys[y]);
  start();sim(5.3);render();clickAt(320,164);clickAt(405,389);shot('第三章-隐窝实战');
  go('home');assert(!crypt);assert.equal(waves[2],cryptBase[0]);
  measuring=true;
  const unchanged=localStorage[progressKey];
  for(const d of cryptPlan){
-  for(const [,events] of d.rounds)assert(events.every(e=>e[2]!=='special'||(e[3]>=0&&e[3]<5&&Math.abs(e[3]-e[1])===1)));
+  for(const [,events] of d.rounds)assert(events.every(e=>e[2]!=='special'||(e[3]>=0&&e[3]<5&&[1,2].includes(Math.abs(e[3]-e[1])))));
   for(delay of [.75,1.5])for(useTools of [false,true]){
    const group=[];
    for(let j=1;j<=20;j++){
@@ -124,13 +159,13 @@ if(trial){
  const lines=['# 第三章试验场 · 腭扁桃体隐窝','','[进入试验场](index.html#crypt) · [布局](第三章-试验场.png) · [实战](第三章-隐窝实战.png)','',
  '这九关独立于主线，沿用五路八列和七张出战卡。先点推荐阵容，再点虚线框。3-10 留给主创。','',
  '第一章用局部裂口、红格和破膜倒计时练习识别目标。第二章扩到四、五、六路，同时接收抗原、接应信使和处理凋亡细胞。第三章收回五路，玩家要判断同一条路上的下一颗会转去哪里。沿用各章的末波预警，旗手出发后多路进场。','',
- '每行从右侧第 8 列进入。第 4 列遮挡后排直射，箭头颗粒在这里转向相邻路。可以抛射追踪，也可以提前用黏膜 IgA 阻止换路。第 4 列驻留 T 负责纵向红格，巨噬细胞可以守弯和清理凋亡细胞。','',
- '## 两件工具','','工具按钮位于卡槽下方，开战后点工具再点一路，不占出战卡槽。它们是虚构的场景操作。',...toolBook.slice(3).map(([name,tip])=>'- **'+name+'**　'+tip),'',
+ '每行从右侧第 8 列进入。靠左的岔口会遮挡后排直射。3-1～3-3 在第 4 列单次换路，3-4 起在金色岔口绕行，再在青色岔口回到原路。3-8 与 3-9 仅在波间换位。可以抛射追踪，也可以提前用黏膜 IgA 阻止换路。第 4 列驻留 T 负责纵向红格，巨噬细胞可以守弯和清理凋亡细胞。','',
+ '## 两位伙伴和一种细菌','','3-3 起提供黏液网，3-5 首次出现 A 群链球菌，3-6 起提供中性粒细胞。三者对应独立的口咽防御演练，菌链冲刺和群攻都是游戏规则。',...deck.slice(15).map(([name,price,,desc])=>'- **'+name+'**　'+price+' ATP。'+desc),'- **A 群链球菌**　'+threats.strep[1],'','## 两件工具','','工具按钮位于卡槽下方，开战后点工具再点一路，不占出战卡槽。它们是虚构的场景操作。',...toolBook.slice(3).map(([name,tip])=>'- **'+name+'**　'+tip),'',
  '## 节奏与布阵','','开战第 6 秒开始，每 8 秒掉 25 ATP。线粒体每 9 秒产一枚。清波后补 25 ATP，留 5 秒补阵。下表为基准时间，小病毒可能前后浮动 0.55 秒，首波固定。三颗团可换为两颗错开的单体。'];
  for(const d of cryptPlan){
   lines.push('','### 3-'+d.n+' '+d.title,'',d.tip,'','初始 '+d.atp+' ATP。'+d.ids.map(i=>deck[i][0]).join('、')+'。','',
   '建议站位　'+d.spots.map(([i,x,y])=>deck[i][0]+' '+(y+1)+' 路 '+(x+1)+' 列').join('，')+'。','');
-  for(const [name,events] of d.rounds)lines.push('- **'+name+'**　'+events.map(([s,r,k,a])=>s+' 秒 '+(r+1)+(k==='special'?'→'+(a+1)+' 路': ' 路 '+shortNames[k])).join(' / '))
+  for(const [index,[name,events]] of d.rounds.entries())lines.push('- **'+name+'**（第 '+gateCols(d.n,index).map(v=>v+1).join(' → ')+' 列）　'+events.map(([s,r,k,a])=>s+' 秒 '+(r+1)+(k==='special'?'→'+(a+1)+(d.n>=4?'→'+(r+1):'')+' 路': ' 路 '+shortNames[k])).join(' / '))
  }
  lines.push('','## 同波次对照','','每组 20 个种子，30 帧每秒，决策间隔按帧取整。脚本可在一次决策里完成多次操作。使用工具时有射手就照亮远端目标，敌人接近且有余量才推回。两组使用相同阵容，时间、剩余医生和使用次数只计胜局。结果衡量脚本表现，不能换算为真人胜率。','','|关卡|间隔秒|工具|通过 / 20|秒|剩余医生|探灯次数|球囊次数|首个失守原因|','|---|---:|---|---:|---|---|---|---|---|');
  for(const [n,gap,tools,...rest] of results)lines.push('|3-'+[n,gap,tools?'开':'关',...rest].join('|')+'|');

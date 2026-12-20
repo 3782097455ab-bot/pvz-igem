@@ -6,7 +6,8 @@ const hints=['它从第 5 列出发，沿途留下碎屑。巨噬细胞可以边
 const order=[0,1,3,9,2,4,6,7,8,10,11,12];
 let picks=[],cd=[],carrier=null,hover=-1,pickNote='',animTime=0;
 function portrait(i,x,y,w,frame=0){
- if(buddies[i])badge(c,i,x,y,w);
+ if(i>=15)cryptPortrait(i,x,y,w,0);
+ else if(buddies[i])badge(c,i,x,y,w);
  else if(i===5)pic(c,'engulf',x,y,w,w,0,frame);
  else raw(c,deck[i][2],x,y,w,frame)
 }
