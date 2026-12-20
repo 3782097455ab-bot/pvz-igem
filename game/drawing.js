@@ -1,7 +1,13 @@
 function pic(c,k,x,y,w,h=w,angle=0,frame=-1){
  const im=imgs[k];c.save();c.translate(x,y);c.rotate(angle);
  if(frame<0)c.drawImage(im,-w/2,-h/2,w,h);
- else c.drawImage(im,frame*724,0,724,724,-w/2,-h/2,w,h);
+ else{
+  // 带屑颗粒的第三帧跨过等分线。使用透明间隔取样，并按身体中心对齐。
+  const [start,width]=k==='flakes'?[[0,724],[679,724],[1400,748]][frame]:
+   k==='rush'&&frame===1?[724,710]:k==='rush'&&frame===2?[1431,724]:[frame*724,724];
+  const out=w*width/724;
+  c.drawImage(im,start,0,width,724,-out/2,-h/2,out,h)
+ }
  c.restore();
 }
 function oval(c,x,y,rx,ry,color){c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill()}
@@ -27,4 +33,3 @@ function burst(c,x,y,p,color,n=10,reach=81){
  }
  c.restore();
 }
-

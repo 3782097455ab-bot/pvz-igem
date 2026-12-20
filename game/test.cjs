@@ -3,7 +3,7 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const txtFile=f=>fs.readFileSync(f,'utf8');
 const source=['drawing.js','flag.js','motion.js','arena.js','waves.js','friends.js','loadout.js','campaign.js','display.js','screens.js','library.js','combat.js','special.js','node-chapter.js','node-art.js','crypt.js','game.js'].map(txtFile).join('\n');
 const els={};function el(id){return {textContent:'',style:{},classList:{toggle(){},remove(){},add(){}},append(){},firstChild:{getContext:()=>createCanvas(440,254).getContext('2d')},getContext:()=>createCanvas(id==='#world'?1672:960,id==='#world'?941:540).getContext('2d')}}
-let seed=Number(process.argv.find(a=>a.startsWith('--seed='))?.slice(7)||77);const rng=Object.create(Math);rng.random=()=>((seed=seed*16807%2147483647)/2147483647);const scope={clip:async frames=>require('sharp')(frames,{join:{animated:true}}).gif({delay:80,loop:0,effort:3}).toFile('第三章-图鉴动效.gif'),buf:g=>g.canvas.toBuffer('image/png'),write:(f,b)=>fs.writeFileSync(f,b),trial:process.argv.includes('--crypt'),sweep:process.argv.includes("--sweep"),reseed:n=>{seed=n},Math:rng,capture:process.argv.includes('--capture'),elCanvas:(w,h)=>createCanvas(w,h).getContext("2d"),localStorage:{getItem(k){return this[k]||null},setItem(k,v){this[k]=v}},document:{addEventListener(){},querySelector:s=>els[s]??=el(s),createElement:s=>el(s),querySelectorAll:()=>[]},Image:class{async decode(){const m=await loadImage(this.src);this.im=m}},requestAnimationFrame:()=>{},window:{},console,save:(c,f)=>fs.writeFileSync(f+'.png',c.canvas.toBuffer('image/png')),assert,atlas:{}};
+let seed=Number(process.argv.find(a=>a.startsWith('--seed='))?.slice(7)||77);const rng=Object.create(Math);rng.random=()=>((seed=seed*16807%2147483647)/2147483647);const scope={clip:async (frames,name='第三章-图鉴动效.gif')=>require('sharp')(frames,{join:{animated:true}}).gif({delay:80,loop:0,effort:3}).toFile(name),buf:g=>g.canvas.toBuffer('image/png'),write:(f,b)=>fs.writeFileSync(f,b),trial:process.argv.includes('--crypt'),sweep:process.argv.includes("--sweep"),reseed:n=>{seed=n},Math:rng,capture:process.argv.includes('--capture'),elCanvas:(w,h)=>createCanvas(w,h).getContext("2d"),localStorage:{getItem(k){return this[k]||null},setItem(k,v){this[k]=v}},document:{addEventListener(){},querySelector:s=>els[s]??=el(s),createElement:s=>el(s),querySelectorAll:()=>[]},Image:class{async decode(){const m=await loadImage(this.src);this.im=m}},requestAnimationFrame:()=>{},window:{},console,save:(c,f)=>fs.writeFileSync(f+'.png',c.canvas.toBuffer('image/png')),assert,atlas:{}};
 vm.runInNewContext(source+`
 ready.then(async()=>{
  for(const k in imgs)imgs[k]=imgs[k].im;
@@ -49,6 +49,10 @@ function play(m,k){
   if(phase!=='play')break;
   if(sel>=0)handClick(sel);
   for(const v of coins)if(!v.fly)place(v.x,v.y);
+  if(crypt){
+   const film=foes.find(f=>f.k==='film'&&f.hp>f.res);
+   if(film&&readyCard(2))use(2,7,film.row)
+  }
   if(crypt&&useTools){
    const aim=foes.find(f=>f.x>xs[3]&&f.k!=='t'&&units.some(u=>u.i===1&&u.row===f.row&&u.col<3));
    if(aim&&gear.ready[0]<=time){gear.pick=0;cryptUse(aim.row)}
@@ -75,14 +79,15 @@ function play(m,k){
   }
   if(sel>=0)handClick(sel);
   for(const u of units.filter(u=>u.i===1&&u.charge<=time&&!(m===1&&nearbyHelper(u,true))&&foes.some(f=>f.row===u.row&&f.k!=='t'&&f.hp>f.res&&f.x>xs[u.col])))place(xs[u.col],ys[u.row]);
-  for(const f of foes.filter(f=>f.k!=='t'&&f.hp>f.res)){
+  for(const f of foes.filter(f=>f.k!=='t'&&f.k!=='film'&&f.hp>f.res)){
    if(crypt&&f.x>1000&&f.x<1460){
     if(f.k==='strep'&&readyCard(16)&&atp>=75&&!units.some(u=>u.row===f.row&&u.i===16))use(16,4,f.row);
-    if(readyCard(15)&&atp>=100&&!units.some(u=>u.i===15&&Math.abs(u.row-f.row)<=1))use(15,5,f.row)
+    if(readyCard(15)&&atp>=(crypt.n>=7?150:100)&&!units.some(u=>u.i===15&&Math.abs(u.row-f.row)<=1))use(15,5,f.row)
    }
    if(f.species==='fork'&&f.x>785&&f.x<1010&&readyCard(6)&&!fieldHit(f))use(6,3,f.row);
    if((f.k==='g'||f.species==='rush')&&f.x>900&&f.x<1190&&readyCard(6)&&!fieldHit(f)&&m!==4)use(6,4,f.row);
    if(f.k==='g'&&f.x<1060&&f.x>860&&!fieldHit(f)&&readyCard(7))use(7,3,f.row);
+   if(f.k==='strep'&&f.wind!=null&&readyCard(6)&&!fieldHit(f))use(6,Math.max(0,xs.findIndex(x=>x>=f.x)),f.row);
    if(f.x<620&&readyCard(2)&&atp>=(m===4?100:50)){
     if(sel>=0)handClick(sel);
     handClick(2);place(f.x,ys[f.row])
@@ -101,6 +106,7 @@ function play(m,k){
 }
 if(trial){
  const results=[],saved=cleared;
+ for(let j=0;j<800;j++)assert(virusPose(j/30)<2&&virusPose(j/30,true)===2);
  if(capture){
   const frames=[],g=elCanvas(828,420);entered=animTime;
   for(let i=0;i<48;i++){
@@ -117,9 +123,22 @@ if(trial){
    }
    g.drawImage(c.canvas,0,0,828,420);frames.push(buf(g))
   }
-  await clip(frames)
+  await clip(frames);
+  const strip=elCanvas(900,280),demo=[];
+  for(let i=0;i<50;i++){
+   animTime=i*.08;
+   panel(c,0,0,900,280,0,'#0d3544','',0);
+   ['flakes','p','strep','film'].forEach((key,j)=>{
+    const x=116+j*222;
+    panel(c,x-106,9,212,260,19,grad(9,260,'#fff9e6','#ffdaa2'),'#815130',3);
+    foePic(key,x,113,206,true);
+    line(threats[key][0],x,236,24,202,'#153a47')
+   });
+   strip.drawImage(c.canvas,0,0,900,280,0,0,900,280);demo.push(buf(strip))
+  }
+  await clip(demo,'敌方动作预览.gif')
  }
- const savedPage=page;showBook('home');tab=1;detail=16;shot('第三章-敌人图鉴');
+ const savedPage=page;showBook('home');tab=1;detail=16;shot('第三章-敌人图鉴');detail=17;shot('第三章-隐窝菌膜');
  tab=0;detail=15;shot('第三章-出战图鉴');
  tab=2;for(const id of [2,3,4]){detail=id;render();animTime+=.4;render()}
  go(savedPage);
@@ -135,8 +154,26 @@ if(trial){
  spawn(1,'special',3);const sealed=foes.at(-1);sealed.x=1164;fields.push({slow:true,row:1,col:5,until:time+1});
  sim(.3);assert(sealed.bound);assert.equal(sealed.row,1);
  spawn(2,'strep');const b=foes.at(-1);b.x=1159;sim(.3);assert(b.wind);
- units.push(newUnit(15,5,3));sim(.3);assert(b.held>time&&b.spent);
+ units.push(newUnit(15,5,3));sim(.3);assert(b.held>time&&!b.ramming);
  units.push(newUnit(16,4,2));sim(.6);assert(!b.hp);
+ // 无人阻挡时冲过一格，撞掉最近单位后重新原地蓄力，直到再撞或被拦截。
+ enterCrypt(6);preset(0);confirmDeck();start();script=[[60,1,'p']];
+ units=[newUnit(0,3,1),newUnit(0,1,1),newUnit(0,2,2)];
+ spawn(1,'strep');const ram=foes[0];ram.x=1160;
+ sim(2.5);assert(ram.ramming&&units.length===3);
+ sim(.4);assert.equal(units.length,2);assert(!ram.ramming);
+ const stop=ram.x;sim(1.6);assert.equal(ram.x,stop);assert.equal(units.length,2);
+ sim(2);assert.equal(units.length,1);assert.equal(units[0].row,2);
+ sim(2.4);assert(ram.ramming);
+ fields.push({row:1,col:1,slow:true,until:time+2});sim(.1);assert(ram.slowed&&!ram.ramming);
+ enterCrypt(8);preset(0);confirmDeck();start();script=[[60,1,'p']];
+ spawn(0,'film',7);spawn(1,'special',3);const film=foes[0],hidden=foes[1];
+ sim(1);assert.equal(film.x,xs[7]);assert(routesHidden());assert.equal(forkTag(hidden),'');
+ hidden.x=1161;sim(.65);assert.equal(hidden.row,3);assert.equal(forkTag(hidden),'');
+ shot('第三章-路线遮挡');handClick(2);place(xs[7],ys[0]);sim(.6);
+ assert(!routesHidden());assert.match(forkTag(hidden),/回 2/);shot('第三章-路线恢复');
+ spawn(4,'film',7);units.push(newUnit(1,1,4));place(xs[1],ys[4]);sim(1.4);assert(!routesHidden());
+ spawn(3,'film',7);foes=[foes.at(-1)];script=[];sim(.1);assert.equal(wave,1);
  for(let i=0;i<2;i++){enterCrypt(i?6:4);preset(0);shot('第三章-选卡');confirmDeck();start();sim(7.8);shot(i?'第三章-菌链':'第三章-折返')}
  enterCrypt(7);openPicker();preset(0);confirmDeck();for(const [,x,y] of crypt.spots)place(xs[x],ys[y]);
  start();sim(5.3);render();clickAt(320,164);clickAt(405,389);shot('第三章-隐窝实战');
@@ -160,7 +197,7 @@ if(trial){
  '这九关独立于主线，沿用五路八列和七张出战卡。先点推荐阵容，再点虚线框。3-10 留给主创。','',
  '第一章用局部裂口、红格和破膜倒计时练习识别目标。第二章扩到四、五、六路，同时接收抗原、接应信使和处理凋亡细胞。第三章收回五路，玩家要判断同一条路上的下一颗会转去哪里。沿用各章的末波预警，旗手出发后多路进场。','',
  '每行从右侧第 8 列进入。靠左的岔口会遮挡后排直射。3-1～3-3 在第 4 列单次换路，3-4 起在金色岔口绕行，再在青色岔口回到原路。3-8 与 3-9 仅在波间换位。可以抛射追踪，也可以提前用黏膜 IgA 阻止换路。第 4 列驻留 T 负责纵向红格，巨噬细胞可以守弯和清理凋亡细胞。','',
- '## 两位伙伴和一种细菌','','3-3 起提供黏液网，3-5 首次出现 A 群链球菌，3-6 起提供中性粒细胞。三者对应独立的口咽防御演练，菌链冲刺和群攻都是游戏规则。',...deck.slice(15).map(([name,price,,desc])=>'- **'+name+'**　'+price+' ATP。'+desc),'- **A 群链球菌**　'+threats.strep[1],'','## 两件工具','','工具按钮位于卡槽下方，开战后点工具再点一路，不占出战卡槽。它们是虚构的场景操作。',...toolBook.slice(3).map(([name,tip])=>'- **'+name+'**　'+tip),'',
+ '## 两位伙伴与两个隐窝对手','','3-3 起提供黏液网，3-5 首次出现 A 群链球菌，3-6 起提供中性粒细胞。3-8 起加入隐窝菌膜。菌链冲撞、群攻和隐藏提示均为游戏规则。',...deck.slice(15).map(([name,price,,desc])=>'- **'+name+'**　'+price+' ATP。'+desc),'- **A 群链球菌**　'+threats.strep[1],'- **隐窝菌膜**　'+threats.film[1]+' 其他威胁清除后自动退场。原型见[扁桃体生物膜观察](https://pubmed.ncbi.nlm.nih.gov/12810467/)。','','## 两件工具','','工具按钮位于卡槽下方，开战后点工具再点一路，不占出战卡槽。它们是虚构的场景操作。',...toolBook.slice(3).map(([name,tip])=>'- **'+name+'**　'+tip),'',
  '## 节奏与布阵','','开战第 6 秒开始，每 8 秒掉 25 ATP。线粒体每 9 秒产一枚。清波后补 25 ATP，留 5 秒补阵。下表为基准时间，小病毒可能前后浮动 0.55 秒，首波固定。三颗团可换为两颗错开的单体。'];
  for(const d of cryptPlan){
   lines.push('','### 3-'+d.n+' '+d.title,'',d.tip,'','初始 '+d.atp+' ATP。'+d.ids.map(i=>deck[i][0]).join('、')+'。','',

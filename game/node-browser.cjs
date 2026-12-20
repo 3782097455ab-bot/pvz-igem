@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     if(phone)await p.touchscreen.tap(px,py);else await p.mouse.click(px,py);
     await p.waitForTimeout(130)
    };
-   await p.goto(url+'?v=fork4#chapter2',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
+   await p.goto(url+'?v=veil5#chapter2',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
    assert.equal(await p.evaluate(()=>page==='levels'&&chapterTab===2),true);
    await hit(832,800);assert.equal(await p.evaluate(()=>page==='book'&&tab===1&&detail===enemies.length),true);
    await hit(310,750);assert.equal(await p.evaluate(()=>detail===16&&typeof threats.strep!=='undefined'),true);
@@ -50,6 +50,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await p.waitForFunction(()=>time>2.6);await hit(600,392);
    assert.deepEqual(await p.evaluate(()=>[crypt.n,gear.row,gear.used.join(','),atp]),[7,1,'1,1',175]);
    await hit(80,164);await hit(642,602);assert.equal(await p.evaluate(()=>page==='home'&&!crypt&&waves[2]===cryptBase[0]),true);
+   await p.reload({timeout:90000});await wait();
+   await hit(803,565);await hit(145,838);await hit(780,838);
+   await hit(201,252);await hit(780,522);await hit(970,389);
+   assert.deepEqual(await p.evaluate(()=>[crypt.n,units.length,atp]),[8,3,25]);
+   await hit(1564,66);await p.waitForFunction(()=>time>2.35);
+   assert.equal(await p.evaluate(()=>routesHidden()&&foes.some(f=>f.species==='fork'&&forkTag(f)==='')),true);
+   await hit(920,55);await hit(1550,256);
+   await p.waitForFunction(()=>!routesHidden(),null,{timeout:2500});
+   assert.equal(await p.evaluate(()=>atp===0&&foes.some(f=>f.species==='fork'&&forkTag(f)!=='')),true);
    console.log(phone?'touch':'mouse',p.url(),'OK');await p.close()
   }
   assert.deepEqual(errors,[])

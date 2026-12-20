@@ -121,12 +121,11 @@ function battle(){
   if(p>.01)panel(c,x-52,y+46,p*104,10,5,u.i===0?'#ffc32a':'#41e9ce','',0)
  }
  hazardArt();
- for(const f of foes)if(f.k!=='t'){
+ const veiled=routesHidden();
+ for(const f of foes)if(f.k!=='t'&&f.k!=='film'){
   const y=enemyY(f);
   if(f.k==='strep'){
-   const charging=f.wind&&!f.spent;
-   cryptPortrait('strep',f.x,y,130,time,charging?time-f.wind:10);
-   if(charging)txt(c,time-f.wind<1.6?'蓄力中':'冲刺',f.x,y-55,21,'#ffeb87',5)
+   showChain(f,y)
   }
   else if(nodeHP[f.k])nodeFoe(f,y);
   else if(f.k==='f')bannerActor(c,f.x,y,time,'act',time%1.6/1.6,.87);
@@ -137,7 +136,10 @@ function battle(){
     f.species==='rush'?(isFast(f)?2:Math.floor(age*2)%2):
     [0,1,2,0][Math.floor(age*3)%4];
    oval(c,f.x,y+47,47,8,'#45274640');
-   pic(c,f.species,f.x,y+3+Math.sin(5*age)*3,148,148,0,frame)
+   if(f.species==='fork'&&veiled){
+    raw(c,13,f.x,y,136,virusPose(age,time-f.hit<.23));
+    oval(c,f.x,y-49,19,19,'#183341');txt(c,'?',f.x,y-49,26,'#8ffbe0')
+   }else pic(c,f.species,f.x,y+3+Math.sin(5*age)*3,148,148,0,frame)
   }
   else packArt(f.x,y,145,f.k==='g'?Math.ceil(f.hp/15):1,time+f.row*.4,time-f.hit<.23);
   if(f.held>time)drawTether(f,y);
@@ -145,7 +147,7 @@ function battle(){
    panel(c,f.x-42,y+44,84,10,5,'#402536');
    panel(c,f.x-42,y+44,84*f.hp/f.max,10,5,'#ffad40','',0)
   }
-  if(f.k==='special'){
+  if(f.k==='special'&&!(f.species==='fork'&&veiled)){
    const title={flakes:'带屑',lobber:f.sent?'已投球':'后排干扰',fork:forkTag(f),rush:fieldHit(f)?'黏附中':isFast(f)?'冲刺':'蓄力'}[f.species];
    const tx=Math.max(f.x,65);
    const redirect=crypt&&f.species==='fork'&&!f.bound&&f.leg<gateCols().length;
@@ -163,6 +165,7 @@ function battle(){
   }
   if(f.k==='g'){panel(c,f.x-23,y-64,54,31,15,'#4f174d');txt(c,'×'+Math.ceil(f.hp/15),f.x+4,y-49,20,'#ffefb4')}
  }
+ for(const f of foes)if(f.k==='film')drawFilm(f);
  for(const s of shots)if(s.kind==='touch'){oval(c,s.x,s.y,13,13,'#00bdbb');oval(c,s.x-3,s.y-4,5,5,'#fff')}else{
   const a=Math.atan2(ys[s.f.row]-s.y,s.f.x-s.x);
   for(let i=1;i<4;i++)oval(c,s.x-15*i*Math.cos(a),s.y-15*i*Math.sin(a),8-i,8-i,'#ffdf5a');

@@ -21,12 +21,13 @@ function updateHazards(dt){
   h.x=left;return left>95
  })
 }
-function virusPose(t){return [0,0,0,1,1,2,1,0,0,0,1,0][Math.floor(t*5)%12]}
+// 0 为睁眼，1 为眨眼，2 只在命中后播放。
+function virusPose(t,hurt=false){return hurt?2:t%2.7>2.54?1:0}
 function packArt(x,y,w,n,t,hurt=false){
- const offsets=n===1?[[0,0]]:n===2?[[-.18,0],[.18,0]]:[[-.2,.08],[.2,.09],[0,-.2]];
+ const offsets = n===1?[[0,0]]:n===2?[[-.18,0],[.18,0]]:[[-.2,.08],[.2,.09],[0,-.2]];
  for(let j=n-1;j>=0;j--){
   const a=t+j*.48,thrust=Math.max(0,Math.cos((a-1.08)*TAU/2.4))**6;
-  raw(c,13,x+w*(offsets[j][0]-.074*thrust),y+w*(offsets[j][1]+.029*Math.sin(5*a)),w*(n===1?1:.69),hurt?2:virusPose(a),.065*Math.sin(4*a)-.12*thrust)
+  raw(c,13,x+w*(offsets[j][0]-.074*thrust),y+w*(offsets[j][1]+.029*Math.sin(5*a)),w*(n===1?1:.69),virusPose(a,hurt),.065*Math.sin(4*a)-.12*thrust)
  }
 }
 function dyingCell(x,y,w,t){
