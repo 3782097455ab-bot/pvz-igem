@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>上皮守望 · 攻防试验场</title>
+<style>
+*{box-sizing:border-box}body{background:#0c2530;color:#fff5db;font:16px/1.6 'Microsoft YaHei',sans-serif;margin:0}main{max-width:1310px;padding:14px;margin:auto}
+header,nav,h2,.bar,.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.bar{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:2px}small,p{font-size:14px;color:#bbd7d3}button{background:#19414f;font:inherit;font-size:14px;color:#fff4de;cursor:pointer;border:1px solid #456778;padding:7px 12px;border-radius:9px}button:hover{border-color:#ffd672}button.on,#start{background:#8aebcb;color:#073742;font-weight:bold}canvas{display:block;width:100%;touch-action:manipulation;cursor:pointer}#world:fullscreen{object-fit:contain;background:#0c2530}#world{margin:13px 0;border-radius:14px}#line{font-size:16px;color:#ffdb88}#info{padding:10px 0 24px}h2{font-size:19px;margin:20px 0 12px}#all{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.card{background:#1f4250;border-radius:13px;text-align:center;overflow:hidden;padding-bottom:8px}.card canvas{background:#ffebc9;margin-bottom:6px}.card strong{display:block}.card a{color:#8de4cd;font-size:12px;margin-left:8px}#modes{display:flex;gap:5px;flex-wrap:wrap}section{padding:13px 16px;background:#123743;border-radius:12px}#desc{margin-top:6px}#modes{margin-left:auto}#all small{font-size:12px}
+@media(max-width:850px){#all{grid-template-columns:repeat(3,1fr)}#modes{margin-left:0}h1{font-size:20px}button{padding:6px 9px}main{padding:9px}}@media(max-width:560px){#all{grid-template-columns:repeat(2,1fr)}#line{font-size:14px}.card strong{font-size:14px}}
+</style>
+<main><header><h1>上皮守望 <small>攻防试验场 04</small></h1><nav><button id="start">开始挑战</button><button id="reset">重新布阵</button><button id="full">全屏</button></nav></header>
+<canvas id="world" width="1672" height="941" aria-label="手指表皮试验场"></canvas>
+<div class="bar"><b id="line" aria-live="polite">正在读取素材…</b><div class="buttons"><button data-id="p">送入单颗</button><button data-id="d">双颗接力</button><button data-id="g">三颗成团</button><button data-id="t">出现感染格</button></div></div>
+<p id="info">先选卡，再点格。下方按钮可随时向最近选中的一路添加目标。布阵时也能自由试射。挑战中三次失守即结束。</p>
+<section><b id="who">把鼠标移到卡上，或点击选择</b><p id="desc">第三路试放浆细胞，点「三颗成团」观察发射、命中和颗粒减少。线粒体必须占格才会生产 ATP。</p></section>
+<h2>角色动作回放 <small>点击角色看一次技能</small><div id="modes"></div></h2><div id="all"></div>
+</main><script src="drawing.js"></script><script src="flag.js"></script><script src="motion.js"></script><script src="arena.js"></script><script src="display.js"></script></html>
