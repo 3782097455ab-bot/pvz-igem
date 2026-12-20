@@ -1,0 +1,1517 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HPV｜组织与免疫 · 游戏策划 03</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#203744;font:16px/1.75 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main,header>div{width:min(1190px,93%);margin:auto}header{background:#183540;color:white}header>div{padding:24px 0 25px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.4vw,44px);letter-spacing:1px;line-height:1.45}h1 span{color:#93dbc5}header p{color:#d5e6e7;font-size:14px}h2{font-size:clamp(22px,2.3vw,30px);line-height:1.5;margin:6px 0 14px}h3{font-size:18px;margin:2px 0 6px;line-height:1.55}p+p{margin-top:10px}
+b{color:#116d60}button,select{font:inherit;color:inherit;cursor:pointer;border-radius:8px;background:#fffefa;border:1px solid #cdd8d3;padding:7px 13px}button:hover{background:#e5f3eb}button:focus-visible,a:focus-visible{outline:3px solid #d86746}button.on,.primary{color:white;background:#14695f;border-color:#14695f}button.active{background:#e9f4ee;box-shadow:inset 0 0 0 2px #167263;color:#134d46;border-color:transparent}
+small,.tiny{font-size:14px;line-height:1.65;color:#506671}.over{letter-spacing:1.5px;font-size:13px;font-weight:bold;color:#a54122}header .over{color:#a3d8c7}a{color:#0d6c60;text-underline-offset:4px}nav,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}nav{margin:16px 0;gap:23px}nav button,nav button.on{font-weight:600;padding:3px 0;border:none;background:transparent;border-bottom:3px solid transparent;border-radius:0;font-size:16px}nav button.on{color:#12665a;border-color:#12665a}
+#mapnav{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:15px 0}#mapnav button{text-align:left;padding:10px 14px;font-size:17px;font-weight:bold}#mapnav span{display:block;color:#596e73;font-size:13px;font-weight:500}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(14px,2vw,30px);align-items:start}.panel,article{background:#fffefa;border:1px solid #e0e2d9;border-radius:16px;padding:22px;min-width:0}
+figure{margin:0}figure svg{width:100%;max-height:345px;display:block}figure .row{justify-content:center;margin-top:10px}figure button{font-size:15px;padding:7px 12px}
+#readout{min-height:80px;margin-top:13px;background:#e9f4ee;padding:12px 16px;border-radius:10px;font-size:15px}
+#explain{padding:7px 0}#explain p{font-size:15px;margin-top:11px}.note{padding:11px 16px;margin:12px 0 0;border-left:3px solid #cf7757;background:#f4e9de;font-size:14px}
+section{margin-bottom:32px}hr{border:0;border-top:1px solid #d5dcd5;margin:24px 0}.split{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.chip{display:inline-block;background:#f7e6d6;color:#973f20;border-radius:6px;font-size:13px;padding:3px 9px;margin:2px 4px 2px 0;font-weight:600}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:13px 0}#levels button{text-align:left;font-weight:bold}#levels small{display:block;font-weight:400}#levels button.on small{color:#cbf4df}.two,.three{display:grid;gap:14px;grid-template-columns:repeat(2,1fr);margin:12px 0 20px}.three{grid-template-columns:repeat(3,1fr)}.two p,.three p{font-size:15px}#rounds{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0 8px}#rounds div{flex:1;min-width:128px;border-top:3px solid #6a9d97;padding:8px;background:#eef3ee;font-size:14px}#rounds div:first-child,#rounds div:last-child{border-color:#cf7757;background:#faf1e5}#rounds small{display:block;margin-bottom:4px;font-size:13px}
+#ref li{margin-bottom:11px;overflow-wrap:anywhere}footer{font-size:13px;color:#536b71;margin:30px 0 40px}.stat{font-size:19px;color:#ffdbb3;white-space:nowrap}.wrap{overflow:auto}table{width:100%;font-size:14px;border-collapse:collapse}td,th{text-align:left;padding:11px 10px;vertical-align:top;border-bottom:1px solid #e0e2d9}th{background:#e5f0ea}td:first-child,td:nth-child(2){white-space:nowrap}#print{display:none}
+@media(max-width:900px){.hero,.two,.three{grid-template-columns:1fr}#mapnav,#levels{grid-template-columns:repeat(3,1fr)}#mapnav button,#levels button{font-size:14px;padding:7px}#mapnav span{font-size:12px}nav{gap:12px}nav button{font-size:14px}.stat{display:none}.panel,article{padding:14px}#readout{min-height:0}figure button{padding:6px 8px;font-size:14px}#explain{padding:0}.wrap td{min-width:125px}#mapnav button:last-child{grid-column:span 2}}
+@media(max-width:500px){#mapnav,#levels{grid-template-columns:repeat(2,1fr)}#levels button:last-child{grid-column:span 2}body{font-size:15px}nav{gap:7px;justify-content:space-between}nav button{font-size:13px}.over{font-size:12px}}
+@media print{nav,button,#atlas,footer,header .stat,select{display:none!important}#print,section[hidden]:not(#atlas){display:block!important}header{background:none;color:#183540}header p,header .over{color:#183540}.two,.three{display:block}#print article,article,tr{break-inside:avoid}article{margin-bottom:10px}#print article svg{width:55%;display:block;margin:auto}.wrap{overflow:visible}section{break-before:page}body{font-size:11pt;background:white}td{font-size:10pt}#print{break-before:auto}}
+#levels{grid-template-columns:repeat(4,1fr)}#levels button:last-child:not(.on){background:#fbe7d2;border-color:#e3b48b}#which,#game,#reason,#toNext{margin:15px 0}#which button{flex:auto}#game{background:#fffefa;border-top:4px solid #11786a}#game svg{display:block;width:100%;max-height:285px}#game .two{align-items:center}
+#game button{margin:4px 4px 4px 0}#game .row{margin:12px 0}#game .key{font-size:20px;color:#12665a;font-weight:700}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.tiles>div,.tray{background:#eff3ee;border-radius:12px;padding:14px}.tiles>div.live{background:#fce6cf;box-shadow:inset 0 0 0 1.5px #cd7147}.tiles strong,.tray b{display:block}button:disabled{opacity:.5;cursor:default}.jump{padding:2px 8px;font-size:14px;margin:3px 3px 0 0}.win{background:#d7f2e6;border-radius:12px;padding:14px 18px;color:#104f45}.challenge{margin:12px 0;padding:14px;background:#f9e7d4;border-radius:12px}.score{margin:12px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.score i{background:#e5ece6;padding:4px 11px;border-radius:6px;font-style:normal}.score i.good{background:#14695f;color:#fff}input[type=range]{accent-color:teal;width:100%}#game .files button{width:100%;text-align:left;line-height:1.6}.files button.on{background:#0f635d}#game #meter{min-width:0}#game h3{margin-bottom:10px}
+@media(max-width:760px){#levels{grid-template-columns:repeat(2,1fr)}#levels button:last-child{grid-column:auto}nav{justify-content:flex-start;gap:10px}.tiles{gap:5px}.tiles>div{padding:9px;font-size:14px}#which button{font-size:14px;padding:6px}#game button{font-size:14px}#game svg{max-height:225px}}
+@media print{#play,#play[hidden]{display:none!important}#ledger button[data-go]{display:inline!important}#cards .jump{display:inline!important}}
+</style></head>
+<body><header><div><div><div class="over">iGEM　 /　 病理与免疫 · 游戏策划 03</div><h1>HPV <span>｜</span>组织与免疫</h1><p>四个独立的局部案例，一张免疫应答地图。章节顺序按玩法安排，不代表病毒在器官间传播。</p></div><div class="stat">5 张地图　×　（7＋1）</div></div></header>
+<main>
+<nav id="nav"><button>组织地图</button><button>特别关试玩</button><button>细胞与 ATP</button><button>40 关总表</button><button>文献与边界</button></nav>
+<section id="atlas">
+<div id="mapnav"></div><div class="hero"><figure class="panel">
+<div class="split"><strong id="title"></strong><small>组织示意 · 可切换观察</small></div>
+<svg id="drawing" viewBox="0 0 600 350" role="img"></svg>
+<div id="compare" class="row"></div><div id="readout" aria-live="polite"></div></figure>
+<div id="explain"></div></div>
+<hr>
+<div class="split"><div><div class="over">关卡设计</div><h2 id="chapter"></h2></div><span class="tiny">第 7 关整合　·　第 8 关换玩法</span></div>
+<div id="levels"></div>
+<article><div id="levelinfo"></div><div id="rounds"></div><div class="split"><small id="seed"></small><div class="row"><button id="shuffle">换一组时序</button><button id="back">还原</button><button id="save">导出本关</button></div></div></article>
+<p class="note">这是战斗前的设计预览。每格表示一次决策窗口，不是一个敌人。首尾固定，随机项只改变事件的时机，不改变教学内容。数值、响应次数及曲线均为游戏参数，尚未进行战斗平衡测试。</p>
+</section>
+<section id="play" hidden><div class="over">每章第 8 关　 /　 可单独试玩</div><div id="which" class="row"></div><div class="split"><h2 id="bonusName"></h2><button id="redo">重新开始</button></div><p id="mission"></p><div id="game" class="panel"></div><div id="reason" role="status"></div><div id="toNext" class="row"></div><p class="tiny">独立教学小样 · 不使用个人信息，不作诊断。音效需手动开启，所有信息也以图形和文字呈现。</p></section><section id="rules" hidden><div class="over">共用规则</div><h2>ATP 只管买卡，组织结构决定卡放在哪里</h2>
+<div class="three"><article><h3>01　看预告</h3><p>开局 ATP 随关卡变化。每拍 9～13 秒，提前一拍显示下一处事件，随时可暂停。在前两关，首次遇到新目标时停表。</p></article><article><h3>02　买卡与换位</h3><p>第二拍起每拍增加 25 ATP，可存到 150。买卡扣 ATP，数值高低不影响响应强度。已有机动单位每拍可留守或沿连线移动一段。一个接触点容纳一枚驻守细胞。</p></article><article><h3>03　看组织变化</h3><p>先移动，再结算匹配，最后更新组织。响应后格子一直可用。结算回放同一位置的前后两帧。未达成本关目标可回到上一拍，不靠额外答题补分。</p></article></div>
+<p>ATP 是细胞使用的能量载体。界面把 ATP 汇总成购买点数，方便理解成本。每局重置；不同案例中的卡表示当地已有、与当前抗原匹配的免疫成分。标记、观察点、换图层和回放均免费。</p>
+<hr><div class="split"><h2>9 种细胞、抗体和两种信号</h2><span class="chip">11 关引入新卡　·　24 关复用　·　5 关特别挑战</span></div>
+<div id="cards" class="two"></div>
+<h2>怎样形成策略，而不把每一项都做成攻击</h2>
+<div class="two"><article><h3>能抓住的目标不同</h3>游离颗粒、展示相应抗原肽的细胞、正常组织变化、已形成的组织隆起使用四种图形。前两类可由匹配单位响应。后两类保留给玩家观察，不设置生命值。</article>
+<article><h3>同一张卡，投放位置不同</h3>一枚 CD8⁺ T 细胞在手指要选深度，在扁桃体要看路径，在宫颈要追踪原来的组织坐标。声带的波形记录由观察点完成，玩家能比较免疫响应和器官功能的差别。</article>
+<article><h3>重复部署也可以是好策略</h3>两个分支同时出现匹配信号时，左右各买一枚效应 T 细胞完全可行。若下几拍压力集中到同一小片组织，再比较驻留和机动哪种更合适。游戏不惩罚合理的重复部署。</article>
+<article><h3>满七关，换一套玩法</h3>常规关反复练习辨认目标、移动和协作。章末切换成倒带、免疫接力、路线规划、双轨采样或记录重建。特别关允许跳过、重试和独立展示。奖励是可回看的组织图，不绑定下章必需卡。</article></div>
+<p class="note">每张卡下方列出引入之后的推荐关卡，点关号可跳转。推荐表示这张牌有明确用法，允许用其他组合过关。生理过程被压缩，章与章之间重置，不表示免疫记忆会跨型别通用。</p>
+</section>
+<section id="table" hidden><div class="split"><h2>40 关总表</h2><button class="primary" id="export">导出全套 JSON</button></div>
+<p>点关号可回到对应地图，比较不同摆法。常规关开场准备 15 秒，结尾回放约 12 秒，暂停、重试及自由观察另计。</p><div id="totals" class="note"></div><div id="ledger"></div></section>
+<section id="sources" hidden><h2>读图依据和设计边界</h2>
+<p>参考文献用于支持解剖结构、免疫功能和疾病表现。路线、驻留范围、卡费、时序与通关条件均为设计假设。病例彼此独立，图中不提供个体风险预测、治疗选择或诊断标准。</p>
+<ol id="ref"></ol><div class="note">试玩时重点观察三件事。玩家能否区分外侧颗粒和组织靶标；能否通过安排两种细胞相遇获得支援；能否在没有提示的另一张图上，根据组织结构调整同一种细胞的位置。对外发布前需要医学复核。</div>
+</section>
+<section id="print"></section>
+<footer>HPV · 组织与免疫　 /　 版本 03　 /　 离线交互策划，非完整游戏。可用 Ctrl + P 打印地图、规则、关卡与文献。</footer>
+</main>
+<script>const cells=[
+ [
+  "中和抗体",
+  "25",
+  "1-1",
+  "放在颗粒经过的组织外侧，拦下一个匹配的细胞外颗粒。",
+  "皮肤放在微小破损处，扁桃体放在隐窝口。对已感染细胞和乳头状病灶均无直接效果。",
+  "抗体是蛋白质。这里假定已经有能结合相应型别的抗体，不假定不同案例间通用。"
+ ],
+ [
+  "效应 CD8⁺ T 细胞",
+  "50",
+  "1-2",
+  "选择一个组织接触点，在可达范围内识别带匹配抗原线索的细胞。每拍最多响应一次。",
+  "在手指表皮要选深度，在隐窝要选分支，在宫颈要分清组织边界和真正的靶标。",
+  "红色短杠表示细胞通过 MHC I 展示的相应抗原肽。现实中有多种细胞共同参与，看到图标即响应是游戏简化。"
+ ],
+ [
+  "树突状细胞",
+  "25",
+  "2-1",
+  "把一份抗原信息带到淋巴结 T 区，在相应共刺激条件具备时启动匹配的 T 细胞应答。",
+  "T 区的接触位只能容纳一组。先启动哪支应答，决定后面可用的支援。",
+  "用一个单位代表抗原携带、呈递等过程。另有游离抗原可供 B 细胞识别。"
+ ],
+ [
+  "辅助性 CD4⁺ T 细胞",
+  "25",
+  "2-2",
+  "接受启动后，可在 T、B 区交界接触已经识别对应抗原的 B 细胞。",
+  "安排到达顺序。交界处两者相遇才结算帮助，错过后可以在下一拍再会合。",
+  "这里突出滤泡辅助性 T 细胞相关的帮助功能。无需在一个关卡内讲完分化过程。"
+ ],
+ [
+  "B 细胞",
+  "25",
+  "2-2",
+  "在滤泡识别相应抗原，再到交界接受帮助。完成协作后，显示部分后代分化为分泌抗体的浆细胞。",
+  "可先排在滤泡等帮助，也可以等 T 区准备好再部署。已形成的抗体用于同一案例的外侧防御。",
+  "表现的是一种 T 细胞依赖性抗体应答，没有把所有 B 细胞都等同于浆细胞。"
+ ],
+ [
+  "组织驻留记忆 T 细胞",
+  "50",
+  "3-2",
+  "回合准备期选择既有的驻留位置。匹配线索在本支出现时可立即响应，不能临时跨支。",
+  "隐窝深支省去赶路时间，声带可留在上次有活动的区域，宫颈可守住原来的组织坐标。",
+  "选点代表调配既有防守资源，不表示人能即时制造免疫记忆，也不保证阻止复发。"
+ ],
+ [
+  "巨噬细胞",
+  "25",
+  "1-4",
+  "驻守一处，自动清理本格及相邻格每拍最多两枚凋亡残片。",
+  "残片不占部署位。连清两枚可以取回一枚已用的普通抗体，或提前看下一次组织更新。",
+  "吞噬凋亡细胞有助于维持组织稳态。回收卡和预览是游戏奖励，不代表巨噬细胞制造抗体。[19]"
+ ],
+ [
+  "Ⅰ型干扰素",
+  "25",
+  "1-5",
+  "选相邻两格，让两格内下一次新增的细胞内压力延后一拍。持续两拍，不可叠加。",
+  "同一拍有两处信号时，把一处留给下一拍处理；对已经形成的组织隆起无效。",
+  "抽象局部抗病毒信号。不能当成清除 HPV 的药物，延时不是实测疗效。[20]"
+ ],
+ [
+  "滤泡树突状细胞",
+  "25",
+  "2-4",
+  "在滤泡展示一份完整抗原，保留两拍供匹配的 B 细胞接触。",
+  "两个滤泡同时收到抗原时，先留住一个，再安排另一侧会合。",
+  "它与在 T 区呈递抗原肽的常规树突状细胞不同；这里突出两者服务的对象。[21]"
+ ],
+ [
+  "浆细胞",
+  "75",
+  "2-5",
+  "部署一枚已分化的匹配浆细胞，部署当拍不产出，之后每拍补一枚中和抗体，最多四枚。",
+  "连续四批同型颗粒时节约 25 ATP。只来一两批就直接买抗体。协作获得的浆细胞免购买费。",
+  "代表已有抗体支援来源。卡位是支援栏，不把浆细胞固定画在上皮表面。[21]"
+ ],
+ [
+  "自然杀伤细胞（NK）",
+  "50",
+  "3-4",
+  "看目标旁的两条信号。激活强于抑制时，可在相邻接触点响应一次。",
+  "专门处理带双条标记的目标。抑制占优时停手，把普通抗原靶标留给 CD8⁺ T 细胞。",
+  "NK 综合激活和抑制信号。两条刻度是简化，单凭某个标记缺失不能断定应攻击。[22]"
+ ],
+ [
+  "趋化因子",
+  "25",
+  "4-2",
+  "在一条连通路径上放置一次引导标记，本拍一枚可移动的效应 T 或 NK 细胞多走一段。",
+  "赶往声带对侧或跨越转化区。不能穿过不连通的组织，不能搬走驻留单位。",
+  "用额外一步表现细胞对趋化信号的定向迁移，未量化真实移动速度。[23]"
+ ]
+];
+const maps=[
+ {
+  "name": "手指表皮",
+  "sub": "寻常疣相关的皮肤型 HPV",
+  "verb": "选深度",
+  "focus": "表层脱落了，为什么又有信号？",
+  "anat": "手指表皮是分层的。基底层细胞的后代逐渐分化，向表面移动。在能产生新病毒颗粒的感染中，病毒基因组可以在较深的细胞中维持，颗粒的形成更多见于分化后的上层。",
+  "refs": [
+   1,
+   2,
+   3
+  ],
+  "rule": "地图纵向排列，下面是基底层，上面是逐步变扁的角质形成细胞。每两拍，表层离场，下面一层向上补。橙色圆点跟着这批细胞向上走，红色方框标出仍留在基底的来源。",
+  "inter": "中和抗体守外侧入口。已经进入细胞后，要看哪里有匹配的抗原肽，再决定效应 T 细胞靠近哪一层。上下两处都能响应，但只有表层的那一处下一拍会自行离场。",
+  "boundary": "三层棋盘省略了最外侧无核的角质层。短红杠表示可识别的抗原线索，绿色 T 表示效应 T 细胞。",
+  "demo": "同一列的表层和基底各有一个标记，下一拍表层会更新。只有一次 T 细胞响应机会。",
+  "actions": [
+   "先看原位",
+   "守住表层",
+   "守住基底"
+  ],
+  "results": [
+   "比较三个位置。上方的颗粒、中央的细胞和下方的来源，结算方式不同。",
+   "上方这一批消失。基底方框仍在，下一批带标记的细胞随更新上移。",
+   "下方带匹配信号的来源得到响应。原来已经上移的细胞仍会完成这一轮，下一轮不再从该方框补入。"
+  ],
+  "levels": [
+   [
+    "微小破损处",
+    [
+     0
+    ],
+    50,
+    3,
+    12,
+    1,
+    "两处破损先后亮边。每处只出现一个外来颗粒。",
+    "在颗粒接触基底前各拦住一次。",
+    "没有入口的完整区域可以少放一张卡。",
+    "先左后右"
+   ],
+   [
+    "谁在细胞里",
+    [
+     1
+    ],
+    75,
+    3,
+    12,
+    1,
+    "一枚外来颗粒与一个带抗原短杠的组织细胞同时出现。",
+    "完成一次细胞外拦截和一次细胞内靶标响应。",
+    "同一列可以有两个目标，抗体不能代替 T 细胞。",
+    "同列双目标"
+   ],
+   [
+    "脱落之后",
+    [],
+    50,
+    4,
+    11,
+    2,
+    "开局没有新颗粒。表层第 2 拍会脱落，基底方框留在原位。",
+    "第 4 拍比较同一列，阻止一轮新的带标记细胞补入。",
+    "可以暂时放过即将离场的表层目标。",
+    "表层先换代"
+   ],
+   [
+    "清理接力",
+    [
+     6
+    ],
+    75,
+    4,
+    12,
+    2,
+    "一枚 T 细胞响应后，左右两格会先后出现残片。",
+    "连续清理两枚，提前看到下一列更新时间。",
+    "巨噬细胞放在中间能照看两边。即便不清理，地格依然可用。",
+    "左格出现残片"
+   ],
+   [
+    "错开一拍",
+    [
+     7
+    ],
+    75,
+    5,
+    11,
+    2,
+    "两列基底信号同拍到期，左列会先显示预警。",
+    "在不增加第二枚 T 细胞的条件下，两处都完成响应。",
+    "提前给其中一处发局部抗病毒信号，让同一枚机动细胞分两拍处理。",
+    "两列都亮起预警"
+   ],
+   [
+    "两列不同步",
+    [],
+    75,
+    5,
+    10,
+    2,
+    "左右两列错开一拍更新。预告哪列先脱落。",
+    "最后两拍都不出现新的基底来源。",
+    "把响应留给暂时不会离场的目标；外侧留一个抗体位。",
+    "左列先更新"
+   ],
+   [
+    "没有新颗粒",
+    [],
+    100,
+    6,
+    9,
+    3,
+    "前两拍有颗粒，随后入口关闭，原有两列继续分化。",
+    "入口关闭后追踪两列，结算时两列均不再补入新标记。",
+    "新颗粒停止出现和组织内信号消失可以相隔数拍。",
+    "中列残留来源"
+   ]
+  ],
+  "steps": [
+   [
+    "右侧再次接触"
+   ],
+   [
+    "拦住外侧颗粒"
+   ],
+   [
+    "表层脱落",
+    "下一层上移"
+   ],
+   [
+    "右格出现残片",
+    "结算清理奖励"
+   ],
+   [
+    "选择延时区域",
+    "先响应未延时的一列",
+    "机动细胞移动一格"
+   ],
+   [
+    "右列更新",
+    "左列再次上移",
+    "比较两列来源"
+   ],
+   [
+    "第二次接触",
+    "关闭入口",
+    "左列上移",
+    "右列上移"
+   ]
+  ],
+  "roles": [
+   [
+    0
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1
+   ],
+   [
+    1,
+    6
+   ],
+   [
+    1,
+    7
+   ],
+   [
+    0,
+    1,
+    6,
+    7
+   ],
+   [
+    0,
+    1,
+    6,
+    7
+   ]
+  ],
+  "pressure": [
+   "外来单颗粒",
+   "外侧颗粒与已感染细胞同列",
+   "表层离场，基底来源仍在",
+   "相邻格凋亡残片",
+   "两列同拍到期",
+   "错位更新与外侧接触",
+   "入口关闭后仍有基底来源"
+  ],
+  "tips": [
+   "两枚颗粒各花 25 ATP。",
+   "抗体拦外侧，效应 T 接触短杠。",
+   "追踪原列，不必守住每个即将脱落的细胞。",
+   "响应后可直接继续放卡。",
+   "第二次响应前留出移动距离。",
+   "用干扰素错开两列。效应 T 响应后，巨噬细胞清理残片，可预览下一次更新。",
+   "关闭入口前用抗体，之后转为基底响应。清理残片可提前看到下一列。"
+  ]
+ },
+ {
+  "name": "引流淋巴结",
+  "sub": "局部组织附近的免疫应答",
+  "verb": "排相遇顺序",
+  "focus": "细胞都到了，为什么抗体还没出现？",
+  "anat": "淋巴结里有富含 T 细胞的区域和富含 B 细胞的滤泡。树突状细胞可以向 T 细胞呈递抗原。识别相关抗原的 B 细胞和已启动的辅助性 T 细胞，能在分区交界相遇。",
+  "refs": [
+   4,
+   5,
+   6
+  ],
+  "rule": "本章没有追击病毒的路线。局部组织需要两种支援，左侧计时条是细胞外颗粒，右侧是感染细胞。玩家控制的是细胞的停靠位和接触顺序。",
+  "inter": "树突状细胞在 T 区启动应答。需要抗体时，让 B 细胞先在滤泡识别抗原，再与辅助 T 细胞会合。需要细胞应答时，给相应的 CD8⁺ T 细胞启动过程留出接触位。",
+  "boundary": "淋巴结负责组织免疫应答，这一章到达的是抗原信息，不代表 HPV 把淋巴结当作下一个感染器官。配对和时间均经过压缩。",
+  "demo": "树突状细胞已启动相应辅助 T 细胞，B 细胞已识别抗原。试着把同样两张卡放在不同位置。",
+  "actions": [
+   "看分区",
+   "各留在原区",
+   "在交界会合"
+  ],
+  "results": [
+   "蓝色是 B 细胞滤泡，粉色是 T 区。两者之间的虚线是这次需要利用的位置。",
+   "两种细胞都在，但尚未接触。再多占一个滤泡位置，也不能补上这一步。",
+   "匹配的 B 细胞得到帮助。经过分化，部分后代成为浆细胞，开始分泌抗体。"
+  ],
+  "levels": [
+   [
+    "谁带来消息",
+    [
+     2
+    ],
+    50,
+    3,
+    13,
+    1,
+    "组织送来两份抗原信息，T 区已有对应的初始 T 细胞。",
+    "让两次匹配呈递在 T 区完成。",
+    "把树突状细胞送到等候者身边。没有病毒生命条。",
+    "一份抗原信息到达"
+   ],
+   [
+    "第一次会合",
+    [
+     3,
+     4
+    ],
+    75,
+    4,
+    12,
+    2,
+    "一份抗原进入滤泡，另一条呈递线索进入 T 区。",
+    "在交界完成一次帮助，让一个浆细胞图标出现。",
+    "两边可同时准备，先后到达都能等一拍。",
+    "双区各有一条线索"
+   ],
+   [
+    "等一拍",
+    [],
+    75,
+    4,
+    11,
+    2,
+    "两个滤泡轮流开放，相应辅助 T 细胞比 B 细胞晚一拍。",
+    "两次会合都用对滤泡，不多花一次部署费。",
+    "用等待代替重复部署。",
+    "上方滤泡先开放"
+   ],
+   [
+    "把抗原留在滤泡",
+    [
+     8
+    ],
+    100,
+    5,
+    12,
+    2,
+    "一份完整抗原先到，匹配 B 细胞晚到两拍。T 区另有一条呈递线索。",
+    "让迟到的 B 细胞仍能识别抗原，并完成一次交界会合。",
+    "把两种树突状细胞放到各自合适的位置。",
+    "上方滤泡先接触抗原"
+   ],
+   [
+    "一枚还是四枚",
+    [
+     9
+    ],
+    100,
+    6,
+    11,
+    2,
+    "预告一支来一枚，另一支连续四拍到达同型颗粒。支援栏只有一个位置。",
+    "用开场 100 ATP 满足五次拦截需求，额外收入可用于加练。",
+    "长线用浆细胞，短线直接用中和抗体。第 2 关见过的协作产物现在可以自行部署。",
+    "购买已有支援"
+   ],
+   [
+    "两份请求",
+    [],
+    100,
+    5,
+    11,
+    3,
+    "一处已有感染细胞，下一拍才出现外侧颗粒。两条支援线共用 T 区接触位。",
+    "按请求期限交付一次细胞支援、一次抗体支援。",
+    "抗体来得再早，也不抵扣细胞应答请求。",
+    "先出现组织内请求"
+   ],
+   [
+    "交换次序",
+    [],
+    100,
+    6,
+    10,
+    3,
+    "第二轮交换请求先后，滤泡位置保持。接触位每拍只能服务一组。",
+    "在两轮合计四个期限中完成至少三个，且两类支援都有。",
+    "优先满足最近期限，也可以提前准备较慢的抗体一支。",
+    "先出现外侧请求"
+   ]
+  ],
+  "steps": [
+   [
+    "完成另一组呈递"
+   ],
+   [
+    "T 区启动、B 细胞识别",
+    "交界接触"
+   ],
+   [
+    "辅助 T 细胞抵达",
+    "下方滤泡会合"
+   ],
+   [
+    "T 区开始呈递",
+    "B 细胞抵达上方滤泡",
+    "到交界会合"
+   ],
+   [
+    "短线与长线第 1 枚，可保留额外抗原",
+    "长线第 2 枚",
+    "长线第 3 枚",
+    "长线第 4 枚"
+   ],
+   [
+    "启动 CD8⁺ 支援",
+    "B 细胞完成识别",
+    "交界会合"
+   ],
+   [
+    "两区各自准备",
+    "交界会合",
+    "细胞支援送达",
+    "交换第二轮期限"
+   ]
+  ],
+  "roles": [
+   [
+    2
+   ],
+   [
+    2,
+    3,
+    4
+   ],
+   [
+    2,
+    3,
+    4
+   ],
+   [
+    2,
+    3,
+    4,
+    8
+   ],
+   [
+    0,
+    9,
+    8
+   ],
+   [
+    1,
+    2,
+    3,
+    4,
+    8,
+    9
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    8,
+    9
+   ]
+  ],
+  "pressure": [
+   "两份抗原信息",
+   "完整抗原和抗原肽分路",
+   "B 细胞与辅助 T 错时",
+   "先到的完整抗原即将离场",
+   "短线单次、长线四批同型颗粒",
+   "组织内与外侧争用同一时段",
+   "两类请求交换顺序"
+  ],
+  "tips": [
+   "把树突状细胞放进 T 区。",
+   "首次免费观察 B 细胞后代成为浆细胞。",
+   "让一侧等一拍。",
+   "滤泡保留完整抗原，T 区完成呈递。",
+   "先看间隔再决定要不要投资持续供给。加练时，把额外的滤泡抗原留到第二拍，供后续 B 细胞识别。",
+   "用滤泡展示保留抗原，给 T 区腾出先手。",
+   "可提前部署已有浆细胞，或用交界会合获取免费支援。"
+  ]
+ },
+ {
+  "name": "腭扁桃体隐窝",
+  "sub": "口咽部的淋巴上皮",
+  "verb": "选支路",
+  "focus": "平面上隔得很近，沿隐窝走有多远？",
+  "anat": "腭扁桃体表面向内折成分支状隐窝。部分隐窝上皮呈网状，许多淋巴细胞穿插其中。这里的结构与平坦的表面上皮不同。HPV 相关口咽病变为何偏好某些部位，仍有未解问题。",
+  "refs": [
+   7,
+   8,
+   9
+  ],
+  "rule": "把切面展开成一棵树。看似相邻的两个深部接触点，中间可能隔着组织。效应 T 细胞每拍沿组织侧的连接线走一段，跨支需要经过岔口。",
+  "inter": "抗体拦截经过入口的外来颗粒。效应 T 细胞可以机动换支；驻留记忆 T 细胞只能守一个局部位置，但对本地匹配信号不必赶路。选择常驻哪支、哪支留给机动队。",
+  "boundary": "连线是巡查范围的棋盘抽象。免疫细胞不会沿着隐窝腔内排队行走。没有证据能由隐窝深浅直接推算一个人的患病风险。",
+  "demo": "左右支末端各有一个相同信号，必须在同一拍响应。左支已有可调动的效应 T 细胞。",
+  "actions": [
+   "看两条支路",
+   "两枚都留左支",
+   "右支留一枚驻留细胞"
+  ],
+  "results": [
+   "看虚线沿组织侧的距离。直线相近的接触点不一定能在同一拍抵达。",
+   "左支有余量，右支仍亮着。机动单位要先回到岔口，本拍来不及。",
+   "左边由机动单位响应，右边由预先留在本地的细胞响应。同样两枚，覆盖了两处。"
+  ],
+  "levels": [
+   [
+    "隔着一层组织",
+    [],
+    75,
+    3,
+    12,
+    2,
+    "只开放一条岔路。连线亮起，两个接触点沿线相隔两步。",
+    "让机动 T 细胞在倒计时前到达第二处。",
+    "点目标先看实际路径长度。",
+    "近支出现线索"
+   ],
+   [
+    "留在原地的细胞",
+    [
+     5
+    ],
+    100,
+    4,
+    12,
+    2,
+    "一条深支连续两次出现匹配信号，浅支只有一次。",
+    "两次深支响应均无赶路延迟。",
+    "把已有驻留细胞的覆盖位置留给重复出现的一支。",
+    "右侧深支反复亮起"
+   ],
+   [
+    "同拍两处",
+    [],
+    100,
+    4,
+    10,
+    3,
+    "两支末端同一拍亮起，准备期只能选择两个接触点。",
+    "两处都在当拍得到响应。",
+    "一支常驻，一支机动；也可两侧预先分开驻守。",
+    "双支同步亮起"
+   ],
+   [
+    "两条信号",
+    [
+     10
+    ],
+    100,
+    4,
+    11,
+    2,
+    "左支激活占优，右支抑制占优并另有一个 CD8 靶标。",
+    "各完成一次可匹配响应，保留抑制占优的接触点。",
+    "拿到 NK 的第一关不赶时间，允许暂停比较两种细胞的目标。",
+    "左支先亮双条"
+   ],
+   [
+    "入口与深部",
+    [],
+    100,
+    5,
+    10,
+    3,
+    "入口有新颗粒，深部已有匹配信号。第一拍只能先处理一个。",
+    "按预告在下一拍前完成外侧拦截，同时守住最深一支。",
+    "决定哪项要预置，哪项能等。",
+    "入口先有颗粒"
+   ],
+   [
+    "一条支路两种来客",
+    [],
+    125,
+    6,
+    10,
+    3,
+    "近支先后四批同型颗粒，深支先是双条信号，随后是普通抗原靶标。",
+    "外侧至少拦住三批，深部两次都及时响应。",
+    "近支长线支援可腾出 ATP。深支按线索轮换 NK 和效应 T。",
+    "近支给出四批预告"
+   ],
+   [
+    "三支共用岔口",
+    [],
+    125,
+    6,
+    9,
+    4,
+    "第三支展开。岔口每拍只允许一次机动换支，驻留位置赛前可选。 深支混入一次激活占优信号。",
+    "最后三拍覆盖所有预告过的支路，允许一次迟到。",
+    "选择高频支常驻，机动单位在岔口等下一条线索。",
+    "中支延迟开放"
+   ]
+  ],
+  "steps": [
+   [
+    "沿连线走一段"
+   ],
+   [
+    "近支出现线索",
+    "右侧深支再次亮起"
+   ],
+   [
+    "比较两条支路",
+    "第二轮双支亮起"
+   ],
+   [
+    "比较两条信号",
+    "右支出现短杠"
+   ],
+   [
+    "深支出现线索",
+    "入口再次出现颗粒",
+    "原深支再次亮起"
+   ],
+   [
+    "近支第一批",
+    "近支第二批，深支激活占优",
+    "第三批，准备换位",
+    "第四批，深支出现抗原靶标"
+   ],
+   [
+    "深支出现线索",
+    "中支需要响应",
+    "另一支到达预告",
+    "回到岔口"
+   ]
+  ],
+  "roles": [
+   [
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    1,
+    5,
+    7
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    0,
+    1,
+    5
+   ],
+   [
+    0,
+    1,
+    9,
+    10
+   ],
+   [
+    1,
+    5,
+    6,
+    7,
+    10
+   ]
+  ],
+  "pressure": [
+   "路径绕行",
+   "同支连续信号",
+   "双支同时到期",
+   "激活与抑制信号不同的目标",
+   "入口颗粒与深支靶标",
+   "密集接触与双条信号交替",
+   "三支共用岔口"
+  ],
+  "tips": [
+   "只按连线计算距离。",
+   "机动单位守浅支，驻留位留给重复信号。",
+   "如果预置位置不合适，可给其中一支争取一拍。",
+   "按信号区分效应 T 与 NK。",
+   "外侧只需一次拦截。",
+   "预置浆细胞，优先处理激活占优的一支。",
+   "高频支驻留，机动位等在岔口。双条加压时可延时，清理残片可换取预告。"
+  ]
+ },
+ {
+  "name": "喉部声带",
+  "sub": "复发性呼吸道乳头状瘤病案例",
+  "verb": "保留功能",
+  "focus": "同样大小的隆起，为什么声音变化不同？",
+  "anat": "这种少见的疾病常与 HPV 6、11 型有关。乳头状瘤多为良性，但长在声带上会干扰振动，病变也可能影响气道。发声依赖两侧声带的振动，呼吸时声门需要开放。",
+  "refs": [
+   10,
+   11,
+   12
+  ],
+  "rule": "俯视左右声带。每轮先看一次呼吸时的开放轮廓，再看发声时的波形。关卡分别给出“振动是否对称”和“气道是否留有余量”两条记录。位置和形状会改变记录。",
+  "inter": "效应 T 细胞能响应有匹配抗原线索的细胞。既有的组织隆起以另一种轮廓保留。玩家把有限的观察位留给改变功能的位置，比较后续切片。不能花 ATP 让一个病灶瞬间消失。",
+  "boundary": "这里的曲线和轮廓为概念演示，不预测患者声音、通气或治疗效果。将“声带边缘”和“气道占位”拆开是为了比较，现实中两者可同时受影响。",
+  "demo": "比较两帧虚构的声门图。先看两侧边缘是否整齐，再看中央还留下多少空间。",
+  "actions": [
+   "基线",
+   "边缘有隆起",
+   "中央空间变窄"
+  ],
+  "results": [
+   "两侧波形接近，中央有较大开放空间。下方用两条曲线表示一次发声观察。",
+   "两侧波形错开，中央仍有开放空间。只算病灶数量会漏掉位置造成的影响。",
+   "中央可见空间缩小。即使同为良性病变，也要关注器官功能。这里没有“击杀病灶”的按钮。"
+  ],
+  "levels": [
+   [
+    "两条曲线",
+    [],
+    0,
+    3,
+    13,
+    2,
+    "给出基线和一处边缘隆起。可把两个免费观察点放在左右缘。",
+    "对齐同一时段的两条振动线，记录首次明显差异。",
+    "单看中央开放程度会漏掉振动变化。",
+    "先出现发声窗"
+   ],
+   [
+    "从左缘到右缘",
+    [
+     11
+    ],
+    75,
+    4,
+    12,
+    2,
+    "同一枚效应 T 细胞从左缘赶到右侧组织点，沿组织侧有两段可走，只剩一拍。",
+    "在第二次观察前让它抵达，保留两个免费观察点。",
+    "用趋化引导走完相连的两段。移动的是细胞，观察点仍在原处。",
+    "左缘完成响应"
+   ],
+   [
+    "数量相同",
+    [],
+    75,
+    4,
+    12,
+    2,
+    "两张切片具有相同数量的隆起，但靠近振动边缘的程度不同。 对侧预告一处独立短杠。",
+    "把有限的观察点留在受影响的边缘，连续两次捕捉波形变化。",
+    "比较位置，保留上一轮的曲线作参照。",
+    "左缘波形先变化"
+   ],
+   [
+    "还能通过多少",
+    [],
+    75,
+    4,
+    11,
+    3,
+    "发声和呼吸观察窗交替，中央轮廓逐拍发生变化。 左侧重复出现同一免疫线索。",
+    "在不同拍分别记录最大振动差与最小开放轮廓。",
+    "观察点能移动，不花 ATP，换位要一拍。",
+    "中央轮廓先改变"
+   ],
+   [
+    "信号消失以后",
+    [],
+    100,
+    5,
+    11,
+    3,
+    "一处抗原信号和一块已有隆起重叠。响应后两张图层分别结算。",
+    "完成免疫响应，并在下一次发声窗保留该处观察。",
+    "免疫信号的变化不能代替组织功能的复查。",
+    "左缘图层重叠"
+   ],
+   [
+    "把两层分开看",
+    [],
+    125,
+    5,
+    10,
+    3,
+    "左缘有激活占优信号，右缘只有既有隆起。下一拍右缘出现独立靶标。",
+    "保留波形观察，用两种细胞各响应一次。",
+    "先派 NK，再把效应 T 引导到另一侧。两种免疫响应都不会立即抹掉组织轮廓。",
+    "两侧图层分离"
+   ],
+   [
+    "隔次再看",
+    [],
+    100,
+    6,
+    10,
+    4,
+    "独立的后续记录中，同一处再次出现信号，另一侧的振动也发生变化。 对侧另有激活占优的线索。",
+    "三轮都留下呼吸与发声记录，并完成两次匹配响应。",
+    "驻留细胞减少重复赶路，另一侧仍需留观察位。",
+    "右缘出现新记录"
+   ]
+  ],
+  "steps": [
+   [
+    "比较左右振动"
+   ],
+   [
+    "右缘亮起预告",
+    "沿组织侧引导移动"
+   ],
+   [
+    "记录左缘",
+    "对照另一张切片"
+   ],
+   [
+    "切换到发声窗",
+    "返回呼吸窗"
+   ],
+   [
+    "匹配细胞响应",
+    "保留隆起轮廓",
+    "再次观察发声"
+   ],
+   [
+    "左缘双条亮起",
+    "右缘短杠出现",
+    "保留双侧观察"
+   ],
+   [
+    "观察第一轮发声",
+    "比较第二轮两项记录",
+    "同一处再次亮起",
+    "检查对侧振动"
+   ]
+  ],
+  "roles": [
+   [],
+   [
+    1,
+    11
+   ],
+   [
+    1,
+    11
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    1,
+    6,
+    11
+   ],
+   [
+    1,
+    10,
+    11
+   ],
+   [
+    1,
+    5,
+    6,
+    10,
+    11
+   ]
+  ],
+  "pressure": [
+   "声带边缘隆起",
+   "对侧迟到的抗原信号",
+   "数量相同、位置不同",
+   "呼吸与发声窗口交替",
+   "短杠与组织隆起重合",
+   "双条与短杠先后出现",
+   "同处再现及对侧变化"
+  ],
+  "tips": [
+   "本关只用免费观察点，ATP 不计分。",
+   "引导细胞移动，不挪观察点。",
+   "在第二轮提前引导效应 T 到预告的边缘，保留双侧观察用于比较。",
+   "驻留位响应重复出现的局部信号，机动位留给对侧。观察点另行记录功能。",
+   "处理细胞后可清理残片；已有隆起继续保留。",
+   "一条引导线留给机动单位。",
+   "重复位置可驻留，机动单位在对侧待命。清理残片换观察预告。"
+  ]
+ },
+ {
+  "name": "宫颈转化区",
+  "sub": "鳞状上皮、柱状上皮与组织更新",
+  "verb": "辨认靶标",
+  "focus": "上皮边界变了，原来的防守位置要跟着搬吗？",
+  "anat": "宫颈外侧主要是多层鳞状上皮，宫颈管侧是单层柱状上皮。部分柱状上皮可被鳞状上皮替代，形成转化区。正常鳞状化生本身可以是生理性变化。高危型 HPV 相关病变常发生在这个区域。",
+  "refs": [
+   13,
+   14,
+   15
+  ],
+  "rule": "以三张不同时点的组织图交替显示。保留原交界的虚线和现交界的实线。组织会变化，细胞坐标保持可追踪。图上短杠表示可被匹配 T 细胞识别的抗原线索，组织颜色只代表上皮类型。",
+  "inter": "机动 T 细胞能随新出现的线索换位，驻留记忆 T 细胞覆盖旧位置。若只沿最新交界排满，可能漏掉原位置的目标。选中正常区域只会显示结构说明，不会攻击健康组织。",
+  "boundary": "压缩的是跨时点观察。地图不模拟临床诊断，抗原短杠不是筛查结果，边界移动也不是患者的癌变进度条。只展示一种可能的上皮重塑示意。",
+  "demo": "把同一处组织的两个时点叠在一起。向右移动的是交界线，追踪编号留在原来的位置。",
+  "actions": [
+   "原来位置",
+   "只追新边界",
+   "保留原位置并巡查"
+  ],
+  "results": [
+   "虚线标出原交界。左侧多层，右侧单层。先记住带小短杠的细胞位置。",
+   "中间已经发生化生。新交界移动了，左侧旧坐标仍有匹配信号。正常更新不应消耗火力。",
+   "驻留覆盖旧位置，机动响应新出现的抗原线索。结构变化和免疫目标分开结算。"
+  ],
+  "levels": [
+   [
+    "两种上皮",
+    [],
+    50,
+    3,
+    13,
+    2,
+    "一边多层，一边单层。切换组织图和抗原图。",
+    "找出唯一有匹配线索的位置，不在单凭颜色变化处消耗 ATP。",
+    "厚度说明结构，短杠才决定是否响应。",
+    "只出现一个靶标"
+   ],
+   [
+    "正常的替换",
+    [],
+    75,
+    4,
+    12,
+    3,
+    "交界挪过两列，其中一列只有正常化生，另一列保留旧标记。",
+    "比较前后两帧，守住旧标记所在的组织坐标。",
+    "原交界留在图上作为参照。",
+    "现交界向右移"
+   ],
+   [
+    "原来的位置",
+    [],
+    100,
+    4,
+    11,
+    3,
+    "旧坐标反复出现线索，远处只有一次。两个点相隔三步。",
+    "旧点获得两次及时响应，远端获得一次响应。",
+    "让一枚驻留细胞留在原位，机动单位预先靠近远端。",
+    "旧点重复亮起"
+   ],
+   [
+    "别追着颜色跑",
+    [],
+    100,
+    5,
+    11,
+    3,
+    "两列正常化生，中间混入一个激活占优信号和一处短杠。",
+    "连续两次正确响应，不把正常化生当作靶标。",
+    "切换组织层与抗原层，再选 NK 或效应 T。",
+    "新边界移动"
+   ],
+   [
+    "一帧看不出来",
+    [],
+    100,
+    5,
+    10,
+    4,
+    "两份案例最终画面相近，前两次记录不同。玩家可拖动时间轴比较同一编号。",
+    "为反复有信号的区域保留驻留位，用机动单位覆盖短暂变化。",
+    "把历史记录与当前位置一起用于决策。",
+    "并排显示两份记录"
+   ],
+   [
+    "三处错峰",
+    [],
+    125,
+    5,
+    10,
+    4,
+    "三处信号分布在两段相连路径上。开局预算够买两枚效应 T 和一个支援。",
+    "覆盖三个期限，至少有一次响应来自换位。",
+    "用干扰素把一处延后，或用趋化因子加快机动。允许两套解法。",
+    "靠近旧边界的目标先亮"
+   ],
+   [
+    "保留一支机动队",
+    [],
+    125,
+    6,
+    9,
+    4,
+    "原交界、现交界和远端轮流发生变化，正常化生穿插其中。最后两拍不再新增单位。 一处为双条信号。",
+    "三次关键响应中至少完成两次，并保留一次机动调位机会。",
+    "本章胜利取决于识别与覆盖，不靠清空所有发生变化的组织。",
+    "交界与靶标分离"
+   ]
+  ],
+  "steps": [
+   [
+    "对照组织图和抗原图"
+   ],
+   [
+    "只有正常化生",
+    "旧标记仍在"
+   ],
+   [
+    "远端需要响应",
+    "旧坐标再次亮起"
+   ],
+   [
+    "只保留信号图层",
+    "双条已达到响应条件",
+    "原位出现短杠"
+   ],
+   [
+    "回看两份原始记录",
+    "比较中间一帧",
+    "按编号分配驻留位"
+   ],
+   [
+    "两端同时预警",
+    "选择延时或赶路",
+    "处理最后一处"
+   ],
+   [
+    "第一次匹配信号",
+    "一处正常化生",
+    "两处先后出现信号",
+    "检查机动单位位置"
+   ]
+  ],
+  "roles": [
+   [
+    1
+   ],
+   [
+    1,
+    5
+   ],
+   [
+    1,
+    5,
+    11
+   ],
+   [
+    1,
+    10
+   ],
+   [
+    1,
+    5,
+    7
+   ],
+   [
+    1,
+    7,
+    11
+   ],
+   [
+    1,
+    5,
+    6,
+    7,
+    10,
+    11
+   ]
+  ],
+  "pressure": [
+   "正常组织结构差异",
+   "正常化生与旧信号并存",
+   "旧点重复、远端单次",
+   "正常更新中混入两类靶标",
+   "相似末帧、不同历史",
+   "三点连续截止",
+   "边界移动与远端线索叠加"
+  ],
+  "tips": [
+   "效应 T 只看匹配短杠。",
+   "用组织坐标而非色块定位。",
+   "驻留旧位，机动跨行。",
+   "激活占优交给 NK，短杠留给 T。",
+   "短暂变化可延后，再比较历史决定留守点。",
+   "延迟一处或加快一步，二选一。",
+   "用旧位驻留和机动配合。局部清理换预告，双条目标交给 NK。"
+  ]
+ }
+];
+const specials=[
+ [
+  "两次换代",
+  "倒带防守",
+  "两批外来颗粒和一处已有的基底来源。用四次决策同时阻断新接触、响应基底靶标和清理残片。",
+  "每拍只允许一次操作。先看外侧到达时间，再安排基底响应，最后一拍比较上下两层。",
+  "表层离场以后，基底的来源仍可维持。清理凋亡残片与清除感染源是两件事。",
+  [
+   0,
+   1,
+   6
+  ],
+  75
+ ],
+ [
+  "提前留下的保护",
+  "免疫接力",
+  "用一份不含病毒 DNA 的类病毒颗粒（VLP）模型，组织一次暴露前免疫应答。",
+  "先排好 T 区和滤泡，再到交界会合。切到未来，对照准备前后的新接触与已经感染的细胞。",
+  "类病毒颗粒能展示抗原。预防性疫苗帮助预防覆盖型别的新感染，不会清除已有感染。",
+  [
+   2,
+   3,
+   4,
+   8,
+   9,
+   0
+  ],
+  90
+ ],
+ [
+  "一个岔口，三条支路",
+  "路径规划",
+  "在三条隐窝支路间配置一枚驻留细胞和一枚机动细胞，应对连续四拍。",
+  "先通读预告。驻留位选定后不移动。机动单位每拍走一段，全局一次额外移动。",
+  "相同数量的细胞放在不同位置，局部响应的时机就不同。路线长度是教学比喻。",
+  [
+   1,
+   5
+  ],
+  90
+ ],
+ [
+  "听得见的变化",
+  "双轨采样",
+  "六个观察时点，两次存档机会。分别保留振动差最大和呼吸开口最小的时点。",
+  "拖动时间轴回放。声音可关闭，图形完整显示同一信息。比较两条独立的功能记录。",
+  "病变位置可以影响振动与呼吸。图形和合成音只用来体验差异，不可用于评估患者。",
+  [],
+  75
+ ],
+ [
+  "同一片组织，三种证据",
+  "分层重建",
+  "还原同一虚构案例的三个时间点。分别叠加宫颈高危 HPV 检测、细胞学和病理信息。",
+  "预算只够打开三片记录。对齐样本编号，保留一次阳性、后续复查和病理结论，不能把其他样本拼进来。",
+  "阳性提示检出相关 HPV，细胞学看细胞改变。癌症诊断不能由阳性结果直接推出。",
+  [],
+  90
+ ]
+];
+</script><script>const ink='#233745',red='#ad3e24',mint='#167769',sand='#ffe3b5',coral='#f2a183',blue='#5595b2',rose='#dc8473',org='#fff7ed';
+const path=(d,f='none',s='none',w=1,dash='')=>'<path d="'+d+'" stroke-linecap="round" stroke-linejoin="round" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+const dot=(x,y,r,f,st='none',w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+st+'" stroke-width="'+w+'"/>';
+const rect=(x,y,w,h,f,r=9,stroke='none')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'" stroke="'+stroke+'"/>';
+const txt=(x,y,t,col=ink,sz=16,anchor='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+col+'" font-size="'+sz+'" text-anchor="'+anchor+'" font-weight="600">'+t+'</text>';
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const tag=(x,y,t,c=mint,r=18)=>dot(x,y,r+4,'#fff')+dot(x,y,r,c)+txt(x,y+5,t,'#fff',15);
+const target=(x,y)=>rect(x-12,y-5,24,10,'#fff',4)+rect(x-10,y-3,20,6,red,3);
+const arrow=(x,y)=>path('M'+(x-5)+' '+(y+5)+'l5 -6 5 6','none',red,2.5);
+const tcell=(x,y,r=false)=>tag(x,y,r?'驻':'T',r?'#375e9d':mint);
+function skin(k){
+ let s=txt(24,31,'表面',ink,16,'start')+txt(24,276,'基底层',ink,16,'start')+txt(24,168,'分化层',ink,16,'start');
+ s+=path('M94 301Q170 285 250 299T404 299T572 299','none',red,4);
+ for(let j=0;j<4;j++)for(let i=0;i<8;i++){
+ const y=[54,101,164,231][j],h=[36,55,60,61][j],x=101+i*58;
+ s+=rect(x,y,54,h,['#f5d8b1','#f2bd9f','#f2ad93','#e89785'][j],j<1?14:18)+dot(x+27,y+h/2,6+j,'#ac5962')
+ }
+ s+=path('M301 222V97','none',red,2,'5 5')+arrow(301,96)+dot(301,189,7,sand,red,2);
+ if(k!==2)s+=rect(279,236,44,52,'none',9,red)+target(301,238);
+ if(k===0)s+=target(301,53)+dot(298,29,7,red)+dot(318,18,5,red)+txt(411,30,'表层即将更新',red,15);
+ if(k===1)s+=tcell(346,54)+dot(301,123,8,sand,red,2)+txt(300,31,'下一批仍会上移',red);
+ if(k===2)s+=tcell(301,278)+txt(310,31,'已上移的一批仍在',mint);
+ return s+txt(333,332,'同一列 · 比较下一次更新',ink,15)
+}
+function lymph(k){
+ let s=path('M83 86C165 -2 473 4 544 126S512 311 394 314Q322 314 289 280Q226 325 163 306C37 272 12 158 83 86Z','#f6cdba','#b46b5e',3);
+ s+=path('M81 90C163 5 300 52 311 165Q320 259 197 269C64 271 18 158 81 90Z','#b9dae4','#6095af',2);
+ s+=many(42,i=>dot(180+Math.sin(i*7.8)*(28+(i*19)%95),151+Math.cos(i*7.8)*(20+(i*17)%76),5,'#93bfd0'));
+ s+=many(37,i=>dot(423+Math.cos(i*4.2)*(30+(i*13)%80),183+Math.sin(i*4.2)*(27+(i*7)%67),5,'#e9ae98'));
+ s+=path('M268 77Q352 174 277 246','none',ink,2,'5 6')+txt(156,106,'B 细胞滤泡')+txt(420,107,'T 细胞区')+txt(292,48,'交界',ink,15)+path('M289 54L285 92','none',ink,1.5);
+ s+=tag(452,222,'树','#995933');
+ if(k==2)s+=tag(280,162,'B','#375e9d')+tag(325,162,'辅')+path('M264 184l-36 42','none',mint,2,'4 4')+tag(212,227,'浆','#375e9d')+many(3,i=>path('M'+(131+i*22)+' 227v-10l-6 -7m6 7 6 -7','none','#375e9d',3));
+ else s+=tag(168,160,'B','#375e9d')+tag(393,158,'辅')+(k===0?path('M201 160H270M360 160H320','none',ink,2,'4 6'):txt(288,209,'未接触',red));
+ return s+txt(302,333,'树 = 树突状细胞　 辅 = 辅助 T 细胞　 浆 = 浆细胞',ink,14)
+}
+function tonsil(k){
+ let s=path('M27 54H224L249 136L202 178L150 225Q136 247 165 259L270 199L300 172L343 210L440 262Q472 265 465 233L368 144L390 54H573V308H27Z','#eeb7a2','#bf786b',2);
+ s+=path('M27 54H224L249 136L202 178L150 225Q136 247 165 259L270 199L300 172L343 210L440 262Q472 265 465 233L368 144L390 54H573','none','#d58575',15);
+ s+=many(46,i=>dot(i%2?64+(i*37)%75:482+i*3%68,90+(i*23)%189,5,i%3?'#aa6773':'#f5ddcb'));
+ s+=path('M148 277L260 226L300 197L360 238L455 281','none',mint,3,'6 5')+dot(300,197,6,mint);
+ s+=txt(304,32,'隐窝入口')+txt(117,30,'表面上皮',ink,15)+txt(303,127,'分支')+txt(300,321,'沿组织侧的巡查路径',mint,15);
+ s+=target(165,254)+target(444,255);
+ s+=tcell(163,282);
+ if(k===1)s+=tcell(212,254,true)+txt(426,300,'未覆盖',red,15);
+ if(k===2)s+=tcell(448,285,true)+txt(299,263,'两处响应',mint);
+ if(!k)s+=txt(278,286,'岔口',ink,15)+path('M289 266L300 212','none',ink,1);
+ return s
+}
+function voice(k){
+ let s=path('M297 21C245 29 83 111 114 195Q156 246 303 232Q446 246 486 195C520 107 358 27 297 21Z','#f4c1a9','#bf786b',2);
+ s+=path('M300 46Q217 109 163 194Q278 226 439 194Q378 95 300 46Z','#283746');
+ s+=path('M300 46Q217 109 163 194M300 46Q378 95 439 194','none','#fffcee',22);
+ s+=txt(74,105,'左声带')+txt(526,105,'右声带')+path('M107 109L218 133M488 109L382 133','none',ink,1.4);
+ if(k===1)s+=dot(226,126,19,rose,red,2)+dot(239,131,12,rose);
+ if(k===2)s+=path('M243 104Q322 72 315 130Q377 156 323 188Q293 218 178 193Z',rose,red,2);
+ if(k!==2)s+=txt(302,166,'声门','#fff',16);
+ s+=txt(38,278,'左',mint)+txt(38,312,'右',blue);
+ for(let j=0;j<2;j++)s+=path(many(220,i=>(i?'L':'M')+(67+i*2.16)+' '+(273+j*34+(k===1&&!j?6:11)*Math.sin(i*.19+(k===1&&!j?2:0)))),'none',j?blue:mint,2.5);
+ return s+txt(300,337,'上图观察呼吸时的开口　 ·　 下图比较发声时的振动',ink,13);
+}
+function cervix(k){
+ let s=txt(112,34,'多层鳞状上皮')+txt(485,34,'单层柱状上皮')+rect(25,244,550,44,'#f4d3bd',7);
+ for(let i=0;i<12;i++){
+ const x=32+45*i;
+ if(i<(k?8:5))for(let j=0;j<3;j++)s+=rect(x,87+j*52,42,49,i<5?'#f1b89f':'#edcb94',10)+dot(x+21,111+j*52,7,'#ae656c');
+ else s+=rect(x,122,42,117,'#aed4d1',16)+dot(x+21,211,10,'#39796f');
+ }
+ s+=path('M255 61V277','none',ink,2.2,'6 5')+txt(248,56,'原交界',ink,14)+target(189,190);
+ if(k)s+=path('M390 67V279','none',mint,3)+txt(400,58,'现交界',mint,14)+txt(322,311,'转化区',ink,16)+path('M255 286v7h135v-7','none',ink,1.6)+target(323,190);
+ if(k===1)s+=tcell(389,250)+txt(130,316,'旧点仍有线索',red,15);
+ if(k===2)s+=tcell(189,245,true)+tcell(324,245);
+ if(k===0)s+=txt(150,307,'记住带短杠的位置',red,15);
+ return s;
+}
+const draw=[skin,lymph,tonsil,voice,cervix];
+const refs=[
+['Doorbar 等 · Human papillomavirus molecular biology and disease association','https://onlinelibrary.wiley.com/doi/10.1002/rmv.1822','皮肤型 HPV、良性疣和分层上皮。'],
+['Multiple Roles of Brd4 in the Infectious Cycle of Human Papillomaviruses','https://pmc.ncbi.nlm.nih.gov/articles/PMC8353396/','基底层维持、细胞分化与表层颗粒形成。'],
+['The Epithelial Immune Response to Human Papillomavirus Infection','https://pmc.ncbi.nlm.nih.gov/articles/PMC12114228/','上皮免疫、CD8⁺ 细胞和组织驻留记忆。'],
+['Dendritic cell subsets in T cell programming: location dictates function','https://www.nature.com/articles/s41577-018-0088-1','树突状细胞所在位置与 T 细胞启动。'],
+['Compartmentalization of Dendritic Cell and T cell Interactions in the Lymph Node','https://pmc.ncbi.nlm.nih.gov/articles/PMC6464380/','淋巴结分区与细胞相遇。'],
+['CD4+ T cells that help B cells','https://pmc.ncbi.nlm.nih.gov/articles/PMC8324560/','辅助性 T 细胞与 B 细胞在交界等位置相互作用。'],
+['Anatomy and physiology of the palatine tonsils, adenoids, and lingual tonsils','https://pmc.ncbi.nlm.nih.gov/articles/PMC8356106/','腭扁桃体的分支隐窝与淋巴上皮。'],
+['IARC / NCI · Seminar on HPV-positive oropharynx cancer','https://pmc.ncbi.nlm.nih.gov/articles/PMC7909748/','隐窝上皮与 HPV 相关口咽癌。具体易感机制仍有开放问题。'],
+['Modelling human papillomavirus biology in oropharyngeal keratinocytes','https://pmc.ncbi.nlm.nih.gov/articles/PMC6501899/','口咽与宫颈不能直接互套自然史。'],
+['NIDCD · Recurrent respiratory papillomatosis','https://www.nidcd.nih.gov/health/recurrent-respiratory-papillomatosis','HPV 6、11 型、乳头状瘤与声带振动。'],
+['Current and future management of recurrent respiratory papillomatosis','https://onlinelibrary.wiley.com/doi/full/10.1002/lio2.132','气道通畅和发声功能是不同的观察维度。'],
+['An updated review of the epidemiological factors associated with recurrent respiratory papillomatosis','https://onlinelibrary.wiley.com/doi/full/10.1002/lio2.521','少见疾病的病例背景。'],
+['IARC · Anatomy of the uterine cervix and the transformation zone','https://screening.iarc.fr/colpochap.php','原交界、现交界、鳞状化生与正常生理变化。'],
+['Opposing Wnt signals regulate cervical squamocolumnar homeostasis and emergence of metaplasia','https://www.nature.com/articles/s41556-020-00619-0','宫颈两种上皮与组织重塑。部分证据来自小鼠与类器官；不据此制定人体数值。'],
+['Human malignancies associated with persistent HPV infection','https://pmc.ncbi.nlm.nih.gov/articles/PMC11144980/','宫颈与扁桃体不同上皮环境的比较。'],
+['Understanding and learning from the success of prophylactic human papillomavirus vaccines','https://pmc.ncbi.nlm.nih.gov/articles/PMC6309166/','中和抗体阻碍新感染的作用。'],
+['Recent developments in immunotherapy of cancers caused by human papillomaviruses','https://pmc.ncbi.nlm.nih.gov/articles/PMC8044335/','MHC I 呈递抗原肽、T 细胞识别的概念依据。没有把免疫疗效套进游戏。'],
+['Molecular Biology of the Cell · Catalysis and the Use of Energy by Cells','https://www.ncbi.nlm.nih.gov/books/NBK26838/','ATP 的能量载体功能。']
+];
+const $=s=>document.getElementById(s);
+const pages=['atlas','play','rules','table','sources'];
+let map=0,lvl=0,round=0;
+const num=(m,i)=>(m+1)+'-'+(i+1);
+const chips=a=>a.map(t=>'<span class="chip">'+t+'</span>').join('');
+function bind(id,fn){Array.from($(id).children).forEach((b,i)=>b.onclick=()=>fn(i))}
+function buttons(id,list,selected,fn,cls='on'){
+ $(id).innerHTML=list.map((v,i)=>'<button class="'+(i===selected?cls:'')+'" aria-pressed="'+(i===selected)+'">'+v+'</button>').join('');
+ bind(id,fn);
+}
+function page(i){
+ pages.forEach((s,k)=>{$(s).hidden=k!==i;const b=$('nav').children[k];b.className=i===k?'on':'';b.setAttribute('aria-pressed',String(i===k))});
+ window.scrollTo(0,0);
+}
+bind('nav',page);
+function diagram(k){
+ const m=maps[map];
+ $('drawing').innerHTML=draw[map](k);
+ $('drawing').setAttribute('aria-label',m.name+' · '+m.results[k]);
+ buttons('compare',m.actions,k,diagram);
+ $('readout').innerHTML='<b>'+m.actions[k]+'　</b>'+m.results[k];
+}
+function chapter(i,j=0){
+ map=i;const m=maps[i];
+ buttons('mapnav',maps.map((a,n)=>'<span>0'+(n+1)+'　'+a.verb+'</span>'+a.name),i,chapter,'active');
+ $('title').textContent=m.name;
+ $('explain').innerHTML='<div class="over">'+m.sub+'</div><h2>'+m.focus+'</h2><p>'+m.anat+' '+m.refs.map(a=>'<sup><a href="'+refs[a-1][1]+'" target="_blank" rel="noreferrer">['+a+']</a></sup>').join('')+'</p><p><b>地图规则　</b>'+m.rule+'</p><p><b>细胞部署　</b>'+m.inter+'</p><div class="note">'+m.demo+'</div><p class="tiny">'+m.boundary+'</p>';
+ $('chapter').textContent=m.name+' · 7 个常规关 ＋ 1 个特别关';
+ diagram(0);level(j);
+}
+function detail(m,i,r=0){
+ const [name,unlocks,ATP,beats,interval,difficulty,setup,goal,idea,opening]=maps[m].levels[i];
+ const seed=2026+100*m+10*i+r*137;
+ const scale=[1,.96,1.04,1.08,.92][r%5];
+ const seconds=+(interval*scale).toFixed(1);
+ const slots=[opening,...maps[m].steps[i],'回看 · '+goal];
+ const timing=slots.map((what,k)=>{
+ const key=k===0||k===slots.length-1;
+ const delta=key||r===0?0:((seed+17*k*k+3*k)%5-2)*.4;
+ return {at:+(15+k*seconds+delta).toFixed(1),what,fixed:key}
+ });
+ return {id:num(m,i),map:maps[m].name,name,unlocks:unlocks.map(j=>cells[j][0]),ATP,beats,interval:seconds,difficulty,setup,goal,idea,seed,timing,pressure:maps[m].pressure[i],suggested:maps[m].roles[i].map(n=>cells[n][0]),tip:maps[m].tips[i]}
+}
+function jump(i,k){
+ page(0);chapter(i,k);$('chapter').scrollIntoView()
+}
+function bonus(n){page(1);startBonus(n)}
+function level(j){
+ lvl=j;round=0;
+ const list=maps[map].levels.map((a,k)=>'<small>'+num(map,k)+'　'+(a[1].length?'引入新卡':k===6?'整合':'复用')+'</small>'+a[0]);
+ list.push('<small>'+num(map,7)+'　特别关 · 可试玩</small>'+specials[map][0]);
+ buttons('levels',list,lvl,k=>k===7?bonus(map):level(k));
+ refresh();
+}
+function refresh(){
+ const s=detail(map,lvl,round);
+ $('levelinfo').innerHTML='<div class="split"><h3>'+s.id+'　'+s.name+'</h3><div>'+chips(['开局 '+s.ATP+' ATP',s.beats+' 拍','间隔约 '+s.interval+' 秒','难度 '+s.difficulty+' / 4'])+'</div></div><div class="two"><div><p><b>开局　</b>'+s.setup+'</p><p><b>新卡　</b>'+(s.unlocks.join('、')||'无，使用已学的组合。')+'</p></div><div><p><b>目标　</b>'+s.goal+'</p><p><b>设计用意　</b>'+s.idea+'</p></div></div>';
+ $('levelinfo').innerHTML+='<div class="tray"><b>本关压力　'+s.pressure+'</b>'+chips(s.suggested.length?s.suggested:['免费观察点'])+'<p>'+s.tip+'</p></div>';
+ $('rounds').innerHTML=s.timing.map((t,k)=>'<div><small>第 '+(k+1)+' 拍　'+t.at+' s</small>'+t.what+'</div>').join('');
+ $('seed').textContent='时序编号 '+s.seed+'　·　中段允许小幅提前或延后';
+}
+function download(x,n){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:'application/json'}));a.download='HPV-'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$('shuffle').onclick=()=>{round++;refresh()};$('back').onclick=()=>{round=0;refresh()};
+$('save').onclick=()=>download(detail(map,lvl,round),num(map,lvl)+'-'+round);
+let bonusIndex=0,state={},audioCtx;
+const btn=(id,label,sel=false,off=false)=>'<button data-act="'+id+'" class="'+(sel?'on':'')+'" '+(off?'disabled':'')+'>'+label+'</button>';
+const frame=(shape,h=300)=>'<svg viewBox="0 0 600 '+h+'" aria-hidden="true">'+shape+'</svg>';
+const tile=(a,b,c=false)=>'<div class="'+(c?'live':'')+'"><strong>'+a+'</strong>'+b+'</div>';
+const badge=(a,k)=>'<i class="'+(k?'good':'')+'">'+a+'</i>';
+function startBonus(n){
+ bonusIndex=n;state={k:0,arr:[],pick:-1,pos:1,sprint:true,msg:'',done:false};
+ buttons('which',maps.map((m,i)=>(i+1)+'　'+m.name),n,startBonus);
+ $('bonusName').textContent=(n+1)+'-8　'+specials[n][0]+' · '+specials[n][1];
+ $('mission').textContent=specials[n][2]+' '+specials[n][3];
+ renderBonus()
+}
+function renderBonus(act=''){
+ const n=bonusIndex,s=state;
+ const result=[skinRun,nodeRun,routeRun,voiceRun,evidenceRun][n](s,act);
+ if(result!==null)$('game').innerHTML=result;
+ $('reason').className=s.done?'win':s.msg?'note':'';
+ $('reason').innerHTML=(s.done?'<b>完成　</b>':'')+s.msg+(s.done?'<br>'+specials[n][4]:'');
+ $('toNext').innerHTML=btn('map','查看本章七关')+(s.done&&n<4?btn('next','下一个特别关 →',true):'')
+}
+$('game').onclick=e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled&&!state.done)renderBonus(b.dataset.act)};
+$('toNext').onclick=e=>{if(e.target.dataset.act==='map')jump(bonusIndex,6);if(e.target.dataset.act==='next')startBonus(bonusIndex+1)};
+$('redo').onclick=()=>startBonus(bonusIndex);
+function skinRun(s,a){
+ if(a==='undo')s.arr.pop();
+ else if(a&&s.arr.length<4)s.arr.push(+a);
+ const labels=['入口放抗体','基底派 T 细胞','表层派 T 细胞','清理凋亡残片'];
+ let source=true,miss=0,debris=0,funds=125,batch=0,notice='';
+ s.arr.forEach((v,i)=>{
+ funds-=[25,50,50,25][v];
+ notice='';
+ if(v===1&&source){source=false;debris++;notice='基底目标已响应，留下一个待清理的残片。'}
+ else if(v===2){debris++;notice='表层得到响应，基底状态没有改变。'}
+ else if(v===3){notice=debris?'完成清理。':'当前没有残片。';debris=0}
+ if([0,2].includes(i)){if(v!==0){miss++;notice='这拍有外来颗粒漏过，试试把抗体留到接触时。'}else notice='已拦下本拍到达的外来颗粒。'}
+ else if(v===0)notice='本拍没有外来颗粒，一次性抗体未命中。';
+ if(i%2===1&&source){batch++;notice+=' 基底又向上补入一批标记。'}
+ });
+ s.k=s.arr.length;
+ s.done=s.k===4&&!source&&!debris&&!miss&&!batch;
+ s.msg=s.done?'两个外来颗粒都被拦下，基底没有再补入新标记，残片也清理完了。':s.k===4?'本轮漏过 '+miss+' 枚，新增 '+batch+' 批标记，剩余 '+debris+' 枚残片。可以撤回重排。':notice;
+ return '<div class="two"><div>'+frame(skin(!source?2:batch?1:0),350)+'</div><div><div class="key">剩余 '+funds+' ATP　·　已操作 '+s.k+' / 4</div><div class="score">'+['外来颗粒','表层换代','外来颗粒','表层换代'].map((e,i)=>badge((i+1)+' '+e,i===s.k)).join('')+'</div><p>开局预算固定。第 2 拍结算前处理基底来源，两次入口都要守住，最后清完残片。</p>'+labels.map((l,i)=>btn(i,l+' · '+[25,50,50,25][i],false,s.done||s.k===4||funds<[25,50,50,25][i])).join('')+'<div class="tiny">已选　'+(s.arr.map(i=>labels[i]).join(' → ')||'还没有操作')+'</div>'+btn('undo','撤回一拍',false,!s.arr.length||s.done)+'</div></div>'
+}
+function nodeRun(s,a){
+ const rules=[
+ ['接收 VLP 模型',[], '模型展示外壳抗原，不含 HPV 的病毒 DNA。'],
+ ['T 区启动辅助 T 细胞',[0],'常规树突状细胞完成呈递，匹配的辅助 T 细胞准备好了。'],
+ ['滤泡展示完整抗原',[0],'滤泡树突状细胞保留抗原，匹配的 B 细胞可以识别。'],
+ ['B 细胞接触抗原',[2],'B 细胞识别完整抗原，准备与辅助 T 细胞会合。'],
+ ['交界会合',[1,3],'会合完成。部分后代分化为浆细胞，产生相应抗体。'],
+ ['跳至未来的一次接触',[4],'模拟中，准备过的防线可拦下匹配颗粒，原有的感染标记没有被抹去。']
+ ];
+ const has=i=>s.arr.includes(i);
+ if(a!==''){let i=+a;let need=rules[i][1].filter(k=>!has(k));if(need.length)s.msg='这里还需要先完成「'+need.map(k=>rules[k][0]).join('」和「')+'」。已完成的步骤保留。';else{s.arr.push(i);s.msg=rules[i][2];s.done=i===5}}
+ return '<div class="two"><div>'+frame(lymph(has(4)?2:has(1)||has(3)?1:0),350)+'</div><div><h3>把两条准备线接起来</h3>'+[0,2,3,1,4,5].map(i=>btn(i,(has(i)?'✓ ':'')+rules[i][0],has(i),has(i))).join('')+'<div class="score">'+s.arr.map((a,i)=>badge((i+1)+' '+rules[a][0],true)).join('')+'</div></div></div>'+(s.done?'<div class="tiles">'+tile('未预置匹配抗体','此模拟未在入口拦下颗粒')+tile('已有匹配抗体','同一次接触，在入口拦截')+tile('原有感染细胞','两组均仍保留标记',true)+'</div><small>只改变是否预置抗体，未模拟其他免疫保护、保护率与真实接种时间。</small>':'<small>本局使用固定组件，T 区和滤泡两路可以交换先后。图中标出的是位置示意。</small>')
+}
+function routeRun(s,a){
+ const calls=[[0,1],[0,1],[2,1],[1,2]],labels=['左支','中支','右支'];
+ if(a.startsWith('home')){s.pick=+a.slice(4);s.pos=1;s.msg='驻留位置已选。机动细胞从中支出发，按下面的目标位置推进。'}
+ if(a.startsWith('walk')){
+ const d=+a.slice(4),dist=Math.abs(d-s.pos),now=calls[s.k];
+ if(dist===2&&!s.sprint)s.msg='跨两段的加步机会已经用过。可重新开始，把机会留给最远的一次。';
+ else if(!now.includes(s.pick)||!now.includes(d)||d===s.pick)s.msg='这次没有同时覆盖两个目标。当前拍未结算，可以调整；如果驻留位置不合适请重开。';
+ else{if(dist===2)s.sprint=false;s.pos=d;s.k++;s.done=s.k===4;s.msg=s.done?'四次双支同时响应成功。':'两支均有覆盖。下一拍从'+labels[d]+'出发。'}
+ }
+ return '<div class="score">'+calls.map((c,i)=>badge((i<s.k?'✓ ':'')+'第 '+(i+1)+' 拍　'+c.map(x=>labels[x][0]).join('＋'),i===s.k)).join('')+'</div><div class="tiles">'+labels.map((l,i)=>tile(l,(s.pick===i?'驻留在此':'')+(s.pos===i?'　机动在此':'')+'<br>'+(s.pick<0?btn('home'+i,'在此驻留'):btn('walk'+i,'机动到这里',false,s.done)),!s.done&&calls[s.k].includes(i))).join('')+'</div><p><b>移动路径　</b>左支 ↔ 中支 ↔ 右支。每拍只能留守或走一段；跨两段自动消耗一次加步。<b>剩余 '+Number(s.sprint)+' 次。</b></p><small>橙底是当前拍的目标。驻留位置固定。试着找到能让机动细胞只跨两段一次的走法。</small>'
+}
+function voiceRun(s,a){
+ const asym=[1,4,9,3,6,2],opening=[9,7,6,8,2,5];
+ if(a==='sound'){
+ try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();const t=audioCtx.currentTime;
+ [196,196+asym[s.k]*1.4].forEach(f=>{const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.frequency.value=f;gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.045,t+.04);gain.gain.linearRampToValueAtTime(0,t+.85);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+.9)})}
+ catch{s.msg='当前设备不能播放音频，观察曲线即可完成。'}
+ }
+ if(a==='v')s.arr[0]=s.k;
+ if(a==='b')s.arr[1]=s.k;
+ if(a==='check'){s.done=s.arr[0]===2&&s.arr[1]===4;s.msg=s.done?'第 3 帧的振动差最大，第 5 帧的呼吸开口最小。':'还可以调整。对比两条曲线相差多少，再单独看中央开口。'}
+ const log=()=>'<div class="tray">振动记录　'+(s.arr[0]!=null?'第 '+(s.arr[0]+1)+' 帧':'未保存')+'　／　开口记录　'+(s.arr[1]!=null?'第 '+(s.arr[1]+1)+' 帧':'未保存')+'</div>';
+ const meter=()=>frame(rect(30,25,540,246,'#f6f0e5',16)+many(2,j=>path(many(185,i=>(i?'L':'M')+(55+i*1.43)+' '+(120+32*Math.sin(i*.105+(j?asym[s.k]*.3:0)))),'none',j?blue:mint,4))+txt(188,212,'振动差　'+asym[s.k],ink,20)+dot(445,117,72,'#edb7a2')+'<ellipse cx="445" cy="117" rx="'+(opening[s.k]*5)+'" ry="62" fill="#233745" stroke="#fff" stroke-width="9"/>'+txt(445,212,'开口　'+opening[s.k],ink,20)+txt(298,251,'两组数值都是演示刻度，不是临床测量值。',ink,15));
+ if(a==='slide'){$('meter').innerHTML=meter();$('tmark').textContent='第 '+(s.k+1)+' 帧';return null}
+ return '<div class="two"><div id="meter">'+meter()+'</div><div><div id="tmark" class="key">第 '+(s.k+1)+' 帧</div><input aria-label="观察时点" type="range" min="0" max="5" step="1" value="'+s.k+'" '+(s.done?'disabled':'')+'><div class="tiny">1　→　6　拖动切换时点。合成双音仅编码振动差异。</div>'+btn('sound','试听本帧',false,s.done)+btn('v','记录振动',false,s.done)+btn('b','记录开口',false,s.done)+log()+btn('check','比较记录',true,s.done)+'</div></div>'
+}
+$('game').oninput=e=>{if(e.target.type==='range'){state.k=+e.target.value;renderBonus('slide')}};
+function evidenceRun(s,a){
+ const files=[['乙','初次','高危 HPV 未检出'],['甲','后续组织检查','病理提示癌前病变，未见浸润癌'],['甲','初次','检出某高危型 HPV，细胞学未见异常'],['乙','后续组织检查','病例乙的病理记录'],['甲','复查','仍检出该型，细胞学出现异常'],['丙','复查','同日的另一份细胞学记录']];
+ if(a==='check'){s.done=s.arr.join(',')==='2,4,1';s.msg=s.done?'甲的初次阳性与细胞学未见异常可以同时成立。到后面的取材时点才有这份组织病理结论。':'先核对样本属于谁，再按初次、复查、组织检查排序。点击选中的记录可撤回。'}
+ else if(a!==''){const n=+a;if(s.arr.includes(n))s.arr=s.arr.filter(i=>i!==n);else if(s.arr.length<3)s.arr.push(n);s.msg=''}
+ return '<h3>只重建甲的时间线 · 点击一份记录，放入右侧下一个空位</h3><div class="two"><div class="files">'+files.map(([id,time,t],i)=>btn(i,id+' · '+time+'　'+t,s.arr.includes(i),s.done||(!s.arr.includes(i)&&s.arr.length===3))).join('')+'</div><div>'+['初次','复查','后续组织检查'].map((l,i)=>'<div class="tray" style="margin-bottom:8px"><b>'+l+'</b>'+(s.arr[i]!=null?files[s.arr[i]].join(' · '):'待放入')+'</div>').join('')+btn('check','叠合记录',true,s.done||s.arr.length!==3)+'</div></div><small>虚构病例。检测、细胞学与组织病理回答不同问题。此路径不代表每次阳性都需要活检或都会发生病变。再次点选可取回记录。</small>'
+}
+refs.push(
+['Origins, Biology, and Diseases of Tissue Macrophages','https://pmc.ncbi.nlm.nih.gov/articles/PMC10786183/','巨噬细胞与凋亡细胞清理。'],
+['The type I interferon response during viral infections','https://pmc.ncbi.nlm.nih.gov/articles/PMC7169250/','局部抗病毒状态。'],
+['B cell responses – Cell interaction dynamics and decisions','https://pmc.ncbi.nlm.nih.gov/articles/PMC6538279/','滤泡内抗原展示、B 细胞和抗体分泌。'],
+['Human NK cells: From development to effector functions','https://pmc.ncbi.nlm.nih.gov/articles/PMC8054151/','NK 细胞的激活与抑制信号。'],
+['NK cells and chemokines','https://pmc.ncbi.nlm.nih.gov/articles/PMC7150052/','趋化信号与免疫细胞迁移。'],
+['NCI · Human Papillomavirus Vaccines','https://www.cancer.gov/about-cancer/causes-prevention/risk/infectious-agents/hpv-vaccine-fact-sheet','类病毒颗粒、接种预防与既有感染。'],
+['NCI · HPV and Pap Test Results','https://www.cancer.gov/types/cervical/screening/abnormal-hpv-pap-test-results','宫颈筛查异常与后续评估。']);
+function uses(k){
+ const list=[];
+ maps.forEach((m,i)=>m.roles.forEach((a,n)=>{if(a.includes(k)&&!m.levels[n][1].includes(k))list.push([i,n])}));
+ return list
+}
+const formatBonus=i=>{const [name,type,goal,procedure,takeaway,keys,time]=specials[i];return {id:num(i,7),name,type,goal,procedure,takeaway,cards:keys.map(k=>cells[k][0]),estimatedSeconds:time}};
+function collection(){
+ return {edition:3,units:cells.map(([name,cost,unlock,action,interaction,note],i)=>({name,cost:+cost,unlock,action,interaction,note,reuse:uses(i).map(([m,k])=>num(m,k))})),chapters:maps.map((m,i)=>({name:m.name,anatomy:m.anat,rule:m.rule,interaction:m.inter,boundary:m.boundary,levels:m.levels.map((_,j)=>detail(i,j)),special:formatBonus(i)})),refs}
+}
+$('export').onclick=()=>download(collection(),'tissue-40');
+$('cards').innerHTML=cells.map(([a,b,c,d,e,f],i)=>'<article><div class="split"><h3>'+a+'</h3>'+chips([b+' ATP',c+' 引入'])+'</div><p>'+d+'</p><p><b>与地图互动　</b>'+e+'</p><p class="tiny">'+f+'</p><p><b>后续建议上场 '+uses(i).length+' 关</b><br>'+uses(i).map(([g,k])=>'<button class="jump" data-go="'+(g*8+k)+'">'+num(g,k)+'</button>').join('')+'</p></article>').join('');
+$('ref').innerHTML=refs.map(([a,b,c])=>'<li><a href="'+b+'" target="_blank" rel="noreferrer">'+a+'</a>　'+c+'</li>').join('');
+$('ledger').innerHTML=maps.map((m,g)=>'<h3 style="margin-top:22px">'+m.name+'</h3><div class="wrap"><table><tr><th>关卡 / 新卡</th><th>ATP · 拍数 × 秒 · 难度</th><th>主要压力与推荐组合</th><th>目标</th></tr>'+m.levels.map((a,j)=>'<tr><td><button data-go="'+(g*8+j)+'">'+num(g,j)+' '+a[0]+'</button><br><small>'+a[1].map(k=>cells[k][0]).join('、')+'</small></td><td>'+a[2]+'　'+a[3]+' × '+a[4]+'　'+a[5]+'/4</td><td>'+m.pressure[j]+'<br><small>'+(m.roles[j].map(k=>cells[k][0]).join('、')||'仅用观察点')+'</small></td><td>'+a[7]+'</td></tr>').join('')+'<tr style="background:#fae8d4"><td><button data-go="'+(g*8+7)+'">'+num(g,7)+' '+specials[g][0]+'</button></td><td>特别关 · '+specials[g][1]+'</td><td>'+specials[g][2]+'</td><td>'+specials[g][4]+'</td></tr></table></div>').join('');
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const j=+b.dataset.go;const m=Math.floor(j/8);if(j%8===7)bonus(m);else jump(m,j%8)});
+const duration=maps.flatMap(a=>a.levels).reduce((x,a)=>x+27+a[3]*a[4],0);
+$('totals').textContent='35 个常规关约 '+Math.round(duration/60)+' 分钟，5 个特别关约 '+Math.round(specials.reduce((a,s)=>a+s[6],0)/60)+' 分钟。时长按配置估算，不含暂停与重试。特别关可跳过，不锁下一章。';
+$('print').innerHTML=maps.map((m,i)=>'<article><h2>'+m.name+'</h2><svg viewBox="0 0 600 350">'+draw[i](0)+'</svg><p>'+m.anat+'</p><p>'+m.rule+'</p><p>'+m.inter+'</p><p>'+m.boundary+'</p></article>').join('');
+startBonus(0);chapter(0);page(0);
+</script></body></html>
+

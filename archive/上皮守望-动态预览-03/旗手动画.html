@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>上皮守望 · 末波旗手</title><style>body{background:#0b2633;color:#f8edd2;display:grid;min-height:100vh;margin:0;place-items:center;font:16px "Microsoft YaHei",sans-serif}main{width:min(96vw,960px)}canvas{width:100%;border-radius:16px;display:block}nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}button,a{font:inherit;text-decoration:none;padding:9px 14px;background:#204450;color:inherit;border:1px solid #548792;border-radius:10px;cursor:pointer}button.active,button:hover,a:hover{background:#8be2c7;color:#123341}</style>
+<main><canvas width="960" height="540" aria-label="末波旗手独立动画"></canvas><nav><button id="play">暂停</button><button id="reset">重播</button><button id="speed">半速</button><a href="assets/flag.png">三帧原画</a><a href="index.html">五章场景</a></nav></main>
+<script src="flag.js"></script><script>
+const $=s=>document.querySelector(s),ctx=$('canvas').getContext('2d'),imgs={flag:new Image(),impact:new Image()},PI=Math.PI,TAU=2*PI,clamp=v=>Math.min(1,Math.max(0,v));
+</script><script src="drawing.js"></script>
+<script>
+let time=0,run=true,speed=1,prev;
+function draw(t){if(run&&prev!=null)time+=Math.min(.08,(t-prev)*.001)*speed;prev=t;closeup(ctx,time);requestAnimationFrame(draw)}
+$('#play').onclick=()=>{run=!run;$('#play').textContent=run?'暂停':'继续'};
+$('#speed').onclick=()=>{speed=speed===1?.5:1;$('#speed').textContent=speed===1?'半速':'正常速度'};
+$('#reset').onclick=()=>{time=0;run=true;$('#play').textContent='暂停'};
+imgs.flag.src='assets/flag.png';imgs.impact.src='assets/impact.svg';Promise.all(Object.values(imgs).map(i=>i.decode())).then(()=>requestAnimationFrame(draw))
+</script></html>

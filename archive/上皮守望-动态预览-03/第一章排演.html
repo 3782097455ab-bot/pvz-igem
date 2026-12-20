@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>手指表皮 · 第一章排演</title><style>
+*{box-sizing:border-box}body{background:#0b2633;color:#fcf3d9;font:16px/1.65 "Microsoft YaHei",sans-serif;margin:0}main{max-width:1200px;margin:auto;padding:14px}header,nav,.row,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header,.row,footer{justify-content:space-between;margin:10px 0}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:19px}span,p,footer{color:#acd4d6;font-size:14px}button,a{font:inherit;font-size:14px;background:#1c4051;color:inherit;border:1px solid #3a626e;padding:7px 12px;border-radius:10px;cursor:pointer;text-decoration:none}button:hover,a:hover{border-color:#ffcb63}button.active{background:#8af1d1;color:#113845;font-weight:700}button:disabled{color:#88a0a2;cursor:default}#levels button{flex:1 0 auto}#levels{margin:16px 0}canvas{width:100%;display:block;border-radius:14px}.detail{background:#143948;padding:14px 18px;border-radius:12px;display:grid;gap:6px}b{color:#ffda78}#status{font-size:13px}#explain{color:#ebf6ee}#end{color:#ffdc82}footer{padding:8px 0} @media (max-width:600px){main{padding:9px}button{padding:6px 9px}h1{font-size:20px}h2{font-size:16px}}
+</style><main><header><h1>手指表皮　<span>第一章关卡排演</span></h1><div><a href="index.html">查看动作</a> <a href="首章技术预发布评审.md">开发清单</a></div></header>
+<nav id="levels"></nav><div class="row"><h2 id="title"></h2><nav id="waves"></nav></div>
+<canvas id="stage" width="1672" height="941"></canvas>
+<div class="row"><b id="events"></b><button id="next">下一波 →</button></div>
+<div class="detail"><div id="explain"></div><p id="play"></p><p id="end"></p></div>
+<footer><span id="status"></span><span>只展示本波出场位置及预置单位，未模拟玩家操作或胜负。</span></footer></main>
+<script src="chapter.js"></script><script src="drawing.js"></script><script src="flag.js"></script><script src="rehearse.js"></script></html>

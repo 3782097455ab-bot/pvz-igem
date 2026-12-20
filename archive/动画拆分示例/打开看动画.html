@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一个小菌，三张图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6ee;color:#123b40;font:16px/1.7 "Microsoft YaHei",sans-serif}
+main{max-width:920px;margin:6vh auto;padding:0 22px}h1{font-size:clamp(28px,5vw,45px);margin:8px 0;letter-spacing:-1px}p{margin:4px 0 18px}small{font-weight:bold;color:#277468;letter-spacing:2px}
+.stage{background:radial-gradient(#30545b 1px,transparent 1px) center/24px 24px,#10353e;overflow:hidden;border-radius:20px;display:grid;place-items:center;min-height:300px}
+.actor{width:min(63%,400px);aspect-ratio:320/200;position:relative;animation:float 3.2s ease-in-out infinite}
+.part{position:absolute;width:100%;height:100%;inset:0;transition:translate .55s ease}
+.part img{width:100%;display:block}
+.tail img{transform-origin:32% 52%;animation:wave 1.2s ease-in-out infinite alternate}
+.face img{transform-origin:60% 49%;animation:blink 3.7s infinite}
+@keyframes wave{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes float{0%,100%{transform:translateY(7px) rotate(-4deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+@keyframes blink{0%,42%,48%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+.stop *,.apart *{animation-play-state:paused!important}
+.stage.apart{background:radial-gradient(#b9cfc2 1px,transparent 1px) center/24px 24px,#e5f1e7}
+.apart .actor{animation:none}.apart img{animation:none}
+.apart .tail{translate:-20% 0}.apart .face{translate:45% 0}.apart .body{translate:-8% 0}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}button{font:inherit;font-weight:bold;cursor:pointer;color:#10353e;background:transparent;border:1px solid #80a39b;padding:7px 21px;border-radius:24px}button[aria-pressed=true]{background:#14695d;border-color:#14695d;color:white}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}a{background:white;border-radius:14px;padding:12px 6px;text-align:center;color:inherit;text-decoration:none;font-weight:bold}a:hover{outline:2px solid #14695d}a img{display:block;width:100%;max-width:190px;margin:auto}footer{color:#46676a;font-size:14px}
+</style>
+<main>
+<small>合成生物学 · 动画拆分示例</small>
+<h1>一个小菌，三张图</h1>
+<p>点「拆开」看三个独立图层，再点「播放」看它们如何配合。造型与动作均为卡通示意。</p>
+<div class="stage" id="stage" role="img" aria-label="由尾丝、身体、眼睛组成的卡通小菌">
+<div class="actor"><div class="part tail"><img src="尾丝.svg" alt=""></div><div class="part body"><img src="身体.svg" alt=""></div><div class="part face"><img src="眼睛.svg" alt=""></div></div>
+</div>
+<nav><button data-mode="play" aria-pressed="true">播放</button><button data-mode="stop" aria-pressed="false">暂停</button><button data-mode="apart" aria-pressed="false">拆开</button></nav>
+<p id="note" aria-live="polite"></p>
+<section>
+<a href="尾丝.svg"><img src="尾丝.svg" alt="">尾丝 · 摆动</a>
+<a href="身体.svg"><img src="身体.svg" alt="">身体 · 浮动</a>
+<a href="眼睛.svg"><img src="眼睛.svg" alt="">眼睛 · 眨眼</a>
+</section>
+<footer>点上方任意部件即可单独查看 SVG。三张图使用同样大小的透明画布，叠放时自然对齐。网页里的 CSS 控制动作，JavaScript 控制按钮。没有引用外部素材或游戏文件。</footer>
+</main>
+<script>
+const notes={play:'身体带着整组图层上下浮动，尾丝绕根部摆动，眼睛短暂压扁再张开。',stop:'动画已暂停。尾丝在身体后面，眼睛在身体前面。',apart:'从左到右依次是尾丝、身体和眼睛。只换其中一张图，也能继续沿用原来的动作。'};
+function show(mode){
+ document.getElementById('stage').className='stage '+mode;
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ document.getElementById('note').textContent=notes[mode];
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.mode));
+show(matchMedia('(prefers-reduced-motion: reduce)').matches?'apart':'play');
+</script>
+</html>
