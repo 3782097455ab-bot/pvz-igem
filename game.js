@@ -1,7 +1,7 @@
 'use strict';
 function render(){
  zones=[];
- ({home,levels,pick:picker,book,rules,prize,battle,sprint:sprintScene})[page]();
+ ({crypt:cryptLevels,home,levels,pick:picker,book,rules,prize,battle,sprint:sprintScene})[page]();
  
  if(page==='battle'&&phase==='plan'&&!paused)button(180,145,152,42,'重新选卡',openPicker,'cream',20);
  world.style.cursor=page==='sprint'&&sprint.state==='run'&&pointer[1]>180?'none':page==='battle'||zones.some(z=>hit(z.x,z.y,z.w,z.h))?'pointer':'default'
@@ -43,9 +43,9 @@ document.addEventListener('keydown',e=>{
  if(page==='sprint'&&(e.code==='Space'||e.key==='Escape')){e.preventDefault();pauseSprint();return}
  if(page==='battle'&&phase!=='lost'&&(e.code==='Space'||e.key==='Escape')){
   e.preventDefault();
-  if(e.key==='Escape'&&(sel>=0||focus||carrier)){sel=-1;carrier=null;focus=null}
+  if(e.key==='Escape'&&(sel>=0||focus||carrier||gear.pick>=0)){gear.pick=-1;sel=-1;carrier=null;focus=null}
   else pause(!paused)
  }else if(e.key==='Escape'&&page!=='home'&&page!=='prize')go(page==='book'?backPage:'home')
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&page==='sprint'&&sprint.state==='run')pauseSprint();if(document.hidden&&page==='battle'&&phase==='play')pause(true)});
-ready.then(()=>{readyState=true;if(window.location?.hash==='#sprint')beginSprint(true);else if(window.location?.hash==='#chapter2')nodeSelect();window.gameLoader?.finish();requestAnimationFrame(frame)}).catch(()=>{window.gameLoader?.error()});
+ready.then(()=>{readyState=true;if(window.location?.hash==='#crypt')cryptMenu();else if(window.location?.hash==='#sprint')beginSprint(true);else if(window.location?.hash==='#chapter2')nodeSelect();window.gameLoader?.finish();requestAnimationFrame(frame)}).catch(()=>{window.gameLoader?.error()});

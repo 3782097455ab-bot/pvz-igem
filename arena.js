@@ -26,7 +26,8 @@ const terrain=[
  ['声带节拍','冲刺颗粒','发声时第 2、4 路的冲刺颗粒加速，呼吸时中路加速。用黏膜 IgA 预铺减速区。'],
  ['移动交界','交界感染格','亮线在第 4 至 6 列移动，感染格在亮线上出现。点效应 T，再点同一路空格，可免费调位，冷却 5 秒。']
 ];
-const shortNames={p:'小病毒',rupture:'破膜预警',g:'三颗',f:'旗手',t:'感染格',special:'地形'};
+const shortNames={p:'小病毒',rupture:'破膜预警',g:'三颗',f:'末波旗手',t:'感染格',special:'地形'};
+let crypt=null,gear;
 let salvage=false,biome=0,docs,blocks,focus,loss,script;
 const joint=()=>projectedCol(waveTime());
 const voice=()=>waveTime()%8<4;
@@ -103,7 +104,7 @@ function tell(s){info=s;until=time+3.4}
 function pause(v){paused=v}
 function cardPrice(i){return nodeMode()&&i===10&&nodeState.free?0:deck[i][1]}
 function reset(){
- nodeState=newNodeState();
+ nodeState=newNodeState();gear={pick:-1,ready:[0,0],row:-1,until:0,used:[0,0]};
  salvage=true;wave=0;links=0;bonus=0;practice=false;time=0;units=[];foes=[];shots=[];coins=[];fields=[];fx=[];hazards=[];atp=startingATP();miss=0;sel=-1;chosen=nodeMode()?0:biome===3?1:2;next=0;series=0;sky=stage?4:6;clock=0;earned=0;phase='plan';pause(false);docs=makeDocs();blocks=[];focus=null;loss='';script=sequence();
  cd=deck.map(()=>0);applied=cooldown.slice();carrier=null;
  describe(picks[0]);
@@ -113,7 +114,7 @@ function describe(i){hover=i}
 function start(){
  if(phase==='pick')return confirmDeck();
  if(phase==='done'||phase==='lost'){reset();return}
- if(phase==='plan'){practice=series>0;phase='play';clock=0;pause(false);tell(stage?planTip():terrain[biome][2])}else pause(!paused)
+ if(phase==='plan'){practice=series>0;phase='play';clock=0;pause(false);tell(stage||crypt?planTip():terrain[biome][2])}else pause(!paused)
 }
 function point(e){
  const r=world.getBoundingClientRect(),s=Math.min(r.width/1672,r.height/941);
@@ -133,7 +134,7 @@ function spawn(row,k,col=4){
  if(type==='junction'){k='t';col=joint()}
  const fixed=k==='t';
  if(fixed&&foes.some(f=>f.row===row&&f.col===col&&f.k==='t'))return;
- const f={species:type,k,row,col,turn:row===4?3:row+1,prior:4,x:fixed?xs[col]:type==='flakes'?xs[4]:1580,born:time,hp:life[k],max:life[k],res:0,deadline:time+12,hit:-10};
+ const f={species:type,k,row,col,turn:crypt&&type==='fork'?col:row===4?3:row+1,prior:4,x:fixed?xs[col]:type==='flakes'?xs[4]:1580,born:time,hp:life[k],max:life[k],res:0,deadline:time+12,hit:-10};
  foes.push(f);
  if(type==='flakes')addBlock(row,4);
  if(type==='lobber')specialUpdate(f,0);
@@ -151,11 +152,12 @@ function place(x,y){
  const coin=coins.find(v=>!v.fly&&Math.hypot(v.x-x,v.y-y)<56);
  if(coin){coin.fly={x:coin.x,y:coin.y,t:time};return}
  const i=cardAt(x,y);
- if(i>=0){focus=null;carrier=null;
+ if(i>=0){gear.pick=-1;focus=null;carrier=null;
   if(cd[i]>time){sel=-1;return tell(deck[i][0]+'还需 '+Math.ceil(cd[i]-time)+' 秒'+(phase==='plan'&&!series?'，开战后开始计时。':'。'))}
   sel=sel===i?-1:i;describe(i);tell(sel<0?'已取消选择。':deck[i][3]);return}
  if(nodeMode()&&sel<0&&nodeTap(x,y))return;
  const row=ys.findIndex(v=>Math.abs(y-v)<(nodeMode()?(ys[1]-ys[0])/2:68)),col=xs.findIndex(v=>Math.abs(x-v)<99);
+ if(crypt&&row>=0&&gear.pick>=0)return cryptUse(row);
  if(row>=0&&x<=101){chosen=row;sel=-1;focus=null;tell("已选第 "+(row+1)+" 路");return}if(row<0||col<0)return;
  chosen=row;
  const u=units.find(v=>v.row===row&&v.col===col);
@@ -245,7 +247,7 @@ function update(dt){
    if(u.i===8)return f.k==='t'&&f.col===u.col&&near(f);
    if(f.row!==u.row)return false;
    if(u.i===3)return f.k==='t'&&near(f);
-   return f.k!=='t'&&f.x>x&&!(f.species==='lobber'&&!f.sent)&&!(biome===2&&x<xs[3]&&f.x>xs[3])
+   return f.k!=='t'&&f.x>x&&!(f.species==='lobber'&&!f.sent)&&!(biome===2&&x<xs[3]&&f.x>xs[3]&&!(crypt&&gear.row===u.row&&gear.until>time))
   }).sort((a,b)=>u.i===1||u.i===9?a.x-b.x:a.deadline-b.deadline)[0];
   let acted=false;
   if(u.i===9&&blocks.some(near)){
@@ -281,7 +283,11 @@ function update(dt){
  for(const f of foes){
   if(!f.hp)continue;
   if(f.k!=='t'){
-   const speed=nodeMode()?nodeSpeed(f):specialUpdate(f,dt);
+   if(f.pushTime>0){
+    const step=Math.min(dt,f.pushTime),dx=f.push*step/f.pushTime;
+    f.x+=dx;f.push-=dx;f.pushTime-=step;continue
+   }
+   const speed=nodeHP[f.k]?nodeSpeed(f):specialUpdate(f,dt);
    const wall=blocking(f);
    if(wall){if(!wall.breakAt)wall.breakAt=time+4}
    else f.x-=dt*(f.k==='g'?65:85)*speed*(fieldHit(f)?1/3:1)

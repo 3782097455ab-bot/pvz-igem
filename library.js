@@ -4,7 +4,7 @@ const threats={
  g:['三颗团','45 点耐久，直射五发。先用上皮屏障或黏膜 IgA 控制，再让巨噬细胞一口吞下。'],
  rupture:['凋亡细胞','巨噬细胞可在周围九格自动完成胞葬。4 秒后破膜，冲击只移除左侧首位伙伴，屏障也能挡。'],
  t:['感染格','留在原地，红条倒计时结束会失守。效应 T 守横向三格，驻留 T 守纵向三格。'],
- f:['末波旗手','30 点耐久。挥旗提示最后一波来袭，按移动颗粒处理。留意它后面出现的敌人。']
+ f:['末波旗手','30 点耐久。横幅消失后率先入场，随后多路出现小病毒。守住旗手这一路时，别忘了检查两翼。']
 };
 species.forEach((key,i)=>threats[key]=[terrain[i][1],terrain[i][2]]);
 const enemies=Object.keys(threats);
@@ -30,33 +30,42 @@ function showItem(group,id,x,y,w,motion){
  }else if(group===1){const t=animTime-entered;foePic(id,x+(motion&&id!=='t'?12*Math.sin(t*2):0),y+(motion&&id!=='t'?6*Math.sin(t*4):0),motion?250:w,motion)}
  else if(id===0)portrait(5,x,y,w,motion?imageFrame():0);
  else if(id===1)pic(c,'doctor',x,y,w,w,0,motion?imageFrame():0);
- else pic(c,'atp',x,y,w*.64)
+ else if(id===2)pic(c,'atp',x,y,w*.64);
+ else cryptIcon(id-3,x,y,motion?190:w)
 }
+const bookCards=[...order,13,14];
+const targetRoles={grain:'接收',jet:'接收',shell:'接收',complex:'留存',relay:'接应',apoptotic:'胞葬',rupture:'胞葬',t:'处理',junction:'处理'};
 function book(){
  bg('book');
  txt(c,'微 观 图 鉴',445,108,49,'#763419');
- ['出战卡','敌人','工具','淋巴结'].forEach((s,j)=>button(120+j*166,166,155,66,s,()=>{tab=j;detail=0;entered=animTime},j===tab?'teal':'cream',29));
- const list=[order,enemies,[0,1,2],[13,14,...nodeKeys]][tab],id=list[detail];
- const kind=k=>tab===3?typeof k==='number'?0:1:tab;
- const name=k=>kind(k)===0?deck[k][0]:kind(k)===1?(nodeTypes[k]||threats[k])[0]:toolBook[k][0];
+ ['出战卡','敌人与任务','工具'].forEach((s,j)=>button(118+j*223,158,206,62,s,()=>{tab=j;detail=0;entered=animTime},j===tab?'teal':'cream',28));
+ const list=[bookCards,[...enemies,...nodeKeys],[0,1,2,3,4]][tab],id=list[detail];
+ const name=k=>tab===0?deck[k][0]:tab===1?(nodeTypes[k]||threats[k])[0]:toolBook[k][0];
+ const node=tab===0?id>=13:tab===1&&!!nodeTypes[id];
  list.forEach((k,j)=>{
-  const x=116+j%4*167,y=267+Math.floor(j/4)*177;
-  const over=zone(x,y,152,161,()=>{detail=j;entered=animTime});
-  panel(c,x,y,152,161,17,grad(y,161,...(detail===j?['#a6f4de','#62d7ba']:['#fff9db','#fed899'])),over?'#ff7534':detail===j?'#127568':'#aa6834',detail===j?6:3);
-  showItem(kind(k),k,x+76,y+61,tab===0&&buddies[k]?115:126,false);line(name(k),x+76,y+135,23,138)
+  const x=116+j%4*167,y=239+Math.floor(j/4)*149,selected=detail===j;
+  const over=zone(x,y,153,139,()=>{detail=j;entered=animTime});
+  const role=tab===1&&targetRoles[k],tone=role?'#18625e':'#67391a';
+  const colors=selected?['#b8ffe8','#71ddc4']:role?['#f3fcf8','#c6e8db']:['#fff9db','#fed899'];
+  panel(c,x,y,153,139,17,grad(y,139,...colors),over?'#ff7534':selected?'#127568':role?'#3e9285':'#aa6834',selected?6:3);
+  showItem(tab,k,x+76,y+49,tab===0&&buddies[k]?92:103,false);
+  line(name(k),x+76,y+110,22,142,tone);
+  if(role){panel(c,x+3,y+4,47,24,9,'#116b6a');txt(c,role,x+26,y+16,16,'#fff9ce')}
+  if(tab===0&&!owned(k)){panel(c,x+4,y+4,47,24,9,'#734334');txt(c,levelNo(prizes.indexOf(k)+1),x+27,y+16,16,'#fff9ce')}
  });
+ if(tab===0)line('通过角标关卡解锁',609,751,23,300,'#7d4426');
  txt(c,name(id),1240,116,45,'#723415');
  c.save();c.beginPath();c.roundRect(920,174,622,301,26);c.clip();
- const m=tab===3?1:tab===1&&species.includes(id)?species.indexOf(id):0;
+ const m=node?1:tab===2&&id>=3?2:tab===1&&species.includes(id)?species.indexOf(id):0;
  c.drawImage(imgs[grounds[m]],920,174,622,350);c.fillStyle='#fff0c73d';c.fillRect(920,174,622,301);
- showItem(kind(id),id,1231,320,309,true);c.restore();panel(c,920,174,622,301,26,'#0000','#9d562c',5);
- const attr=kind(id)===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':tab===3?'引流淋巴结   ·   '+(['relay','apoptotic'].includes(id)?'接力任务':'移动目标'):tab===1?(species.includes(id)?maps[m]+'  ·  专属目标':'通用目标'):'战场工具';
- line(attr,1231,521,28,635,'#964128');
- const note=tab===3?nodeTypes[id]?.[2]||(id===13?'树突状细胞可将抗原信息呈递给 T 细胞。':'滤泡树突与迁移性树突状细胞分工不同。'):tab===0?({2:'中和抗体能阻止游离颗粒进入细胞。',4:'Ⅰ 型干扰素让邻近细胞进入抗病毒状态。',6:'分泌型 IgA 在黏膜表面帮助阻挡病原体。',7:'上皮细胞彼此紧密排列，共同形成屏障。',9:'巨噬细胞还能清理凋亡细胞，称为胞葬。'})[id]:tab===1?({rupture:'胞葬可清理凋亡细胞。直线冲击是游戏想象。',p:'HPV 有蛋白质衣壳，没有脂质包膜。',flakes:'表皮脱屑可伴随病毒颗粒释放。',lobber:'引流淋巴结接收抗原，投球是游戏演出。',fork:'扁桃体隐窝是上皮向内凹陷的结构。',rush:'声带振动帮助发声，病毒不会随节拍冲刺。',junction:'宫颈转化区正常也存在，交界本身无需消灭。'})[id]:null;
- para(kind(id)===0?deck[id][3]:tab===3?nodeTypes[id][1]:tab===1?threats[id][1]:toolBook[id][1],925,577,24,614,'#183e45',1.33);
- if(tab===3&&id===14)line('全称  ·  滤泡树突状细胞',1231,658,21,610,'#0f575b');
+ showItem(tab,id,1231,320,309,true);c.restore();panel(c,920,174,622,301,26,'#0000','#9d562c',5);
+ const attr=tab===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':node?'引流淋巴结   ·   '+targetRoles[id]+'任务':tab===1?(species.includes(id)?maps[m]+'  ·  '+(targetRoles[id]||'拦截'):(targetRoles[id]||'通用敌人')):id>=3?'第三章试验场   ·   战场工具':'战场工具';
+ line(node&&tab===0?'第二章   ·   '+attr:attr,1231,521,28,635,'#964128');
+ const note=node?nodeTypes[id]?.[2]||(id===13?'树突状细胞可将抗原信息呈递给 T 细胞。':'滤泡树突与迁移性树突状细胞分工不同。'):tab===0?({2:'中和抗体能阻止游离颗粒进入细胞。',4:'Ⅰ 型干扰素让邻近细胞进入抗病毒状态。',6:'分泌型 IgA 在黏膜表面帮助阻挡病原体。',7:'上皮细胞彼此紧密排列，共同形成屏障。',9:'巨噬细胞还能清理凋亡细胞，称为胞葬。'})[id]:tab===1?({rupture:'胞葬可清理凋亡细胞。直线冲击是游戏想象。',p:'HPV 有蛋白质衣壳，没有脂质包膜。',flakes:'表皮脱屑可伴随病毒颗粒释放。',lobber:'引流淋巴结接收抗原，投球是游戏演出。',fork:'扁桃体隐窝是上皮向内凹陷的结构。',rush:'声带振动帮助发声，病毒不会随节拍冲刺。',junction:'宫颈转化区正常也存在，交界本身无需消灭。'})[id]:null;
+ para(tab===0?deck[id][3]:node?nodeTypes[id][1]:tab===1?threats[id][1]:toolBook[id][1],925,577,24,614,'#183e45',1.33);
+ if(tab===0&&id===14)line('全称  ·  滤泡树突状细胞',1231,658,21,610,'#0f575b');
  if(note)line('生物学  ·  '+note,1226,706,22,614,'#854222');
- const status=kind(id)===0?owned(id)?'主线已解锁':'通过 '+levelNo(prizes.indexOf(id)+1)+' 后解锁':'点击左页切换';
+ const status=tab===0?owned(id)?'主线已解锁':'通过 '+levelNo(prizes.indexOf(id)+1)+' 后解锁':tab===1?'绿签标明任务类型':'点击左页切换';
  line(status,1075,782,24,340,'#1d705e');
  button(1319,739,213,71,'返回',()=>go(backPage),'teal')
 }
@@ -64,13 +73,13 @@ function rules(){
  bg('book');
  const sections=[
  ['部署与能量',[
- ['01   选好出战卡','从左边选卡，点顶部卡槽可以移出。右侧展示本关敌人，点击查看应对方法。也可以直接用推荐阵容。'],
+ ['01   选好出战卡','从左边选卡，点顶部卡槽可以移出。右侧展示敌人与任务，点一下查看应对方法。也可以直接用推荐阵容。'],
  ['02   先布阵再开战','点卡后点空格。虚线框可直接部署，照常消耗 ATP。开战前每张卡只能放一次，吞噬清理可退回费用。'],
  ['03   补充 ATP','点击金色小球，每枚补充 25 ATP。线粒体占一格，每 9 秒生产一枚。卡牌数字归零后才能再次使用。']]],
  ['守住防线',[
  ['04   认准目标','浆细胞直射 10 点，点击抛射 20 点。小病毒耐久 20，三颗团 45。出现红条感染格时，让效应 T 守住同路，或让驻留 T 守同列。'],
  ['05   留意左侧和红条','每路的 FBH 小医生只能自动救场一次。该路再次被突破，或感染格倒计时结束，本关失败。'],
- ['06   清场与奖励','清场后若还有下一波，会获得 25 ATP 和 5 秒补阵时间。首通解锁的新卡会自动保存，点卡可查看介绍。']]]
+ ['06   清场与奖励','波间补给 25 ATP，留 5 秒补阵。末波横幅出现后，旗手先到，小病毒随后从多路进场。首通自动保存进度。']]]
  ];
  sections.forEach(([h,list],i)=>{
   const x=128+i*790;txt(c,h,x+308,119,44,'#783514');
@@ -79,7 +88,7 @@ function rules(){
  line('角色能力和组织场景均为游戏化演示，不代表真实治疗效果。',447,788,21,650,'#7a4723');
  button(975,739,258,71,'返回主菜单',()=>go('home'),'cream');button(1264,739,258,71,'开始游戏',()=>cleared>=10?nodeSelect():launchStage(cleared+1),'teal')
 }
-function deckKey(){return 'epiwatch.08.'+(stage?'stage'+stage:'map'+biome)}
+function deckKey(){if(crypt)return 'epiwatch.draft3.'+crypt.n;return 'epiwatch.08.'+(stage?'stage'+stage:'map'+biome)}
 function openPicker(){
  let saved;
  try{saved=JSON.parse(localStorage.getItem(deckKey()))}catch{}
@@ -119,9 +128,9 @@ function picker(){
  if(stage>cleared&&prizes[stage-1]!=null){
   const id=prizes[stage-1];panel(c,907,34,326,113,25,'#0a394b','#417d82',3);
   portrait(id,973,89,109,imageFrame());line(nodePractice?'伙伴预览':'首通解锁',1124,69,21,174,'#90e6d2');line(deck[id][0],1124,108,26,176,'#ffde86');
-  zone(907,34,326,113,()=>{showBook('pick');if(nodeMode()){tab=3;detail=id-13}else detail=order.indexOf(id)})
+  zone(907,34,326,113,()=>{showBook('pick');detail=bookCards.indexOf(id)})
  }
- button(1266,51,174,72,'选择关卡',()=>go('levels'),'teal',25);
+ button(1266,51,174,72,'选择关卡',()=>crypt?cryptMenu():go('levels'),'teal',25);
  button(1458,51,153,72,'主菜单',()=>go('home'),'cream',26);
  plate(16,190,966,723);
  txt(c,'选择出战卡    '+picks.length+' / '+slots(),243,242,34,'#ffefce');
@@ -129,7 +138,7 @@ function picker(){
  button(736,214,210,52,'查看图鉴',()=>showBook('pick'),'cream',23);
  if(nodeMode()){
   panel(c,281,620,657,143,19,'#093b4b','#79d4c3',3);
-  line(nodeConfig[stage-11][1]+' 路  ·  '+(nodePractice?'练习不存档':'主线')+'  ·  本关要点',313,649,24,607,'#ffdf8b','left');
+  line(nodeConfig[stage-11][1]+' 路  ·  '+(nodePractice?'练习':'主线')+'  ·  病毒为演练，绿签标明任务',313,649,24,607,'#ffdf8b','left');
   para(chapters[stage-1][3],312,691,22,595,'#d5fff3',1.35)
  }
  let mouse=-1;
@@ -149,18 +158,23 @@ function picker(){
  t.forEach(([name],k)=>button(51+k*222,803,208,69,name,()=>{preset(k);hover=-1;viewKind=null},tacticId()===k?'teal':'cream',25));
  button(521,803,422,69,'确认阵容',confirmDeck,'gold',31);
  panel(c,1008,196,633,84,24,'#102e43ec','#ffdb84',4);
- line(label()+'   ·   可能遭遇',1324,238,30,581,'#fff3cf');
+ line(label()+'   ·   敌人与任务',1324,238,30,581,'#fff3cf');
  const all=waves[biome].flatMap(([,events])=>events.map(e=>e[2]==='special'?species[biome]:e[2]));
  const targets=[...new Set(all)];
- if(targets.length<3)txt(c,'点击敌人查看应对方法',1321,691,25,'#fff9db',6);
+ const cols=targets.length>6?3:2,rows=Math.ceil(targets.length/cols);
+ const gap=rows>=4?114:rows===3?150:206;
  targets.forEach((k,j)=>{
-  const x=targets.length%2&&j===targets.length-1?1320:1160+(j%2)*323,y=targets.length<3?450:348+Math.floor(j/2)*146;
-  const large=targets.length<3,offset=targets.length===1?112:large?84:51,w=targets.length===1?306:large?236:nodeMode()?121:145;
-  const over=zone(x-132,y-w*.45,264,w*.45+offset+30,()=>{viewKind=k;pickNote='';hover=-1});
-  if(over||k===viewKind)ring(c,x,y,w*.435,'#fff1ad',6);
-  oval(c,x,y+offset-7,w*.4,9,'#3016285a');foePic(k,x,y+Math.sin(3*animTime+j)*4,w);
-  panel(c,x-103,y+offset,206,34,17,k===viewKind?'#9c3e49':'#20394f',over?'#fff2a0':'#12283a',2);txt(c,(nodeTypes[k]||threats[k])[0],x,y+offset+17,20,'#fff9df')
+  const r=Math.floor(j/cols),n=Math.min(cols,targets.length-r*cols);
+  const x=1324+(j%cols-(n-1)/2)*(cols===3?211:304),y=492+(r-(rows-1)/2)*gap;
+  const w=rows>=4?96:rows===3?134:195,offset=gap*.31;
+  const over=zone(x-97,y-gap*.44,194,gap-2,()=>{viewKind=k;pickNote='';hover=-1});
+  const role=targetRoles[k];
+  if(over||k===viewKind)ring(c,x,y,w*.41,'#fff1ad',5);
+  oval(c,x,y+offset-6,w*.35,7,'#3016285a');foePic(k,x,y+Math.sin(3*animTime+j)*3,w);
+  panel(c,x-96,y+offset,192,32,15,k===viewKind?'#9c3e49':role?'#106461':'#20394f',over?'#fff2a0':'#12283a',2);
+  line((role?role+' · ':'')+(nodeTypes[k]||threats[k])[0],x,y+offset+16,20,178,'#fff9df')
  });
+ if(rows===1)txt(c,'点击头像查看应对方法',1321,691,25,'#fff9db',6);
  const f=mouse>=0?mouse:hover;
  plate(1008,756,632,157);
  const heading=pickNote?'选卡提示':mouse<0&&viewKind?(nodeTypes[viewKind]||threats[viewKind])[0]:f>=0?deck[f][0]:'本关提示';
