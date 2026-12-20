@@ -47,6 +47,7 @@ function waveTime(){return phase==='play'?Math.max(0,clock):time}
 // Optional movement pressure costs 1 (single) or 3 (cluster). Never raise the budget.
 function sequence(random=Math.random){
  const template=waves[biome][wave][1];
+ if(nodeMode())return nodeSequence(template,random);
  if(stage===1||stage===2||biome===4||wave===0)return template.map(e=>e.slice());
  const choices=template.filter(e=>e[2]==='g'&&!(stage===6&&wave===1));
  const flex=choices[Math.floor(random()*choices.length)];

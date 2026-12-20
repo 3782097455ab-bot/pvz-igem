@@ -101,8 +101,10 @@ function enemyY(f){return f.switched?lerp(ys[f.old],ys[f.row],clamp((time-f.swit
 let time,units,foes,shots,coins,fx,fields,atp,miss,sel,chosen,clock,next,phase,paused,sky,info,until,series,earned,previous=0,readyState=false;
 function tell(s){info=s;until=time+3.4}
 function pause(v){paused=v}
+function cardPrice(i){return nodeMode()&&i===10&&nodeState.free?0:deck[i][1]}
 function reset(){
- salvage=true;wave=0;links=0;bonus=0;practice=false;time=0;units=[];foes=[];shots=[];coins=[];fields=[];fx=[];hazards=[];atp=startingATP();miss=0;sel=-1;chosen=biome===3?1:2;next=0;series=0;sky=stage?4:6;clock=0;earned=0;phase='plan';pause(false);docs=makeDocs();blocks=[];focus=null;loss='';script=sequence();
+ nodeState=newNodeState();
+ salvage=true;wave=0;links=0;bonus=0;practice=false;time=0;units=[];foes=[];shots=[];coins=[];fields=[];fx=[];hazards=[];atp=startingATP();miss=0;sel=-1;chosen=nodeMode()?0:biome===3?1:2;next=0;series=0;sky=stage?4:6;clock=0;earned=0;phase='plan';pause(false);docs=makeDocs();blocks=[];focus=null;loss='';script=sequence();
  cd=deck.map(()=>0);applied=cooldown.slice();carrier=null;
  describe(picks[0]);
  tell(planTip())
@@ -125,6 +127,7 @@ function cardAt(x,y){
 }
 function effect(x,y,kind,msg='',color='#ffd85a'){fx.push({x,y,kind,msg,color,t:time})}
 function spawn(row,k,col=4){
+ if(k==='relay'||k==='apoptotic')return nodeSpawn(row,k);
  if(k==='rupture'){hazards.push({row,col,x:xs[col],at:time+4});return}
  const type=k==='special'?species[biome]:null;
  if(type==='junction'){k='t';col=joint()}
@@ -151,7 +154,8 @@ function place(x,y){
  if(i>=0){focus=null;carrier=null;
   if(cd[i]>time){sel=-1;return tell(deck[i][0]+'还需 '+Math.ceil(cd[i]-time)+' 秒'+(phase==='plan'&&!series?'，开战后开始计时。':'。'))}
   sel=sel===i?-1:i;describe(i);tell(sel<0?'已取消选择。':deck[i][3]);return}
- const row=ys.findIndex(v=>Math.abs(y-v)<68),col=xs.findIndex(v=>Math.abs(x-v)<99);
+ if(nodeMode()&&sel<0&&nodeTap(x,y))return;
+ const row=ys.findIndex(v=>Math.abs(y-v)<(nodeMode()?(ys[1]-ys[0])/2:68)),col=xs.findIndex(v=>Math.abs(x-v)<99);
  if(row>=0&&x<=101){chosen=row;sel=-1;focus=null;tell("已选第 "+(row+1)+" 路");return}if(row<0||col<0)return;
  chosen=row;
  const u=units.find(v=>v.row===row&&v.col===col);
@@ -172,6 +176,7 @@ function place(x,y){
    if(!nearbyHelper(u,true)&&foes.some(f=>f.species==='lobber'&&f.target===u&&!f.sent)&&u.guard<=time){
     if(atp<25)return tell('保护需要 25 ATP。');atp-=25;u.guard=time+6;return tell('保护已就绪。再次点击浆细胞可抛射。')
    }
+   if(u.i===14)return redeemNode(u);
    if(u.i===1)return launch(u);
    if(u.i===3&&biome===4){
     if(u.move>time)return tell('调位冷却还有 '+Math.ceil(u.move-time)+' 秒。');
@@ -179,7 +184,7 @@ function place(x,y){
    }
   }tell('已选第 '+(row+1)+' 路。'+(phase==='plan'?'请选择卡牌。':''));return}
  if(sel!==5&&(!picks.includes(sel)||cd[sel]>time))return;
- let delay=cooldown[sel];const cost=deck[sel][1];if(atp<cost){tell('ATP 不足。请收集金色小球。');return}
+ let delay=cooldown[sel];const cost=cardPrice(sel);if(atp<cost){tell('ATP 不足。请收集金色小球。');return}
  if(sel===5){
   if(block){blocks=blocks.filter(v=>v!==block);sel=-1;effect(xs[col],ys[row],'eat','已清理','#a8ffdf');return}
   if(!u){tell('请选择自己已部署的单位。');return}
@@ -192,7 +197,7 @@ function place(x,y){
    carrier=u;return tell('再点一个空格完成转移。')
   }
   if(u||block)return tell('请找一个没有碎屑的空格。');
-  carrier.col=col;carrier.row=row;
+  carrier.col=col;carrier.row=row;if(nodeMode())nodeState.free=false;
   if(period[carrier.i]){carrier.due=time;links++}
   carrier=null;effect(xs[col],ys[row],'guide','已转移','#c9ff91')
  }else if(sel===12){
@@ -225,9 +230,9 @@ function update(dt){
   clock+=dt;
   while(next<script.length&&clock>=script[next][0]){const [,r,k,a]=script[next++];spawn(r,k,a)}
  }
- if(time>=sky){makeCoin(xs[(series*3+1)%8],ys[series%5],true);sky+=stage?7:8;series++}
+ if(time>=sky){makeCoin(xs[(series*3+1)%8],ys[series%ys.length],true);sky+=nodeMode()&&stage>=15?9:stage?7:8;series++}
  blocks=blocks.filter(v=>v.end>time);fields=fields.filter(v=>time<v.until);
- updateHazards(dt);
+ updateHazards(dt);if(nodeMode())nodeAdvance();
  units=units.filter(u=>!u.breakAt||time<u.breakAt);
  for(const u of units){
   if(u.due>time||u.mute>time||!period[u.i])continue;
@@ -235,7 +240,7 @@ function update(dt){
   if(u.i===0){makeCoin(x,y);u.last=time;u.due=time+9;continue}
   const near=v=>Math.abs(v.row-u.row)<=1&&Math.abs(v.col-u.col)<=1;
   const f=foes.filter(f=>{
-   if(f.res>=f.hp)return false;
+   if(f.res>=f.hp||nodeMode()&&nodeKeeper(f)&&!f.arrival)return false;
    if(u.i===9)return f.k!=='t'&&Math.abs(f.row-u.row)<=1&&Math.abs(f.x-x)<285;
    if(u.i===8)return f.k==='t'&&f.col===u.col&&near(f);
    if(f.row!==u.row)return false;
@@ -270,13 +275,13 @@ function update(dt){
   const dx=f.x-s.x,dy=enemyY(f)-s.y,d=Math.hypot(dx,dy),step=dt*(s.kind==='manual'?960:700);
   if(d<=step+13){
    if(s.kind==='arc'&&f.species==='fork')link(f.x,ys[f.row],'抛射截击');
-   s.gone=true;f.res-=s.damage;f.hp=Math.max(0,f.hp-s.damage);f.hit=time;effect(f.x,ys[f.row],'hit',f.hp?'−'+s.damage:'',f.k==='t'?'#6cffda':'#ffcf46')
+   s.gone=true;f.res-=s.damage;f.hp=Math.max(0,f.hp-s.damage);if(f.k==='shell'&&!f.rushUntil)f.rushUntil=time+3;f.hit=time;effect(f.x,ys[f.row],'hit',f.hp?'−'+s.damage:'',f.k==='t'?'#6cffda':'#ffcf46')
   }else{s.x+=dx/d*step;s.y+=dy/d*step}
  }
  for(const f of foes){
   if(!f.hp)continue;
   if(f.k!=='t'){
-   const speed=specialUpdate(f,dt);
+   const speed=nodeMode()?nodeSpeed(f):specialUpdate(f,dt);
    const wall=blocking(f);
    if(wall){if(!wall.breakAt)wall.breakAt=time+4}
    else f.x-=dt*(f.k==='g'?65:85)*speed*(fieldHit(f)?1/3:1)
@@ -300,7 +305,7 @@ function update(dt){
  }
  coins=coins.filter(v=>!v.gone);fx=fx.filter(v=>time-v.t<.78);
  if(miss>0)phase='lost';
- else if(phase==='play'&&next===script.length&&!foes.length&&!hazards.length&&!docs.some(v=>v.state==='running'))nextWave();
+ else if(phase==='play'&&next===script.length&&!foes.length&&!hazards.length&&(!nodeMode()||!nodeState.jobs.length)&&!docs.some(v=>v.state==='running'))nextWave();
  if(phase==='lost'||phase==='done'){pause(false);tell(phase==='done'?'防守成功。':loss+'，重新布阵再试。')}
 
 }

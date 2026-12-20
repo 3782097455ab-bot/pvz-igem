@@ -44,14 +44,16 @@ for(let i=0;i<9;i++){
 const prizes=[9,7,8,11,6,10,4,12];
 let stage=0,cleared=0,localOK=true,award=-1,awaitCard=false,flashAt=-10;
 const progressKey='epiwatch.story.v1';
-try{const n=Number(localStorage.getItem(progressKey));if(Number.isInteger(n)&&n>=0&&n<=10)cleared=n}catch{localOK=false}
+try{const n=Number(localStorage.getItem(progressKey));if(Number.isInteger(n)&&n>=0&&n<=19)cleared=n}catch{localOK=false}
 const owned=i=>!prizes.includes(i)||prizes.indexOf(i)<cleared;
-const usable=i=>!stage||owned(i);
+const usable=i=>nodeMode()?nodeDeck.includes(i)&&(i<13||(nodePractice?prizes.indexOf(i)<stage-1:owned(i))):i<13&&(!stage||owned(i));
 const needT=()=>waves[biome].some(([,list])=>list.some(e=>e[2]==='t'||biome===4&&e[2]==='special'));
 const slots=()=>stage?chapters[stage-1][1].length:capacity[biome];
-const label=()=>stage?'1-'+stage+'  '+chapters[stage-1][0]:maps[biome]+'  ·  自由挑战';
+const label=()=>stage?(nodeMode()&&nodePractice?'练习 ':'')+levelNo(stage)+'  '+chapters[stage-1][0]:maps[biome]+'  ·  自由挑战';
 function launchStage(n,m=0){
- if(n>Math.min(10,cleared+1))return;
+ if(n>Math.min(19,cleared+1))return;
+ if(n>10)return enterNode(n,false);
+ switchLanes();chapterTab=1;nodePractice=false;[waves[1],tactics[1],openings[1]]=baseNode;
  stage=n;biome=n?0:m;
  if(stage===10)return beginSprint(false);
  if(stage){
@@ -62,13 +64,16 @@ function launchStage(n,m=0){
 }
 function victory(){
  award=-1;
- if(stage&&stage>cleared){
+ if(nodeMode()&&nodePractice){award=prizes[stage-1]??-1}
+ else if(stage&&stage>cleared){
   cleared=stage;award=prizes[stage-1]??-1;
   try{localStorage.setItem(progressKey,String(cleared))}catch{localOK=false}
  }
  awaitCard=award>=0;flashAt=awaitCard?-10:animTime;go('prize')
 }
 function proceed(){
+ if(nodeMode()){if(stage<19)enterNode(stage+1,nodePractice);else nodeSelect();return}
+ if(stage===10&&!sprint.demo){nodeSelect();return}
  if(stage&&stage<10)launchStage(stage+1);
  else if(!stage&&biome<4)launchStage(0,biome+1);
  else go('levels')
