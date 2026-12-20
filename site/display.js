@@ -23,6 +23,7 @@ function terrainArt(){
  }else if(biome===1){
   ['T 区','交界','滤泡'].forEach((s,j)=>txt(c,s,xs[j],161,23,'#ccfff0',6));
  }else if(biome===2){
+  if(crypt)cryptField();
   dashed(xs[3],213,xs[3],835);
   ys.forEach((y,i)=>{ring(c,xs[3],y,27,'#5d2c68',10);ring(c,xs[3],y,25,'#fff2ac',4)});
   txt(c,'岔口',xs[3],163,26,'#fff7ae',6)
@@ -78,7 +79,7 @@ function battle(){
   const marked=new Set();
   for(const [sec,r,k,col] of script.slice(next,next+3)){
    const delay=sec-clock;if(!preview&&delay>4)break;
-   const x=nodeMode()?xs[col]:k==='t'||k==='rupture'?xs[col]:k==='special'&&biome===0?xs[4]:k==='special'&&biome===4?xs[projectedCol(sec)]:1546;
+   const x=nodeMode()?xs[col??7]:k==='t'||k==='rupture'?xs[col]:k==='special'&&biome===0?xs[4]:k==='special'&&biome===4?xs[projectedCol(sec)]:1546;
    const key=r+'-'+x;if(marked.has(key))continue;marked.add(key);
    const y=ys[r]-(nodeMode()?0:units.some(u=>u.row===r&&xs[u.col]===x)||opening.some(([,col,row])=>row===r&&xs[col]===x)?28:0);
    panel(c,x-104,y-56,208,39,18,k==='special'?'#7e3050':'#18415c','#ffdbac',2);
@@ -111,8 +112,8 @@ function battle(){
     raw(c,0,x+81,y-32,33,0,1)
    }else txt(c,Math.ceil(u.charge-time)+'s',x+63,y-32,22,'#ffec75',5)
   }
-  if(u.i===11&&!nodeMode()&&biome===1&&u.cover>time)txt(c,Math.ceil(u.cover-time)+'s',x+56,y+25,22,'#a6fff2',5);
-  if(u.guard>time||u.i===11&&!nodeMode()&&biome===1&&u.cover<=time)pic(c,'shield',x+58,y+23,44,53);
+  if(u.i===11&&biome===1&&u.cover>time)txt(c,Math.ceil(u.cover-time)+'s',x+56,y+25,22,'#a6fff2',5);
+  if(u.guard>time||u.i===11&&biome===1&&u.cover<=time)pic(c,'shield',x+58,y+23,44,53);
   if(!period[u.i])continue;
   const p=clamp(1-(u.due-time)/(u.interval||period[u.i]));
   panel(c,x-52,y+46,104,10,5,'#183946','#143544',2);
@@ -121,7 +122,7 @@ function battle(){
  hazardArt();
  for(const f of foes)if(f.k!=='t'){
   const y=enemyY(f);
-  if(nodeMode())nodeFoe(f,y);
+  if(nodeHP[f.k])nodeFoe(f,y);
   else if(f.k==='f')bannerActor(c,f.x,y,time,'act',time%1.6/1.6,.87);
   else if(f.species){
    const age=time-f.born;
@@ -175,5 +176,25 @@ function battle(){
  txt(c,'医生 '+docs.filter(v=>v.state==='ready').length+' / '+docs.length,1380,900,26,'#ffdf8d');
 
  if(!paused&&phase!=='lost')button(28,145,130,42,'菜单',()=>pause(true),'teal',21);
+ if(!paused&&phase==='play'&&wave===waves[biome].length-1&&clock>=-2.5&&clock<.65)lastWaveAlert();
  if(paused||phase==='lost')pauseScreen()
+}
+function lastWaveAlert(){
+ const t=clock+2.5;
+ c.save();
+ c.globalAlpha=clamp(t*4)*clamp((3.15-t)*3);
+ c.translate(836,486);c.scale(1+.055*Math.exp(-3*t)*Math.sin(t*12),1);
+ const shade=c.createLinearGradient(-836,0,836,0);
+ for(const [n,v] of [[0,'#66162900'],[.22,'#681635ee'],[.5,'#a02334fa'],[.78,'#681635ee'],[1,'#66162900']])shade.addColorStop(n,v);
+ c.fillStyle=shade;c.fillRect(-836,-68,1672,136);
+ for(const sign of [-1,1]){
+  panel(c,-546,sign*65-2,1092,4,2,'#ffd782','',0);
+  for(let j=0;j<3;j++){
+   const x=sign*(458+j*32+7*Math.sin(t*5));
+   c.beginPath();c.moveTo(x+sign*19,-21);c.lineTo(x,0);c.lineTo(x+sign*19,21);
+   c.strokeStyle=['#fff7c8','#ffca50','#f47832'][j];c.lineWidth=11;c.stroke()
+  }
+ }
+ txt(c,'一大波敌人即将来袭！',9,1,73,'#fff09c',10);
+ c.restore()
 }

@@ -14,10 +14,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     if(phone)await p.touchscreen.tap(px,py);else await p.mouse.click(px,py);
     await p.waitForTimeout(130)
    };
-   await p.goto(url+'#chapter2',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
+   await p.goto(url+'?v=wave3#chapter2',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
    assert.equal(await p.evaluate(()=>page==='levels'&&chapterTab===2),true);
-   await hit(832,800);assert.equal(await p.evaluate(()=>page==='book'&&tab===3),true);
-   await hit(690,516);await hit(1411,771);
+   await hit(832,800);assert.equal(await p.evaluate(()=>page==='book'&&tab===1&&detail===enemies.length),true);
+   await hit(690,600);await hit(1411,771);
    await hit(1280,599);assert.equal(await p.evaluate(()=>stage===19&&nodePractice&&page==='pick'),true);
    await hit(130,838);await hit(751,835);
    assert.equal(await p.evaluate(()=>phase==='plan'&&ys.length===6),true);
@@ -30,11 +30,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     await p.evaluate(()=>localStorage.setItem(progressKey,'10'));
     await p.reload({timeout:90000});await wait();await hit(360,310);
     assert.equal(await p.evaluate(()=>stage===11&&nodePractice===false),true);
-    await hit(135,840);await hit(744,842);await hit(970,442);await hit(202,608);await hit(398,608);await hit(1565,66);
-    assert.equal(await p.evaluate(()=>{for(let j=0;j<4000&&phase==='play';j++)tick(1/60);return cleared}),11);
+    await hit(135,840);await hit(744,842);await hit(970,307);await hit(202,452);await hit(398,452);await hit(1565,66);
+    assert.equal(await p.evaluate(()=>{for(let j=0;j<7200&&phase==='play';j++){tick(1/60);if(j%30===0){for(const v of coins)if(!v.fly)place(v.x,v.y);const f=foes.find(f=>f.hp>f.res&&f.x<900);if(f&&atp>=25&&time>=cd[2]){if(sel!==2)place(214+stepWidth()*(picks.indexOf(2)+.5),53);place(f.x,ys[f.row])}}};return cleared}),11);
     await p.reload({timeout:90000});await wait();await hit(810,310);
     assert.equal(await p.evaluate(()=>cleared===11&&stage===12&&!nodePractice),true)
    }
+   await p.evaluate(()=>location.hash='crypt');await p.reload({timeout:90000});await wait();
+   assert.equal(await p.evaluate(()=>page),'crypt');
+   await hit(360,565);await hit(778,843);await hit(1565,75);
+   await hit(300,162);await hit(410,391);await hit(518,161);
+   await p.waitForFunction(()=>time>2.6);await hit(600,392);
+   assert.deepEqual(await p.evaluate(()=>[crypt.n,gear.row,gear.used.join(','),atp]),[7,1,'1,1',175]);
+   await hit(80,164);await hit(642,602);assert.equal(await p.evaluate(()=>page==='home'&&!crypt&&waves[2]===cryptBase[0]),true);
    console.log(phone?'touch':'mouse',p.url(),'OK');await p.close()
   }
   assert.deepEqual(errors,[])

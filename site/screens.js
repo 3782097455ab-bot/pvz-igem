@@ -1,6 +1,6 @@
 'use strict';
 let page='home',entered=0,zones=[],pointer=[-1,-1],pressed=false,detail=0,tab=0,backPage='home',viewKind=null;
-function go(p){page=p;entered=animTime;pointer=[-1,-1];zones=[]}
+function go(p){if(p==='home'&&crypt)closeCrypt();page=p;entered=animTime;pointer=[-1,-1];zones=[]}
 function hit(x,y,w,h){return pointer[0]>=x&&pointer[1]>=y&&pointer[0]<x+w&&pointer[1]<y+h}
 function zone(x,y,w,h,action){zones.push({x,y,w,h,action});return hit(x,y,w,h)}
 function grad(y,h,...colors){const g=c.createLinearGradient(0,y,0,y+h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
@@ -103,6 +103,6 @@ function prize(){
   if(stage===10)line('疣与某些类型的 HPV 有关。避免抓挠或抠疣，以免扩散到其他部位。',836,602,27,1020,'#155462')
  }
  button(402,768,398,92,'返回主菜单',()=>go('home'),'cream',36);
- button(865,768,398,92,stage===10&&!sprint.demo?'进入第二章':stage===10||stage===19||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
+ button(865,768,398,92,stage===10&&!sprint.demo?'进入第二章':crypt?.n===9||stage===10||stage===19||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
  if(dt<.5){c.save();c.globalAlpha=.88*clamp(1-dt/.5);c.fillStyle='white';c.fillRect(0,0,1672,941);c.restore()}
 }

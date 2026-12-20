@@ -23,6 +23,18 @@ const waves=[
   ['多点告急',[[1,2,'f'],[2,1,'special'],[3,3,'special'],[5,4,'p'],[7,0,'g'],[8,0,'special'],[9,4,'special'],[12,2,'g'],[15,2,'special'],[16,1,'special']]]
  ]
 ];
+// 编排时只处理末波。旗手先入场，随后邻路交错增援，原有教学事件仍按原顺序发生。
+function finale(rounds,lanes,escort=4){
+ const last=rounds.at(-1),old=last[1];
+ const flag=old.find(e=>e[2]==='f')?.[1]??Math.floor((lanes-1)/2);
+ const tail=old.filter(e=>e[2]!=='f').map(([s,...args])=>[s+2,...args]);
+ const guard=Array.from({length:escort},(_,j)=>{
+  const reach=Math.ceil((j+1)/2),lane=(flag+(j%2?-reach:reach)+lanes)%lanes;
+  return [2.25+j*1.25,lane,'p']
+ });
+ last[1]=[[1,flag,'f'],...guard,...tail].sort((a,b)=>a[0]-b[0])
+}
+waves.forEach(w=>finale(w,5));
 const tactics=[
  [
   ['清屑近战',[9,2,8,7],'巨噬细胞放第 3 路第 4 列，每波首次清屑掉 ATP。屏障挡住三颗团时，巨噬细胞一口吞下整团。'],

@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert/strict'),vm=require('vm');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const txtFile=f=>fs.readFileSync(f,'utf8');
-const source=['drawing.js','flag.js','motion.js','arena.js','waves.js','friends.js','loadout.js','campaign.js','display.js','screens.js','library.js','combat.js','special.js','node-chapter.js','node-art.js','game.js'].map(txtFile).join('\n');
+const source=['drawing.js','flag.js','motion.js','arena.js','waves.js','friends.js','loadout.js','campaign.js','display.js','screens.js','library.js','combat.js','special.js','node-chapter.js','node-art.js','crypt.js','game.js'].map(txtFile).join('\n');
 const els={};function el(id){return {textContent:'',style:{},classList:{toggle(){},remove(){},add(){}},append(){},firstChild:{getContext:()=>createCanvas(440,254).getContext('2d')},getContext:()=>createCanvas(id==='#world'?1672:960,id==='#world'?941:540).getContext('2d')}}
 let seed=Number(process.argv.find(a=>a.startsWith('--seed='))?.slice(7)||77);const rng=Object.create(Math);rng.random=()=>((seed=seed*16807%2147483647)/2147483647);const scope={sweep:process.argv.includes("--sweep"),reseed:n=>{seed=n},Math:rng,capture:process.argv.includes('--capture'),elCanvas:(w,h)=>createCanvas(w,h).getContext("2d"),localStorage:{getItem(k){return this[k]||null},setItem(k,v){this[k]=v}},document:{addEventListener(){},querySelector:s=>els[s]??=el(s),createElement:s=>el(s),querySelectorAll:()=>[]},Image:class{async decode(){const m=await loadImage(this.src);this.im=m}},requestAnimationFrame:()=>{},window:{},console,save:(c,f)=>fs.writeFileSync(f+'.png',c.canvas.toBuffer('image/png')),assert,atlas:{},animate:process.argv.includes('--animate'),gif:async frames=>{const sharp=require('sharp');await sharp(frames,{join:{animated:true}}).gif({delay:70,loop:0,effort:4}).toFile('第二章-动作演示.gif')},buffer:g=>g.canvas.toBuffer('image/png'),write:(name,body)=>fs.writeFileSync(name,body)};
 vm.runInNewContext(source+`
@@ -46,18 +46,25 @@ function respond(){
 }
 function play(n,delay,mode='normal',fps=30){
  enterNode(n,mode!=='story');preset(0);confirmDeck();assert.equal(phase,'plan');
+ const last=waves[1].at(-1)[1];
+ assert.equal(last[0][2],'f');assert.equal(last.filter(e=>e[2]==='f').length,1);
+ assert(new Set(last.filter(e=>e[2]==='p').map(e=>e[1])).size>=3);
  assert.equal(ys.length,nodeConfig[n-11][1]);assert(picks.every(usable));
  for(const [i,col,row] of openings[1][0]){place(xs[col],ys[row]);assert(units.some(u=>u.i===i))}
  start();let decisions=0;
  for(;time<210&&phase==='play';){
   sim(delay,fps);if(phase!=='play')break;
   if(mode!=='passive'){respond();decisions++}
+  if(capture&&mode==='story'&&n===19&&wave===2&&clock>=-1.6&&clock<-1.1)shot('末波-预警');
+  if(capture&&mode==='story'&&n===19&&wave===2&&clock>=7.4&&clock<7.9)shot('末波-增援');
   if(mode==='story'&&n===19&&time>11&&time<11.52)shot('第二章-六路战场')
  }
  return {win:phase==='done',seconds:Math.round(time),docs:docs.filter(d=>d.state==='ready').length,atp,decisions,missed:nodeState.missed,received:nodeState.delivered,stored:nodeState.stored,eaten:nodeState.eaten,loss}
 }
 nodeSelect();shot('第二章-选关');clickAt(772,584);assert(nodePractice);assert.equal(stage,18);shot('第二章-选卡');
-showBook('pick');tab=3;for(let i=0;i<8;i++){detail=i;render();if(i===4)shot('第二章-图鉴')}
+showBook('pick');tab=0;for(let i=0;i<bookCards.length;i++){detail=i;render();if(i===12)shot('全章-出战卡')}
+tab=1;for(let i=0;i<enemies.length+nodeKeys.length;i++){detail=i;render();if(listKey(i)==='relay')shot('第二章-图鉴')}
+function listKey(i){return [...enemies,...nodeKeys][i]}
 assert.equal(cleared,0);play(11,.5);assert.equal(cleared,0);
 cleared=10;nodeSelect();render();clickAt(288,304);assert.equal(stage,11);assert(!nodePractice);
 for(let n=11;n<20;n++){

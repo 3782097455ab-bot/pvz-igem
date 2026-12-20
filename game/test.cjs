@@ -1,9 +1,9 @@
 const fs=require('fs'),assert=require('assert/strict'),vm=require('vm');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const txtFile=f=>fs.readFileSync(f,'utf8');
-const source=['drawing.js','flag.js','motion.js','arena.js','waves.js','friends.js','loadout.js','campaign.js','display.js','screens.js','library.js','combat.js','special.js','node-chapter.js','node-art.js','game.js'].map(txtFile).join('\n');
+const source=['drawing.js','flag.js','motion.js','arena.js','waves.js','friends.js','loadout.js','campaign.js','display.js','screens.js','library.js','combat.js','special.js','node-chapter.js','node-art.js','crypt.js','game.js'].map(txtFile).join('\n');
 const els={};function el(id){return {textContent:'',style:{},classList:{toggle(){},remove(){},add(){}},append(){},firstChild:{getContext:()=>createCanvas(440,254).getContext('2d')},getContext:()=>createCanvas(id==='#world'?1672:960,id==='#world'?941:540).getContext('2d')}}
-let seed=Number(process.argv.find(a=>a.startsWith('--seed='))?.slice(7)||77);const rng=Object.create(Math);rng.random=()=>((seed=seed*16807%2147483647)/2147483647);const scope={sweep:process.argv.includes("--sweep"),reseed:n=>{seed=n},Math:rng,capture:process.argv.includes('--capture'),elCanvas:(w,h)=>createCanvas(w,h).getContext("2d"),localStorage:{getItem(k){return this[k]||null},setItem(k,v){this[k]=v}},document:{addEventListener(){},querySelector:s=>els[s]??=el(s),createElement:s=>el(s),querySelectorAll:()=>[]},Image:class{async decode(){const m=await loadImage(this.src);this.im=m}},requestAnimationFrame:()=>{},window:{},console,save:(c,f)=>fs.writeFileSync(f+'.png',c.canvas.toBuffer('image/png')),assert,atlas:{}};
+let seed=Number(process.argv.find(a=>a.startsWith('--seed='))?.slice(7)||77);const rng=Object.create(Math);rng.random=()=>((seed=seed*16807%2147483647)/2147483647);const scope={write:(f,b)=>fs.writeFileSync(f,b),trial:process.argv.includes('--crypt'),sweep:process.argv.includes("--sweep"),reseed:n=>{seed=n},Math:rng,capture:process.argv.includes('--capture'),elCanvas:(w,h)=>createCanvas(w,h).getContext("2d"),localStorage:{getItem(k){return this[k]||null},setItem(k,v){this[k]=v}},document:{addEventListener(){},querySelector:s=>els[s]??=el(s),createElement:s=>el(s),querySelectorAll:()=>[]},Image:class{async decode(){const m=await loadImage(this.src);this.im=m}},requestAnimationFrame:()=>{},window:{},console,save:(c,f)=>fs.writeFileSync(f+'.png',c.canvas.toBuffer('image/png')),assert,atlas:{}};
 vm.runInNewContext(source+`
 ready.then(()=>{
  for(const k in imgs)imgs[k]=imgs[k].im;
@@ -18,15 +18,15 @@ for(const id of [2,4,6,7]){
  }
 }
 clickAt(1410,770);clickAt(778,734);assert.equal(page,'rules');shot('游戏规则');clickAt(1100,770);clickAt(840,473);assert.equal(page,'pick');shot('第一关选卡');assert.equal(picks.length,0);clickAt(231,829);clickAt(230,65);assert.equal(picks.length,2);clickAt(738,844);assert.equal(page,'pick');clickAt(126,336);assert.equal(picks.length,3);clickAt(231,829);assert.equal(tacticId(),0);
-clickAt(1300,467);assert.equal(viewKind,'p');clickAt(801,243);assert.equal(page,'book');clickAt(364,183);assert.equal(tab,1);
+clickAt(1170,467);assert.equal(viewKind,'p');clickAt(801,243);assert.equal(page,'book');clickAt(364,183);assert.equal(tab,1);
 for(let j=0;j<(capture?enemies.length:1);j++){detail=j;render()}
-clickAt(532,180);for(let j=0;j<3;j++){detail=j;render()}
+clickAt(610,180);assert.equal(tab,2);for(let j=0;j<3;j++){detail=j;render()}
 clickAt(1394,771);assert.equal(page,'pick');clickAt(1360,91);assert.equal(page,'levels');shot('选关');clickAt(274,736);shot('挑战选卡');clickAt(732,826);shot('布阵');console.log('screens OK');
 const sim=s=>{for(let i=0;i<Math.round(s*30);i++)tick(1/30)};
 const handClick=i=>place(214+stepWidth()*(i===5?picks.length:picks.indexOf(i))+.5*stepWidth(),55);
 function put(i,x,y){if(sel!==i)handClick(i);if(sel===i)place(xs[x],ys[y])}
 assert(readyState);
-let measuring=false,delay=.25;
+let useTools=false,measuring=false,delay=.25;
 function prepare(m,k){
  if(measuring){preset(k);confirmDeck();return}
  if(!stage){launchStage(0,m);render();clickAt(k?388:166,838)}
@@ -49,6 +49,12 @@ function play(m,k){
   if(phase!=='play')break;
   if(sel>=0)handClick(sel);
   for(const v of coins)if(!v.fly)place(v.x,v.y);
+  if(crypt&&useTools){
+   const aim=foes.find(f=>f.x>xs[3]&&f.k!=='t'&&units.some(u=>u.i===1&&u.row===f.row&&u.col<3));
+   if(aim&&gear.ready[0]<=time){gear.pick=0;cryptUse(aim.row)}
+   const close=foes.find(f=>f.k!=='t'&&f.x<615&&f.hp>f.res);
+   if(crypt.n>=4&&close&&atp>=50&&gear.ready[1]<=time){gear.pick=1;cryptUse(close.row)}
+  }
   for(const f of foes.filter(f=>f.k==='t'&&f.hp>f.res)){
    const def=units.find(u=>u.i===3&&u.row===f.row&&Math.abs(f.col-u.col)<=1||u.i===8&&u.col===f.col&&Math.abs(u.row-f.row)<=1);
    if(def)continue;
@@ -88,6 +94,48 @@ function play(m,k){
  console.log('stage',stage,phase,loss);assert.equal(phase,'done');assert.equal(wave,waves[biome].length-1);assert.equal(bonus,25*wave);assert.equal(page,'prize');
  render();
  console.log(m+1,k,phase,loss,'wave',wave+1,'seconds',Math.round(time),'links',links,'docs',docs.filter(d=>d.state==='ready').length,'atp',atp);
+}
+if(trial){
+ const results=[],saved=cleared;
+ cryptMenu();shot('第三章-试验场');clickAt(367,550);assert.equal(crypt.n,7);
+ render();clickAt(781,840);assert.equal(phase,'plan');start();render();
+ script=[[60,0,'p']];spawn(1,'special',2);foes[0].x=782;sim(.2);assert.equal(foes[0].row,2);
+ clickAt(522,160);assert.equal(gear.pick,1);clickAt(413,522);assert.equal(atp,175);
+ sim(.5);assert(foes[0].x>900);clickAt(300,162);clickAt(379,522);assert.equal(gear.row,2);
+ sim(3);assert.equal(foes[0].row,2);assert.equal(gear.used[1],1);assert.equal(gear.used[0],1);
+ openPicker();preset(0);confirmDeck();for(const [,x,y] of crypt.spots)place(xs[x],ys[y]);
+ start();sim(5.3);render();clickAt(320,164);clickAt(405,389);shot('第三章-隐窝实战');
+ go('home');assert(!crypt);assert.equal(waves[2],cryptBase[0]);
+ measuring=true;
+ const unchanged=localStorage[progressKey];
+ for(const d of cryptPlan){
+  for(const [,events] of d.rounds)assert(events.every(e=>e[2]!=='special'||(e[3]>=0&&e[3]<5&&Math.abs(e[3]-e[1])===1)));
+  for(delay of [.75,1.5])for(useTools of [false,true]){
+   const group=[];
+   for(let j=1;j<=20;j++){
+    reseed(j*787+11);enterCrypt(d.n);const out=play(2,0);
+    group.push([...out,...gear.used]);assert.equal(cleared,saved)
+   }
+   const w=group.filter(a=>a[1]==='done'),range=k=>w.length?Math.min(...w.map(a=>a[k]))+'–'+Math.max(...w.map(a=>a[k])):'—';
+   results.push([d.n,delay,useTools,w.length,range(2),range(3),range(6),range(7),group.find(a=>a[1]!=='done')?.[5]||''])
+  }
+ }
+ assert.equal(localStorage[progressKey],unchanged);console.table(results);write('第三章模拟.json',JSON.stringify(results,null,2));
+ const lines=['# 第三章试验场 · 腭扁桃体隐窝','','[进入试验场](index.html#crypt) · [布局](第三章-试验场.png) · [实战](第三章-隐窝实战.png)','',
+ '这九关独立于主线，沿用五路八列和七张出战卡。先点推荐阵容，再点虚线框。3-10 留给主创。','',
+ '第一章用局部裂口、红格和破膜倒计时练习识别目标。第二章扩到四、五、六路，同时接收抗原、接应信使和处理凋亡细胞。第三章收回五路，玩家要判断同一条路上的下一颗会转去哪里。沿用各章的末波预警，旗手出发后多路进场。','',
+ '每行从右侧第 8 列进入。第 4 列遮挡后排直射，箭头颗粒在这里转向相邻路。可以抛射追踪，也可以提前用黏膜 IgA 阻止换路。第 4 列驻留 T 负责纵向红格，巨噬细胞可以守弯和清理凋亡细胞。','',
+ '## 两件工具','','工具按钮位于卡槽下方，开战后点工具再点一路，不占出战卡槽。它们是虚构的场景操作。',...toolBook.slice(3).map(([name,tip])=>'- **'+name+'**　'+tip),'',
+ '## 节奏与布阵','','开战第 6 秒开始，每 8 秒掉 25 ATP。线粒体每 9 秒产一枚。清波后补 25 ATP，留 5 秒补阵。下表为基准时间，小病毒可能前后浮动 0.55 秒，首波固定。三颗团可换为两颗错开的单体。'];
+ for(const d of cryptPlan){
+  lines.push('','### 3-'+d.n+' '+d.title,'',d.tip,'','初始 '+d.atp+' ATP。'+d.ids.map(i=>deck[i][0]).join('、')+'。','',
+  '建议站位　'+d.spots.map(([i,x,y])=>deck[i][0]+' '+(y+1)+' 路 '+(x+1)+' 列').join('，')+'。','');
+  for(const [name,events] of d.rounds)lines.push('- **'+name+'**　'+events.map(([s,r,k,a])=>s+' 秒 '+(r+1)+(k==='special'?'→'+(a+1)+' 路': ' 路 '+shortNames[k])).join(' / '))
+ }
+ lines.push('','## 同波次对照','','每组 20 个种子，30 帧每秒，决策间隔按帧取整。脚本可在一次决策里完成多次操作。使用工具时有射手就照亮远端目标，敌人接近且有余量才推回。两组使用相同阵容，时间、剩余医生和使用次数只计胜局。结果衡量脚本表现，不能换算为真人胜率。','','|关卡|间隔秒|工具|通过 / 20|秒|剩余医生|探灯次数|球囊次数|首个失守原因|','|---|---:|---|---:|---|---|---|---|---|');
+ for(const [n,gap,tools,...rest] of results)lines.push('|3-'+[n,gap,tools?'开':'关',...rest].join('|')+'|');
+ write('第三章布局与模拟.md',lines.join('\\n')+'\\n');
+ return
 }
 function race(demo){
  assert.equal(page,'sprint');assert.equal(sprint.demo,demo);
@@ -136,6 +184,10 @@ for(let n=0;n<=9;n++){
    const cost=arr=>arr.reduce((sum,e)=>sum+(e[2]==='g'?3:1),0);
    for(const x of [0,.15,.41,.92]){
     const plan=sequence(()=>x);
+    if(j===waves[biome].length-1){
+     assert.equal(plan[0][2],'f');assert.equal(plan.filter(e=>e[2]==='f').length,1);
+     assert(plan[1][0]>plan[0][0]);assert(new Set(plan.filter(e=>e[2]==='p').map(e=>e[1])).size>=3)
+    }
     assert(cost(plan)<=cost(events));
     assert(plan.every((e,i)=>e[0]>=1&&(!i||plan[i-1][0]<=e[0])));
     const fixed=xs=>JSON.stringify(xs.filter(e=>e[2]!=='p'&&e[2]!=='g'));

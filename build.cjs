@@ -17,9 +17,9 @@ async function build(){
   if(file==='index.html'){
    // Small startup strip is available before the other art or game scripts arrive.
    const strip=await sharp(path.join(source,'assets','doctor.png')).resize(960,320).webp({quality:88}).toBuffer();
-   body=body.replace('<title>','<meta name="description" content="上皮守望 · HPV 微观防线。选择伙伴，收集 ATP，守住手指表皮的十关防线。"><link rel="icon" href="assets/shield.svg"><title>')
+   body=body.replace('<title>','<meta name="description" content="上皮守望 · HPV 微观防线。选择伙伴，收集 ATP，守住手指表皮，在引流淋巴结接应信使。"><link rel="icon" href="assets/shield.svg"><title>')
     .replace('src="assets/doctor.webp"','src="data:image/webp;base64,'+strip.toString('base64')+'"')
-    .replaceAll('.js"','.js?v=lymph1"');
+    .replaceAll('.js"','.js?v=wave3"');
   }
   await fs.writeFile(path.join(out,file),body)
  }

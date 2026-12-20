@@ -33,9 +33,10 @@ const chapters=[
  ['两翼警报',[[1,0,'t',4],[3,4,'t',4],[4,1,'special'],[6,3,'special'],[7,3,'rupture',5],[9,2,'g']]],
  ['最后一波',[[1,2,'f'],[2,0,'special'],[3,4,'special'],[5,1,'t',4],[7,3,'t',4],[8,3,'g'],[9,2,'rupture',5],[10,1,'g'],[12,2,'special']]]]]
 ];
+chapters.forEach((a,i)=>finale(a[4],5,i<3?3:4));
 chapters.push(['指尖封口',[],[],'',[]]);
 const budgets=[250,125,125,175,175,175,175,175,175,200];
-function startingATP(){return budgets[stage]??0}
+function startingATP(){return crypt?.atp??budgets[stage]??0}
 // 只提示付得起的站位，开战后可以自行补齐。
 for(let i=0;i<9;i++){
  const entry=chapters[i];let pool=budgets[i+1];
@@ -48,8 +49,8 @@ try{const n=Number(localStorage.getItem(progressKey));if(Number.isInteger(n)&&n>
 const owned=i=>!prizes.includes(i)||prizes.indexOf(i)<cleared;
 const usable=i=>nodeMode()?nodeDeck.includes(i)&&(i<13||(nodePractice?prizes.indexOf(i)<stage-1:owned(i))):i<13&&(!stage||owned(i));
 const needT=()=>waves[biome].some(([,list])=>list.some(e=>e[2]==='t'||biome===4&&e[2]==='special'));
-const slots=()=>stage?chapters[stage-1][1].length:capacity[biome];
-const label=()=>stage?(nodeMode()&&nodePractice?'练习 ':'')+levelNo(stage)+'  '+chapters[stage-1][0]:maps[biome]+'  ·  自由挑战';
+const slots=()=>crypt?crypt.ids.length:stage?chapters[stage-1][1].length:capacity[biome];
+const label=()=>crypt?'试验 3-'+crypt.n+'  '+crypt.title:stage?(nodeMode()&&nodePractice?'练习 ':'')+levelNo(stage)+'  '+chapters[stage-1][0]:maps[biome]+'  ·  自由挑战';
 function launchStage(n,m=0){
  if(n>Math.min(19,cleared+1))return;
  if(n>10)return enterNode(n,false);
@@ -72,6 +73,7 @@ function victory(){
  awaitCard=award>=0;flashAt=awaitCard?-10:animTime;go('prize')
 }
 function proceed(){
+ if(crypt)return crypt.n<9?enterCrypt(crypt.n+1):cryptMenu();
  if(nodeMode()){if(stage<19)enterNode(stage+1,nodePractice);else nodeSelect();return}
  if(stage===10&&!sprint.demo){nodeSelect();return}
  if(stage&&stage<10)launchStage(stage+1);
