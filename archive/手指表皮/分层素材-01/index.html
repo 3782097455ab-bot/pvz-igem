@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上皮守望 · 手指表皮 | 场景试摆</title>
+<link rel="stylesheet" href="scene.css">
+<main>
+<header><h1>上皮守望 <small>手指表皮　/　场景试摆</small></h1><div class="tools"><button id="blank">只看底图</button><button id="reset">恢复初始</button><button id="save">导出坐标</button><button id="full">全屏</button></div></header>
+<section id="stage" aria-label="手指表皮第 1-7 关美术试摆，五路八列">
+<img src="assets/bg.png" id="bg" data-layer="bg" alt="手指表皮">
+<div class="hud" data-layer="hud">
+<div class="energy"><img src="assets/atp.svg" alt="">ATP <b>125</b></div>
+<div class="deck"></div>
+<div class="status"><strong>手指表皮</strong>1-7<i></i><div class="progress"><b></b></div>3/4</div>
+<button class="pause" aria-label="暂停试摆" title="暂停试摆" aria-pressed="false"></button>
+</div>
+</section>
+<nav id="layers" aria-label="图层"><b>图层</b></nav>
+<p id="help">拖开中路相碰的抗体与病毒，看看表情变化。可拖动角色试摆并导出坐标，ATP 与波次仅作界面示意。</p>
+<section id="library"><h2>素材原图 <small>点击打开单独文件</small></h2><div id="gallery"></div></section>
+<footer>手指表皮　·　5 路 × 8 列　　<a href="生成提示词.md">生成记录</a>　<a href="layout.json">初始布局数据</a></footer>
+</main>
+<script src="scene.js"></script>
+</html>

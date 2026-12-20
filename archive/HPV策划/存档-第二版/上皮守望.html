@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HPV｜组织与免疫 · 游戏策划 02</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#203744;font:16px/1.75 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main,header>div{width:min(1190px,93%);margin:auto}header{background:#183540;color:white}header>div{padding:24px 0 25px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.4vw,44px);letter-spacing:1px;line-height:1.45}h1 span{color:#93dbc5}header p{color:#d5e6e7;font-size:14px}h2{font-size:clamp(22px,2.3vw,30px);line-height:1.5;margin:6px 0 14px}h3{font-size:18px;margin:2px 0 6px;line-height:1.55}p+p{margin-top:10px}
+b{color:#116d60}button,select{font:inherit;color:inherit;cursor:pointer;border-radius:8px;background:#fffefa;border:1px solid #cdd8d3;padding:7px 13px}button:hover{background:#e5f3eb}button:focus-visible,a:focus-visible{outline:3px solid #d86746}button.on,.primary{color:white;background:#14695f;border-color:#14695f}button.active{background:#e9f4ee;box-shadow:inset 0 0 0 2px #167263;color:#134d46;border-color:transparent}
+small,.tiny{font-size:14px;line-height:1.65;color:#506671}.over{letter-spacing:1.5px;font-size:13px;font-weight:bold;color:#a54122}header .over{color:#a3d8c7}a{color:#0d6c60;text-underline-offset:4px}nav,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}nav{margin:16px 0;gap:23px}nav button,nav button.on{font-weight:600;padding:3px 0;border:none;background:transparent;border-bottom:3px solid transparent;border-radius:0;font-size:16px}nav button.on{color:#12665a;border-color:#12665a}
+#mapnav{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:15px 0}#mapnav button{text-align:left;padding:10px 14px;font-size:17px;font-weight:bold}#mapnav span{display:block;color:#596e73;font-size:13px;font-weight:500}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(14px,2vw,30px);align-items:start}.panel,article{background:#fffefa;border:1px solid #e0e2d9;border-radius:16px;padding:22px;min-width:0}
+figure{margin:0}figure svg{width:100%;max-height:345px;display:block}figure .row{justify-content:center;margin-top:10px}figure button{font-size:15px;padding:7px 12px}
+#readout{min-height:80px;margin-top:13px;background:#e9f4ee;padding:12px 16px;border-radius:10px;font-size:15px}
+#explain{padding:7px 0}#explain p{font-size:15px;margin-top:11px}.note{padding:11px 16px;margin:12px 0 0;border-left:3px solid #cf7757;background:#f4e9de;font-size:14px}
+section{margin-bottom:32px}hr{border:0;border-top:1px solid #d5dcd5;margin:24px 0}.split{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.chip{display:inline-block;background:#f7e6d6;color:#973f20;border-radius:6px;font-size:13px;padding:3px 9px;margin:2px 4px 2px 0;font-weight:600}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:13px 0}#levels button{text-align:left;font-weight:bold}#levels small{display:block;font-weight:400}#levels button.on small{color:#cbf4df}.two,.three{display:grid;gap:14px;grid-template-columns:repeat(2,1fr);margin:12px 0 20px}.three{grid-template-columns:repeat(3,1fr)}.two p,.three p{font-size:15px}#rounds{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0 8px}#rounds div{flex:1;min-width:128px;border-top:3px solid #6a9d97;padding:8px;background:#eef3ee;font-size:14px}#rounds div:first-child,#rounds div:last-child{border-color:#cf7757;background:#faf1e5}#rounds small{display:block;margin-bottom:4px;font-size:13px}
+#ref li{margin-bottom:11px;overflow-wrap:anywhere}footer{font-size:13px;color:#536b71;margin:30px 0 40px}.stat{font-size:19px;color:#ffdbb3;white-space:nowrap}.wrap{overflow:auto}table{width:100%;font-size:14px;border-collapse:collapse}td,th{text-align:left;padding:11px 10px;vertical-align:top;border-bottom:1px solid #e0e2d9}th{background:#e5f0ea}td:first-child,td:nth-child(2){white-space:nowrap}#print{display:none}
+@media(max-width:900px){.hero,.two,.three{grid-template-columns:1fr}#mapnav,#levels{grid-template-columns:repeat(3,1fr)}#mapnav button,#levels button{font-size:14px;padding:7px}#mapnav span{font-size:12px}nav{gap:12px}nav button{font-size:14px}.stat{display:none}.panel,article{padding:14px}#readout{min-height:0}figure button{padding:6px 8px;font-size:14px}#explain{padding:0}.wrap td{min-width:125px}#mapnav button:last-child{grid-column:span 2}}
+@media(max-width:500px){#mapnav,#levels{grid-template-columns:repeat(2,1fr)}#levels button:last-child{grid-column:span 2}body{font-size:15px}nav{gap:7px;justify-content:space-between}nav button{font-size:13px}.over{font-size:12px}}
+@media print{nav,button,#atlas,footer,header .stat,select{display:none!important}#print,section[hidden]:not(#atlas){display:block!important}header{background:none;color:#183540}header p,header .over{color:#183540}.two,.three{display:block}#print article,article,tr{break-inside:avoid}article{margin-bottom:10px}#print article svg{width:55%;display:block;margin:auto}.wrap{overflow:visible}section{break-before:page}body{font-size:11pt;background:white}td{font-size:10pt}#print{break-before:auto}}
+</style></head>
+<body><header><div><div><div class="over">iGEM　 /　 病理与免疫 · 游戏策划 02</div><h1>HPV <span>｜</span>组织与免疫</h1><p>四个独立的局部案例，一张免疫应答地图。章节顺序按玩法安排，不代表病毒在器官间传播。</p></div><div class="stat">5 张地图　×　5 关</div></div></header>
+<main>
+<nav id="nav"><button>组织地图</button><button>细胞与 ATP</button><button>25 关总表</button><button>文献与边界</button></nav>
+<section id="atlas">
+<div id="mapnav"></div><div class="hero"><figure class="panel">
+<div class="split"><strong id="title"></strong><small>组织示意 · 可切换观察</small></div>
+<svg id="drawing" viewBox="0 0 600 350" role="img"></svg>
+<div id="compare" class="row"></div><div id="readout" aria-live="polite"></div></figure>
+<div id="explain"></div></div>
+<hr>
+<div class="split"><div><div class="over">关卡设计</div><h2 id="chapter"></h2></div><span class="tiny">每张地图的第 5 关只考已有能力</span></div>
+<div id="levels"></div>
+<article><div id="levelinfo"></div><div id="rounds"></div><div class="split"><small id="seed"></small><div class="row"><button id="shuffle">换一组时序</button><button id="back">还原</button><button id="save">导出本关</button></div></div></article>
+<p class="note">这是战斗前的设计预览。每格表示一次决策窗口，不是一个敌人。首尾固定，随机项只改变事件的时机，不改变教学内容。数值、响应次数及曲线均为游戏参数，尚未进行战斗平衡测试。</p>
+</section>
+<section id="rules" hidden><div class="over">共用规则</div><h2>ATP 只管买卡，组织结构决定卡放在哪里</h2>
+<div class="three"><article><h3>01　看预告</h3><p>开局 ATP 随关卡变化。每拍 9～13 秒，提前一拍显示下一处事件，随时可暂停。在前两关，首次遇到新目标时停表。</p></article><article><h3>02　买卡与换位</h3><p>第二拍起每拍增加 25 ATP，可存到 150。买卡扣 ATP，数值高低不影响响应强度。已有机动单位每拍可留守或沿连线移动一段。一个接触点容纳一枚驻守细胞。</p></article><article><h3>03　看组织变化</h3><p>先移动，再结算匹配，最后更新组织。响应后格子一直可用。结算回放同一位置的前后两帧。未达成本关目标可回到上一拍，不靠额外答题补分。</p></article></div>
+<p>ATP 是细胞使用的能量载体。界面把 ATP 汇总成购买点数，方便理解成本。每局重置；不同案例中的卡表示当地已有、与当前抗原匹配的免疫成分。标记、观察点、换图层和回放均免费。</p>
+<hr><div class="split"><h2>五种细胞与一种抗体</h2><span class="chip">5 关引入新卡　·　20 关练习与组合</span></div>
+<div id="cards" class="two"></div>
+<h2>怎样形成策略，而不把每一项都做成攻击</h2>
+<div class="two"><article><h3>能抓住的目标不同</h3>游离颗粒、展示相应抗原肽的细胞、正常组织变化、已形成的组织隆起使用四种图形。前两类可由匹配单位响应。后两类保留给玩家观察，不设置生命值。</article>
+<article><h3>同一张卡，投放位置不同</h3>一枚 CD8⁺ T 细胞在手指要选深度，在扁桃体要看路径，在宫颈要追踪原来的组织坐标。声带的波形记录由观察点完成，玩家能比较免疫响应和器官功能的差别。</article>
+<article><h3>重复部署也可以是好策略</h3>两个分支同时出现匹配信号时，左右各买一枚效应 T 细胞完全可行。若下几拍压力集中到同一小片组织，再比较驻留和机动哪种更合适。游戏不惩罚合理的重复部署。</article>
+<article><h3>主线到此为止</h3>这里只练习观察组织、选择免疫目标、安排协作。人群差异、筛查、疫苗、分子通路和其他疾病留给队伍的其他活动。展示时优先试 1-3、2-2、3-3，观察玩家第二次如何改变部署。</article></div>
+<p class="note">各章卡池有取舍。第一章使用抗体与效应 T 细胞；第二章增加三种协作细胞，含预置的初始 T 细胞；第三章使用抗体、效应与驻留 T 细胞；第四、五章仅用两种 T 细胞和观察工具。获卡表示学会操作，不代表该细胞首次在人体出现。</p>
+</section>
+<section id="table" hidden><div class="split"><h2>25 关总表</h2><button class="primary" id="export">导出全套 JSON</button></div>
+<p>点关号可回到对应地图，比较不同摆法。每关开场准备 15 秒，结尾回放约 12 秒，暂停、重试及自由观察另计。</p><div id="totals" class="note"></div><div id="ledger"></div></section>
+<section id="sources" hidden><h2>读图依据和设计边界</h2>
+<p>参考文献用于支持解剖结构、免疫功能和疾病表现。路线、驻留范围、卡费、时序与通关条件均为设计假设。病例彼此独立，图中不提供个体风险预测、治疗选择或诊断标准。</p>
+<ol id="ref"></ol><div class="note">试玩时重点观察三件事。玩家能否区分外侧颗粒和组织靶标；能否通过安排两种细胞相遇获得支援；能否在没有提示的另一张图上，根据组织结构调整同一种细胞的位置。对外发布前需要医学复核。</div>
+</section>
+<section id="print"></section>
+<footer>HPV · 组织与免疫　 /　 版本 02　 /　 离线交互策划，非完整游戏。可用 Ctrl + P 打印地图、规则、关卡与文献。</footer>
+</main>
+<script src="设计数据.js"></script><script src="交互.js"></script></body></html>
+
