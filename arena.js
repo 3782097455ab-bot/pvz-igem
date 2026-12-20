@@ -4,7 +4,7 @@ const xs=[202,398,594,780,970,1160,1350,1550],ys=[254,389,522,656,792];
 const deck=[
  ['线粒体',50,12,'占一格，每 9 秒弹出 25 ATP。点金色小球才能入账。靠后放，把前排留给免疫细胞。'],
  ['浆细胞',75,9,'每 3 秒直射 10 点。点金弧抛射 20 点，锁定同路最远的颗粒，追踪转弯，单独冷却 8 秒。'],
- ['中和抗体',25,0,'点选一枚移动颗粒，从上方投下抗体，造成 20 点伤害。可以救已经绕过浆细胞的漏网颗粒。'],
+ ['中和抗体',25,0,'点选移动颗粒或隐窝菌膜，从上方投下抗体，造成 20 点伤害。'],
  ['效应 T',50,1,'攻击本格或左右相邻的带红条的感染格。伸手接触目标后，冷却 5 秒。'],
  ['干扰素',25,7,'点一个格子，覆盖同路相连的 3 格。范围内已有和未来 10 秒内出现的感染格各多 5 秒，不能叠加。'],
  ['吞噬清理',0,-1,'点友方单位或碎屑，伸出伪足将它包住。布阵时全额退费并重置该卡，开战后不退费，保留冷却。'],
@@ -57,14 +57,13 @@ function addBlock(row,col){
 }
 function launch(u){
  if(u.charge>time){tell('抛射冷却还剩 '+Math.ceil(u.charge-time)+' 秒。');return}
- const f=foes.filter(f=>f.hp>f.res&&f.k!=='t'&&f.row===u.row&&f.x>xs[u.col]).sort((a,b)=>b.x-a.x)[0];
+ const f=foes.filter(f=>f.hp>f.res&&f.k!=='t'&&f.row===u.row&&f.x>xs[u.col]).sort((a,b)=>(b.k==='film')-(a.k==='film')||b.x-a.x)[0];
  if(!f){tell('右侧暂无可锁定的颗粒。');return}
  shoot(f,xs[u.col],ys[u.row],'arc');u.last=time;u.charge=time+8;
  tell('已锁定本路远端颗粒，抛射冷却 8 秒。')
 }
 function isFast(f){return f.species==='rush'&&(voice()?[1,3].includes(f.row):f.row===2)}
 function specialUpdate(f,dt){
- if(f.k==='strep')return chainSpeed(f);
  if(f.k!=='special')return 1;
  if(crypt&&f.species==='fork'){takeFork(f);return 1}
  if(f.species==='flakes'){
@@ -138,6 +137,7 @@ function spawn(row,k,col=4){
  if(fixed&&foes.some(f=>f.row===row&&f.col===col&&f.k==='t'))return;
  const f={species:type,k,row,col,origin:row,leg:0,turn:crypt&&type==='fork'?col:row===4?3:row+1,prior:4,x:fixed?xs[col]:type==='flakes'?xs[4]:1580,born:time,hp:life[k],max:life[k],res:0,deadline:time+12,hit:-10};
  foes.push(f);
+ if(k==='film'){f.x=xs[7];tell('隐窝菌膜遮住了路线！用中和抗体点最右列，或点同路浆细胞抛射。')}
  if(type==='flakes')addBlock(row,4);
  if(type==='lobber')specialUpdate(f,0);
  if(fixed&&fields.some(v=>!v.slow&&v.row===row&&Math.abs(v.col-col)<=1&&v.until>time))protect(f)
@@ -212,8 +212,8 @@ function place(x,y){
  }else if(sel===6){
   fields.push({row,col,slow:true,until:time+8})
  }else if(sel===2){
-  const f=foes.filter(f=>f.row===row&&f.k!=='t'&&f.hp>f.res).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
-  if(!f||Math.abs(f.x-x)>114){tell('请直接点尚未被锁定的移动颗粒。');return}
+  const f=foes.find(f=>f.k==='film'&&f.row===row&&f.hp>f.res&&Math.abs(x-f.x)<82)||foes.filter(f=>f.row===row&&f.k!=='t'&&f.hp>f.res).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+  if(!f||Math.abs(f.x-x)>114){tell('请点未被锁定的移动颗粒或隐窝菌膜。');return}
   shoot(f,f.x,130,'manual')
  }else if(sel===4){
   fields.push({col,row,until:time+10});foes.filter(f=>f.k==='t'&&f.row===row&&Math.abs(f.col-col)<=1).forEach(protect)
@@ -246,7 +246,7 @@ function update(dt){
   const fold=xs[crypt?gateCols().at(-1):3];
   const near=v=>Math.abs(v.row-u.row)<=1&&Math.abs(v.col-u.col)<=1;
   const f=foes.filter(f=>{
-   if(f.res>=f.hp||nodeMode()&&nodeKeeper(f)&&!f.arrival)return false;
+   if(f.k==='film'||f.res>=f.hp||nodeMode()&&nodeKeeper(f)&&!f.arrival)return false;
    if(u.i===9)return f.k!=='t'&&Math.abs(f.row-u.row)<=1&&Math.abs(f.x-x)<285;
    if(u.i===8)return f.k==='t'&&f.col===u.col&&near(f);
    if(f.row!==u.row)return false;
@@ -281,17 +281,18 @@ function update(dt){
   const dx=f.x-s.x,dy=enemyY(f)-s.y,d=Math.hypot(dx,dy),step=dt*(s.kind==='manual'?960:700);
   if(d<=step+13){
    if(s.kind==='arc'&&f.species==='fork')link(f.x,ys[f.row],'抛射截击');
-   s.gone=true;f.res-=s.damage;f.hp=Math.max(0,f.hp-s.damage);if(f.k==='shell'&&!f.rushUntil)f.rushUntil=time+3;f.hit=time;effect(f.x,ys[f.row],'hit',f.hp?'−'+s.damage:'',f.k==='t'?'#6cffda':'#ffcf46')
+   s.gone=true;f.res-=s.damage;f.hp=Math.max(0,f.hp-s.damage);if(f.k==='shell'&&!f.rushUntil)f.rushUntil=time+3;f.hit=time;if(f.k==='film'&&!f.hp)link(f.x,ys[f.row],'路线恢复');effect(f.x,ys[f.row],'hit',f.hp?'−'+s.damage:'',f.k==='t'?'#6cffda':'#ffcf46')
   }else{s.x+=dx/d*step;s.y+=dy/d*step}
  }
  for(const f of foes){
   if(!f.hp)continue;
-  if(f.k!=='t'){
+  if(f.k!=='t'&&f.k!=='film'){
    if(f.pushTime>0){
     const step=Math.min(dt,f.pushTime),dx=f.push*step/f.pushTime;
     f.x+=dx;f.push-=dx;f.pushTime-=step;continue
    }
    if(f.held>time)continue;
+   if(f.k==='strep'){moveChain(f,dt);continue}
    const speed=nodeHP[f.k]?nodeSpeed(f):specialUpdate(f,dt);
    const wall=blocking(f);
    if(wall){if(!wall.breakAt)wall.breakAt=time+4}
@@ -303,6 +304,10 @@ function update(dt){
   if(f.hp&&(f.x<92||f.k==='t'&&f.deadline<=time)){
    miss++;loss='第 '+(f.row+1)+' 路'+(f.k==='t'?'感染格超时':'防线被突破');effect(f.x,ys[f.row],'pop',loss,'#ff8569');f.hp=0
   }
+ }
+ // 菌膜没有进攻能力，漏带定点卡也可以清完其余目标过关。
+ if(crypt&&next===script.length&&!hazards.length&&!foes.some(f=>f.hp&&f.k!=='film')){
+  for(const f of foes)if(f.k==='film')f.hp=0
  }
  foes=foes.filter(f=>f.hp);shots=shots.filter(s=>!s.gone&&s.f.hp);
  for(const v of coins){

@@ -11,6 +11,7 @@ const enemies=Object.keys(threats);
 const toolBook=[['吞噬清理','点工具，再点已部署的单位或碎屑。开战前退还费用并重置该卡，战斗中移除不退。'],['FBH 小医生','每路只有一次机会。移动目标冲到最左侧时，医生自动跑过本路清场，不能阻止感染格超时。'],['ATP','点击掉落的金色能量球，每枚获得 25 ATP。线粒体需要放入战场，才会定时产出 ATP。']];
 const imageFrame=()=>[0,0,1,2,2,0][Math.floor(animTime*2.7)%6];
 function foePic(k,x,y,w,animated=true){
+ if(k==='film')return filmArt(x,y,w,animated?animTime:0);
  if(k==='strep')return cryptPortrait(k,x,y,w,animated?animTime:0,animated?animTime%4:10);
  if(nodeTypes[k])return nodeArt(k,x,y,w,animated?animTime:0,animated?'demo':'idle');
  const f=animated?imageFrame():0;
@@ -40,9 +41,9 @@ function book(){
  bg('book');
  txt(c,'微 观 图 鉴',445,108,49,'#763419');
  ['出战卡','敌人与任务','工具'].forEach((s,j)=>button(118+j*223,158,206,62,s,()=>{tab=j;detail=0;entered=animTime},j===tab?'teal':'cream',28));
- const list=[bookCards,[...enemies,...nodeKeys,'strep'],[0,1,2,3,4]][tab],id=list[detail];
+ const list=[bookCards,[...enemies,...nodeKeys,'strep','film'],[0,1,2,3,4]][tab],id=list[detail];
  const name=k=>tab===0?deck[k][0]:tab===1?(nodeTypes[k]||threats[k])[0]:toolBook[k][0];
- const local=tab===0?id>=15:tab===1&&id==='strep';
+ const local=tab===0?id>=15:tab===1&&(id==='strep'||id==='film');
  const node=tab===0?id===13||id===14:tab===1&&!!nodeTypes[id];
  list.forEach((k,j)=>{
   const cols=tab===1?5:4,cw=cols===5?124:153;
@@ -61,9 +62,9 @@ function book(){
  const m=node?1:local||tab===2&&id>=3?2:tab===1&&species.includes(id)?species.indexOf(id):0;
  c.drawImage(imgs[grounds[m]],920,174,622,350);c.fillStyle='#fff0c73d';c.fillRect(920,174,622,301);
  showItem(tab,id,1231,320,309,true);c.restore();panel(c,920,174,622,301,26,'#0000','#9d562c',5);
- const attr=tab===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':node?'引流淋巴结   ·   '+targetRoles[id]+'任务':tab===1?local?'腭扁桃体隐窝   ·   细菌':(species.includes(id)?maps[m]+'  ·  '+(targetRoles[id]||'拦截'):(targetRoles[id]||'通用敌人')):id>=3?'第三章试验场   ·   战场工具':'战场工具';
+ const attr=tab===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':node?'引流淋巴结   ·   '+targetRoles[id]+'任务':tab===1?local?id==='film'?'腭扁桃体隐窝   ·   后排干扰':'腭扁桃体隐窝   ·   细菌':(species.includes(id)?maps[m]+'  ·  '+(targetRoles[id]||'拦截'):(targetRoles[id]||'通用敌人')):id>=3?'第三章试验场   ·   战场工具':'战场工具';
  line(node&&tab===0?'第二章   ·   '+attr:attr,1231,521,28,635,'#964128');
- const note=local?(id===15?'口腔中的黏蛋白能帮助聚集部分微生物。':id===16?'中性粒细胞能吞噬细菌，群攻为游戏演示。':'A 群链球菌能引起咽炎，与 HPV 是不同病原体。'):node?nodeTypes[id]?.[2]||(id===13?'树突状细胞可将抗原信息呈递给 T 细胞。':'滤泡树突与迁移性树突状细胞分工不同。'):tab===0?({2:'中和抗体能阻止游离颗粒进入细胞。',4:'Ⅰ 型干扰素让邻近细胞进入抗病毒状态。',6:'分泌型 IgA 在黏膜表面帮助阻挡病原体。',7:'上皮细胞彼此紧密排列，共同形成屏障。',9:'巨噬细胞还能清理凋亡细胞，称为胞葬。'})[id]:tab===1?({rupture:'胞葬可清理凋亡细胞。直线冲击是游戏想象。',p:'HPV 有蛋白质衣壳，没有脂质包膜。',flakes:'表皮脱屑可伴随病毒颗粒释放。',lobber:'引流淋巴结接收抗原，投球是游戏演出。',fork:'扁桃体隐窝是上皮向内凹陷的结构。',rush:'声带振动帮助发声，病毒不会随节拍冲刺。',junction:'宫颈转化区正常也存在，交界本身无需消灭。'})[id]:null;
+ const note=id==='film'?'扁桃体隐窝可见细菌生物膜，遮路和一击清除是游戏设定。':local?(id===15?'口腔中的黏蛋白能帮助聚集部分微生物。':id===16?'中性粒细胞能吞噬细菌，群攻为游戏演示。':'A 群链球菌能引起咽炎，与 HPV 是不同病原体。'):node?nodeTypes[id]?.[2]||(id===13?'树突状细胞可将抗原信息呈递给 T 细胞。':'滤泡树突与迁移性树突状细胞分工不同。'):tab===0?({2:'中和抗体能阻止游离颗粒进入细胞。',4:'Ⅰ 型干扰素让邻近细胞进入抗病毒状态。',6:'分泌型 IgA 在黏膜表面帮助阻挡病原体。',7:'上皮细胞彼此紧密排列，共同形成屏障。',9:'巨噬细胞还能清理凋亡细胞，称为胞葬。'})[id]:tab===1?({rupture:'胞葬可清理凋亡细胞。直线冲击是游戏想象。',p:'HPV 有蛋白质衣壳，没有脂质包膜。',flakes:'表皮脱屑可伴随病毒颗粒释放。',lobber:'引流淋巴结接收抗原，投球是游戏演出。',fork:'扁桃体隐窝是上皮向内凹陷的结构。',rush:'声带振动帮助发声，病毒不会随节拍冲刺。',junction:'宫颈转化区正常也存在，交界本身无需消灭。'})[id]:null;
  para(tab===0?deck[id][3]:node?nodeTypes[id][1]:tab===1?threats[id][1]:toolBook[id][1],925,577,24,614,'#183e45',1.33);
  if(tab===0&&id===14)line('全称  ·  滤泡树突状细胞',1231,658,21,610,'#0f575b');
  if(note)line('生物学  ·  '+note,1226,706,22,614,'#854222');
