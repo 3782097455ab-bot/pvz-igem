@@ -48,4 +48,4 @@ document.addEventListener('keydown',e=>{
  }else if(e.key==='Escape'&&page!=='home'&&page!=='prize')go(page==='book'?backPage:'home')
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&page==='sprint'&&sprint.state==='run')pauseSprint();if(document.hidden&&page==='battle'&&phase==='play')pause(true)});
-ready.then(()=>{readyState=true;if(window.location?.hash==='#sprint')beginSprint(true);$('#loading').hidden=true;requestAnimationFrame(frame)}).catch(()=>{$('#loading').textContent='素材加载失败，请完整解压并保留 assets 文件夹。'});
+ready.then(()=>{readyState=true;if(window.location?.hash==='#sprint')beginSprint(true);window.gameLoader?.finish();requestAnimationFrame(frame)}).catch(()=>{window.gameLoader?.error()});

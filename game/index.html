@@ -2,7 +2,133 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>上皮守望 · 微观防线</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse,#126563,#061d29);display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;font:18px system-ui;color:#ffecc2}
-canvas{width:min(100vw,177.68vh);width:min(100vw,177.68dvh);height:auto;aspect-ratio:1672/941;object-fit:contain;touch-action:none;user-select:none;outline:none;display:block}canvas:fullscreen{width:100%;height:100%;background:#061d29}#loading{position:absolute;pointer-events:none}
+#world{width:min(100vw,177.68vh);width:min(100vw,177.68dvh);height:auto;aspect-ratio:1672/941;object-fit:contain;touch-action:none;user-select:none;outline:none;display:block}#world:fullscreen{width:100%;height:100%;background:#061d29}
+#loading{
+ --progress:0%;--size:clamp(100px,min(18vw,24vh),180px);
+ position:fixed;inset:0;overflow:hidden;display:grid;place-items:center;
+ color:#fff4ce;background:radial-gradient(ellipse at 50% 48%,#11686b,#093944 58%,#041c2b);
+ font-family:"Microsoft YaHei",system-ui,sans-serif;
+}
+#loading[hidden]{display:none}
+#loading.done{pointer-events:none;animation:depart .46s ease-in both}
+@keyframes depart{0%,43%{opacity:1}100%{opacity:0}}
+.microbes,.microbes:before,.microbes:after{position:absolute;inset:0;pointer-events:none}
+.microbes:before,.microbes:after{content:"";background:
+ radial-gradient(ellipse at 34% 27%,#caffee36,transparent 15%),
+ radial-gradient(circle at 59% 57%,#7eead91f 0 19%,transparent 20%),
+ radial-gradient(circle,#4ee3ca09 48%,#4ee3ca22 67%,#a1fce738 69%,transparent 71%);
+ width:clamp(60px,10vw,160px);height:auto;aspect-ratio:1;left:10%;top:17%;
+ animation:floatCell 8s ease-in-out infinite alternate}
+.microbes:after{left:auto;right:7%;top:64%;animation-delay:-5s;width:clamp(80px,14vw,230px)}
+.microbes{opacity:.72;background:
+ radial-gradient(circle at 12% 73%,#b8fff064 0 2px,transparent 3px),
+ radial-gradient(circle at 73% 18%,#c1fdec5e 0 3px,transparent 4px),
+ radial-gradient(circle at 27% 69%,#6dcab826 0 14px,#74ffdf49 15px,transparent 17px),
+ radial-gradient(circle at 84% 29%,#61cabb19 0 27px,#95ffec31 29px,transparent 30px),
+ radial-gradient(circle at 44% 80%,#c5f9df41 0 3px,transparent 4px),
+ radial-gradient(circle at 57% 25%,#faffd95c 0 2px,transparent 3px)}
+@keyframes floatCell{to{transform:translate(10px,-22px) rotate(15deg)}}
+.course{position:relative;width:min(68vw,580px);margin-top:calc(var(--size)*.54)}
+.track{position:relative;height:clamp(14px,2.2vh,21px);border-radius:30px;background:#082835;
+ box-shadow:0 0 0 2px #68bfbe,0 5px 0 #041e2c80,inset 0 4px 3px #0005;border:3px solid #082835}
+.distance{position:absolute;inset:0 auto 0 0;border-radius:30px;width:var(--progress);transition:width .34s ease-out;
+ background:linear-gradient(#fff5b1,#ffda63 40%,#f5a33a);box-shadow:0 0 19px #ffce6044}
+.runner{position:absolute;left:var(--progress);width:var(--size);aspect-ratio:1;bottom:100%;transform:translateX(-50%);transition:left .34s ease-out}
+#fbh{display:block;width:100%;height:100%}
+#loading .readout{display:flex;justify-content:space-between;align-items:center;margin-top:21px;font-weight:700;
+ font-size:clamp(15px,min(3.5vw,3.7vh),23px);letter-spacing:.045em;text-shadow:0 2px #062638}
+#percent{color:#ffdc78;font-variant-numeric:tabular-nums;font-size:1.12em}
+#retry{cursor:pointer;border:2px solid #ffeda9;border-radius:25px;color:#41240a;background:#ffcb62;padding:9px 20px;font:inherit;white-space:nowrap;margin-left:12px}
+#loading.failed .readout{font-size:clamp(14px,2.2vw,19px)}
+@media(prefers-reduced-motion:reduce){
+ .microbes:before,.microbes:after,#loading.done{animation:none}
+ .runner,.distance{transition:none}
+}
 </style></head><body>
-<canvas tabindex="0" id="world" width="1672" height="941" aria-label="上皮守望游戏。点击操作，空格暂停，Esc 返回。"></canvas><div id="loading">正在准备微观世界…</div>
-<script src="drawing.js"></script><script src="flag.js"></script><script src="motion.js"></script><script src="arena.js"></script><script src="waves.js"></script><script src="friends.js"></script><script src="loadout.js"></script><script src="campaign.js"></script><script src="display.js"></script><script src="screens.js"></script><script src="library.js"></script><script src="combat.js"></script><script src="special.js"></script><script src="game.js"></script></body></html>
+<canvas tabindex="0" id="world" width="1672" height="941" aria-label="上皮守望游戏。点击操作，空格暂停，Esc 返回。"></canvas>
+<div id="loading">
+ <div class="microbes" aria-hidden="true"></div>
+ <div class="course">
+  <div class="track">
+   <div class="distance"></div>
+   <div class="runner">
+    <img id="doctor-strip" hidden src="assets/doctor.png" fetchpriority="high" alt="">
+    <canvas id="fbh" width="460" height="460" aria-label="FBH 小医生提着急救包跑向终点"></canvas>
+   </div>
+  </div>
+  <div class="readout" role="status"><span id="status">正在准备微观世界…</span><span id="percent">0%</span><button type="button" hidden id="retry">重新加载</button></div>
+ </div>
+</div>
+<script>
+// Start before the main bundle. Only asset decoding, not the animation, advances the meter.
+window.gameLoader=(()=>{
+ const root=document.getElementById('loading'),strip=document.getElementById('doctor-strip');
+ const g=document.getElementById('fbh').getContext('2d'),counter=document.getElementById('percent');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),tau=Math.PI*2;
+ let stopped=false,failed=false,handle;
+ function oval(x,y,w,h,color){
+  g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,0,0,tau);g.fill()
+ }
+ // Each foot plants, pushes back, lifts and swings through. The knee bends toward the stride.
+ function leg(phase,near,bob){
+  const a=phase*tau,hip=298+(near?18:-18),top=488+bob;
+  const lift=Math.max(0,-Math.sin(a)),ankleX=293+146*Math.cos(a)-85*lift;
+  const ankleY=660-76*lift-35*Math.cos(a)**4;
+  const dx=ankleX-hip,dy=ankleY-top,d=Math.hypot(dx,dy);
+  const bend=Math.sqrt(Math.max(0,116*116-d*d/4));
+  const kneeX=hip+dx*.5+bend*dy/d,kneeY=top+dy*.5-bend*dx/d;
+  g.lineCap='round';g.lineJoin='round';
+  for(const [w,color] of [[103,'#071521'],[82,near?'#009697':'#005b65'],[54,near?'#11ada4':'#006d77']]){
+   g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(hip,top);
+   g.quadraticCurveTo(kneeX,kneeY-10,kneeX,kneeY);g.lineTo(ankleX,ankleY);g.stroke()
+  }
+  g.save();g.translate(ankleX,ankleY);g.rotate(-.52*Math.cos(a)+.27*lift);
+  oval(16,14,70,39,'#07101c');oval(14,9,60,32,'#292b33');
+  oval(30,-3,26,11,'#474953');oval(37,-7,13,5,'#82858f');
+  g.restore()
+ }
+ function draw(ms){
+  const t=reduced.matches?0:(ms%620)/620,bob=-29*Math.cos(t*tau*2);
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,460,460);
+  g.setTransform(.55,0,0,.55,40,56);
+  oval(307,720,167+bob,13,'#02233383');
+  for(let i=0;i<3;i++){
+   const p=(t*2+i/3)%1;
+   g.globalAlpha=Math.sin(Math.PI*p)*.8;
+   oval(80-113*p,683-50*p-i*17,16-9*p,12-6*p,'#ffdf8f');
+   oval(75-90*p,363+i*56,62-36*p,6,'#b9fff2')
+  }
+  g.globalAlpha=1;leg(t+.5,false,bob);leg(t,true,bob);
+  // Retain the original face, FBH lettering, coat and medical bag from the running pose.
+  g.save();g.translate(308,490+bob);g.rotate(.045*Math.sin(t*tau));g.translate(-308,-490);
+  g.beginPath();g.moveTo(0,0);g.lineTo(724,0);g.lineTo(724,575);
+  g.lineTo(434,575);g.lineTo(391,556);g.lineTo(327,517);g.lineTo(271,582);
+  g.quadraticCurveTo(257,606,229,590);g.lineTo(176,552);g.lineTo(174,528);
+  g.lineTo(136,586);g.lineTo(0,586);g.closePath();g.clip();
+  const size=strip.naturalWidth/3;g.drawImage(strip,size,0,size,strip.naturalHeight,0,0,724,724);g.restore();
+  if(!stopped&&!reduced.matches)handle=requestAnimationFrame(draw)
+ }
+ function startRunner(){if(!stopped&&strip.naturalWidth)handle=requestAnimationFrame(draw)}
+ if(strip.complete)startRunner();else strip.addEventListener('load',startRunner,{once:true});
+ function stop(){stopped=true;cancelAnimationFrame(handle)}
+ function hide(){stop();root.hidden=true}
+ function progress(value){
+  if(failed)return;
+  const pct=Math.round(value*100)+'%';counter.textContent=pct;root.style.setProperty('--progress',pct)
+ }
+ function finish(){
+  if(failed)return;
+  progress(1);if(reduced.matches)return hide();
+  root.classList.add('done');root.addEventListener('animationend',e=>{if(e.target===root)hide()});
+  setTimeout(hide,600)
+ }
+ function error(){
+  failed=true;stop();root.classList.add('failed');counter.hidden=true;
+  document.getElementById('status').textContent=location.protocol==='file:'?'素材加载失败，请检查 assets 文件夹。':'素材加载失败，请检查网络。';
+  const retry=document.getElementById('retry');retry.hidden=false;retry.onclick=()=>location.reload()
+ }
+ window.addEventListener('error',event=>{if(!stopped&&event.target instanceof HTMLScriptElement)error()},true);
+ return {progress,finish,error}
+})();
+</script>
+<script defer src="drawing.js"></script><script defer src="flag.js"></script><script defer src="motion.js"></script><script defer src="arena.js"></script><script defer src="waves.js"></script><script defer src="friends.js"></script><script defer src="loadout.js"></script><script defer src="campaign.js"></script><script defer src="display.js"></script><script defer src="screens.js"></script><script defer src="library.js"></script><script defer src="combat.js"></script><script defer src="special.js"></script><script defer src="game.js"></script></body></html>

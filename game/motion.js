@@ -9,8 +9,11 @@ const hues=['#ffd137','#02dcc9','#ff9713','#00d5ff','#ff4f9b','#23cbad','#40dd87
 const maps=['手指表皮','引流淋巴结','腭扁桃体隐窝','喉部声带','宫颈转化区'];
 const grounds=['bg','m2','m3','m4','m5'];
 const imgs={},files={},vectors=['atp','marker','impact','basal','shield','alert'];
-const ready=Promise.all([...keys,...grounds,'doctor','tile','flakes','fork','rush','junction','lobber','engulf','barrier','iga','home','prize','book','goldy','pulse','twiny','dome',...vectors].map(async k=>{
+let loadedImages=0;
+const imageKeys=[...keys,...grounds,'doctor','tile','flakes','fork','rush','junction','lobber','engulf','barrier','iga','home','prize','book','goldy','pulse','twiny','dome',...vectors];
+const ready=Promise.all(imageKeys.map(async k=>{
   const im=imgs[k]=new Image();im.src=files[k]='assets/'+k+(vectors.includes(k)?'.svg':'.png');await im.decode();
+  window.gameLoader?.progress(++loadedImages/imageKeys.length);
 }));
 function raw(c,id,x,y,w,frame=0,rot=0){
  if(id===14){c.save();c.translate(x,y);c.scale(w/254,w/254);flagSprite(c,frame,-58,44,rot);c.restore();return}
