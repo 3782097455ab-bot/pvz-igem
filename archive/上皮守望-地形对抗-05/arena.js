@@ -1,0 +1,237 @@
+'use strict';
+const world=$('#world'),c=world.getContext('2d');
+const xs=[202,398,594,780,970,1160,1350,1550],ys=[254,389,522,656,792];
+const deck=[
+ ['线粒体',50,12,'占一格，每 9 秒弹出 25 ATP。点金色小球才能入账。靠后放，把前排留给免疫细胞。'],
+ ['浆细胞',75,9,'每 3 秒自动直射。头顶亮起金色弧线时点它，抛射锁定同路最远的颗粒，追踪转弯，单独冷却 8 秒。'],
+ ['中和抗体',25,0,'点选一团紫色颗粒，立即从上方投下一枚抗体。可以救已经绕过浆细胞的漏网颗粒。'],
+ ['效应 T',50,1,'攻击本格或左右相邻的红杠感染细胞。伸手接触目标后，冷却 5 秒。'],
+ ['干扰素',25,7,'点一个格子，覆盖同路相连的 3 格。范围内当前红杠和 10 秒内新增的红杠各多 5 秒，不能叠加。'],
+ ['撤回',0,-1,'点已部署的常驻单位腾出位置。首次送入目标或开战前全额返还，此后不返还。再次点工具取消。']
+];
+const instant=deck[2],ice=['黏膜 IgA',25,0,'选一格铺开黏附区，覆盖本路前后各一格，持续 8 秒。经过的颗粒速度降到三分之一。'];
+const terrain=[
+ ['剥落带','带屑颗粒','从第五列裂口钻出，沿途留下 7 秒禁放区。点撤回工具可扫除碎屑。'],
+ ['支援受阻','干扰后排','右侧干扰源会抛出干扰球，暂停本路最后方单位 6 秒。点亮圈支付 25 ATP 保护它，或用抛射提前截断。'],
+ ['隐窝岔口','岔路颗粒','第四列组织褶皱挡住直射，带箭头的颗粒到岔口换路。点浆细胞抛射，弹道能追过弯。'],
+ ['声带节拍','冲刺颗粒','发声时第 2、4 路的冲刺颗粒加速，呼吸时中路加速。用黏膜 IgA 预铺减速区。'],
+ ['移动交界','交界目标','亮线在第 4 至 6 列移动，感染格在亮线上出现。点效应 T，再点同一路空格，可免费调位，冷却 5 秒。']
+];
+const shortNames={p:'单颗',g:'三颗',f:'旗手',t:'红杠',special:'地形'};
+let biome=0,docs,blocks,focus,loss,script;
+const joint=()=>3+Math.floor(time/7)%3;
+const voice=()=>time%8<4;
+const specialCol=()=>biome===4?joint():4;
+function sequence(){
+ const r=biome===3?1:2;
+ return [[1,r,'special'],[6,2,'p'],[9,1,'t',4],[12,3,'g'],[15,r,'special'],[19,0,'p'],[22,1,'special'],[25,3,'t',4],[29,2,'g'],[32,4,'special'],[36,0,'special'],[39,1,'p'],[42,2,'f'],[43,3,'special'],[45,4,'p'],[48,r,'special']]
+}
+function menu(i){
+ biome=i;
+ document.querySelectorAll('#biomes button').forEach((b,k)=>b.classList.toggle('on',i===k));
+ $('#mapTitle').textContent=terrain[i][0];$('#lesson').textContent=terrain[i][2];$('#special').textContent=terrain[i][1];
+ deck[2]=i===3?ice:instant;reset()
+}
+function newUnit(i,col,row,free=false){
+ return {i,col,row,free,last:-10,due:time+(i===0?9:.15),charge:0,mute:0,move:0,guard:0}
+}
+function makeDocs(){return ys.map((_,row)=>({row,x:51,state:'ready',start:0}))}
+function docUpdate(dt){
+ for(const doctor of docs){
+  if(doctor.state==='ready'&&foes.some(f=>f.hp>0&&f.row===doctor.row&&f.k!=='t'&&f.x<=99)){
+   doctor.state='running';doctor.start=time;tell('第 '+(doctor.row+1)+' 路，FBH小医生出发！')
+  }
+  if(doctor.state!=='running')continue;
+  const left=doctor.x-60;
+  doctor.x+=735*dt;
+  for(const f of foes)if(f.hp>0&&f.row===doctor.row&&f.x>=left&&f.x<=doctor.x+52){
+   f.hp=0;effect(f.x,ys[f.row],'hit','', '#8afbea')
+  }
+  if(doctor.x>1750)doctor.state='spent'
+ }
+}
+function fieldHit(f){return fields.some(v=>v.slow&&v.until>time&&v.row===f.row&&Math.abs(f.x-xs[v.col])<285)}
+function addBlock(row,col){
+ if(col<0||units.some(u=>u.col===col&&u.row===row))return;
+ const b=blocks.find(v=>v.row===row&&v.col===col);
+ if(b)b.end=time+7;else blocks.push({col,row,end:time+7})
+}
+function launch(u){
+ if(u.charge>time){tell('抛射冷却还剩 '+Math.ceil(u.charge-time)+' 秒。');return}
+ const f=foes.filter(f=>f.hp>f.res&&f.k!=='t'&&f.row===u.row&&f.x>xs[u.col]).sort((a,b)=>b.x-a.x)[0];
+ if(!f){tell('右侧暂无可锁定的颗粒。');return}
+ shoot(f,xs[u.col],ys[u.row],'arc');u.last=time;u.charge=time+8;
+ tell('已锁定本路远端颗粒，抛射冷却 8 秒。')
+}
+function specialUpdate(f,dt){
+ if(f.k!=='special')return 1;
+ if(biome===0){
+  const col=xs.findIndex(x=>x+91>f.x);
+  if(col!==f.prior){addBlock(f.row,f.prior);f.prior=col}
+  return .94
+ }
+ if(biome===1&&!f.sent){
+  if(!f.target||!units.includes(f.target))f.target=units.filter(u=>u.row===f.row).sort((a,b)=>a.col-b.col)[0];
+  if(time-f.born>=4){
+   f.sent=true;
+   if(f.target){
+    const u=f.target;
+    if(u.guard>time){effect(xs[u.col],ys[u.row],'pop','已挡下');u.guard=0}
+    else{u.mute=time+6;u.due=Math.max(time,u.due)+6;effect(xs[u.col],ys[u.row],'pop','暂停 6 秒','#ff906d')}
+   }
+  }
+  return 0
+ }
+ if(biome===2&&!f.switched&&f.x<=xs[3]){
+  f.old=f.row;f.row=f.turn;f.switched=time;effect(xs[3],ys[f.row],'pop','换路')
+ }
+ if(biome===3&&((voice()&&[1,3].includes(f.row))||(!voice()&&f.row===2)))return 2.65;
+ return 1
+}
+function enemyY(f){return f.switched?lerp(ys[f.old],ys[f.row],clamp((time-f.switched)/.42)):ys[f.row]}
+let time,units,foes,shots,coins,fx,fields,atp,miss,sel,chosen,clock,next,phase,paused,sky,info,until,series,earned,previous=0,readyState=false;
+function tell(s){info=s;until=time+3.4;$('#line').textContent=s}
+function pause(v){paused=v;$('#start').textContent=phase==='done'||phase==='lost'?'再试一次':v?'继续':phase==='play'?'暂停':'开始挑战'}
+function reset(){
+ time=0;units=[];foes=[];shots=[];coins=[];fields=[];fx=[];atp=225;miss=0;sel=-1;chosen=biome===3?1:2;next=0;series=0;sky=6;clock=0;earned=0;phase='plan';modeStart=0;cards.forEach(card=>card.start=-50);pause(false);docs=makeDocs();blocks=[];focus=null;loss='';script=sequence();
+ units.push(newUnit(1,1,chosen,true));
+ if(biome===4)units.push(newUnit(3,5,2,true));
+ describe(biome===3?2:1);
+ tell('已预置浆细胞。点「'+terrain[biome][1]+'」可先练习，点「开始挑战」进入本图。')
+}
+function describe(i){if(i<0)return;$('#who').textContent=deck[i][0];$('#desc').textContent=deck[i][3]}
+function start(){
+ if(phase==='done'||phase==='lost'){reset();return}
+ if(phase==='plan'){phase='play';clock=0;pause(false);tell(terrain[biome][2])}else pause(!paused)
+}
+function point(e){
+ const r=world.getBoundingClientRect(),s=Math.min(r.width/1672,r.height/941);
+ return [(e.clientX-r.left-r.width/2)/s+836,(e.clientY-r.top-r.height/2)/s+470.5]
+}
+const left=i=>240+i*205;
+function cardAt(x,y){return y<=126&&y>=0?deck.findIndex((_,i)=>x>=left(i)&&x<left(i)+196):-1}
+function effect(x,y,kind,msg='',color='#ffd85a'){fx.push({x,y,kind,msg,color,t:time})}
+function spawn(row,k,col=4){
+ if(k==='special'&&biome===4){k='t';col=joint()}
+ const fixed=k==='t';
+ if(fixed&&foes.some(f=>f.row===row&&f.col===col&&f.k==='t'))return;
+ const f={k,row,col,turn:row===4?3:row+1,prior:4,x:fixed?xs[col]:k==="special"&&biome===0?xs[4]:1580,born:time,hp:k==='g'?3:1,res:0,deadline:time+12,hit:-10};
+ foes.push(f);
+ if(k==='special'&&biome===0)addBlock(row,4);
+ if(k==='special'&&biome===1)specialUpdate(f,0);
+ if(fixed&&fields.some(v=>!v.slow&&v.row===row&&Math.abs(v.col-col)<=1&&v.until>time))protect(f)
+}
+function protect(f){if(f.boost)return;f.deadline+=5;f.boost=true;effect(f.x,ys[f.row]-19,'pop','+5 秒','#44ffed')}
+function shoot(f,x,y,kind){
+ if(f.hp<=f.res)return false;
+ f.res++;shots.push({f,x,y,kind,sx:x,sy:y,at:time});return true
+}
+function place(x,y){
+ if(phase==='done'||phase==='lost'){start();return}
+ if(y<125&&x>1490){start();return}
+ if(paused)return;
+ const coin=coins.find(v=>!v.fly&&Math.hypot(v.x-x,v.y-y)<56);
+ if(coin){coin.fly={x:coin.x,y:coin.y,t:time};return}
+ const i=cardAt(x,y);
+ if(i>=0){focus=null;sel=sel===i?-1:i;describe(i);tell(sel<0?'已取消选择。':deck[i][3]);return}
+ const row=ys.findIndex(v=>Math.abs(y-v)<68),col=xs.findIndex(v=>Math.abs(x-v)<99);
+ if(row>=0&&x<=101){chosen=row;sel=-1;focus=null;tell("已选第 "+(row+1)+" 路");return}if(row<0||col<0)return;
+ chosen=row;
+ const u=units.find(v=>v.row===row&&v.col===col);
+ const block=blocks.find(v=>v.row===row&&v.col===col);
+ if(sel<0){
+  if(focus){
+   const v=focus;focus=null;
+   if(u||v.row!==row||block||v.move>time||!units.includes(v))return tell('只能移动到本路空格。');
+   v.col=col;v.move=time+5;effect(xs[col],ys[row],'pop','已调位');return
+  }
+  if(u){
+   describe(u.i);
+   if(u.mute>time)return tell('这个单位正在暂停。');
+   if(biome===1&&foes.some(f=>f.target===u&&!f.sent)&&u.guard<=time){
+    if(atp<25)return tell('保护需要 25 ATP。');atp-=25;u.guard=time+6;return tell('保护已就绪。再次点击浆细胞可抛射。')
+   }
+   if(u.i===1)return launch(u);
+   if(u.i===3&&biome===4){
+    if(u.move>time)return tell('调位冷却还有 '+Math.ceil(u.move-time)+' 秒。');
+    focus=u;return tell('选择同路空格完成调位。')
+   }
+  }tell('已选第 '+(row+1)+' 路。点下方按钮可以送入目标。');return}
+ const cost=deck[sel][1];if(atp<cost){tell('ATP 不足。请收集金色小球。');return}
+ if(sel===5){
+  if(block){blocks=blocks.filter(v=>v!==block);sel=-1;effect(xs[col],ys[row],'pop','已清理');return}
+  if(!u){tell('请选择自己已部署的单位。');return}
+  if(phase==='plan'&&!series&&!u.free)atp+=deck[u.i][1];units.splice(units.indexOf(u),1);effect(xs[col],ys[row],'pop','已撤回');sel=-1;return
+ }
+ if(sel===2&&biome===3){
+  fields.push({row,col,slow:true,until:time+8})
+ }else if(sel===2){
+  const f=foes.filter(f=>f.row===row&&f.k!=='t'&&f.hp>f.res).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+  if(!f||Math.abs(f.x-x)>114){tell('请直接点尚未被锁定的紫色颗粒。');return}
+  shoot(f,f.x,130,'manual')
+ }else if(sel===4){
+  fields.push({col,row,until:time+10});foes.filter(f=>f.k==='t'&&f.row===row&&Math.abs(f.col-col)<=1).forEach(protect)
+ }else{
+  if(block){tell("碎屑覆盖，先用撤回工具清理。");return}if(u){tell('格子已占用。可先用撤回工具腾出位置。');return}
+  units.push(newUnit(sel,col,row))
+ }
+ atp-=cost;tell('已使用'+deck[sel][0]+'，消耗 '+cost+' ATP。');sel=-1
+}
+function makeCoin(x,y,fromSky=false){coins.push({sx:x,sy:fromSky?144:y,x,y:fromSky?144:y,ty:y,t:time,fromSky})}
+function update(dt){
+ if(paused||['done','lost'].includes(phase))return;
+ if(phase==='plan'&&!series)return;
+ time+=dt;
+ if(phase==='play'){
+  clock+=dt;
+  while(next<script.length&&clock>=script[next][0]){const [,r,k,a]=script[next++];spawn(r,k,a)}
+ }
+ if(time>=sky){makeCoin(xs[(series*3+1)%8],ys[series%5],true);sky+=10;series++}
+ blocks=blocks.filter(v=>v.end>time);fields=fields.filter(v=>time<v.until);
+ for(const u of units){
+  if(u.due>time||u.mute>time)continue;
+  const x=xs[u.col],y=ys[u.row];
+  if(u.i===0){makeCoin(x,y);u.last=time;u.due=time+9;continue}
+  const f=foes.filter(f=>f.row===u.row&&f.res<f.hp&&(u.i===1?f.k!=='t'&&f.x>x&&!(biome===1&&f.k==='special'&&!f.sent)&&!(biome===2&&x<xs[3]&&f.x>xs[3]):f.k==='t'&&Math.abs(f.col-u.col)<=1)).sort((a,b)=>u.i===1?a.x-b.x:a.deadline-b.deadline)[0];
+  if(f&&shoot(f,x,y,u.i===1?'bolt':'touch')){u.last=time;u.due=time+(u.i===1?3:5)}
+ }
+ for(const s of shots){
+  const f=s.f;if(!f.hp){s.gone=true;continue}
+  if(s.kind==='bolt'&&Math.abs(ys[f.row]-s.sy)>5){f.res--;s.gone=true;continue}
+  if(s.kind==='arc'){
+   const p=clamp((time-s.at)/1.24);
+   s.x=lerp(s.sx,f.x,p);s.y=lerp(s.sy,enemyY(f),p)-Math.min(178,s.sy-167)*4*p*(1-p);
+   if(p<1)continue;
+  }
+  const dx=f.x-s.x,dy=enemyY(f)-s.y,d=Math.hypot(dx,dy),step=dt*(s.kind==='manual'?960:700);
+  if(d<=step+13){
+   s.gone=true;f.res--;f.hp--;f.hit=time;effect(f.x,ys[f.row],'hit',f.hp?'剩 '+f.hp+' 枚':'',f.k==='t'?'#6cffda':'#ffcf46')
+  }else{s.x+=dx/d*step;s.y+=dy/d*step}
+ }
+ for(const f of foes){
+  if(!f.hp)continue;
+  if(f.k!=='t')f.x-=dt*(f.k==='g'?65:85)*specialUpdate(f,dt)*(fieldHit(f)?1/3:1);
+ }
+ docUpdate(dt);
+ for(const f of foes){
+  if(f.hp&&(f.x<92||f.k==='t'&&f.deadline<=time)){
+   miss++;loss='第 '+(f.row+1)+' 路'+(f.k==='t'?'感染格超时':'防线被突破');effect(f.x,ys[f.row],'pop',loss,'#ff8569');f.hp=0
+  }
+ }
+ foes=foes.filter(f=>f.hp);shots=shots.filter(s=>!s.gone&&s.f.hp);
+ for(const v of coins){
+  let age=time-v.t;
+  if(v.fly){const p=clamp((time-v.fly.t)/.48);v.x=lerp(v.fly.x,98,p);v.y=lerp(v.fly.y,64,p)-119*Math.sin(PI*p);
+   if(p===1){v.gone=true;atp+=25;earned++;effect(131,96,'pop','+25')}
+  }else{
+   const q=clamp(age/(v.fromSky?2.5:1));v.x=v.sx+(v.fromSky?16*Math.sin(TAU*q):55*q);v.y=lerp(v.sy,v.ty,q*q)-(v.fromSky?0:77*Math.sin(PI*q)+30*q);
+   if(age>8.5)v.gone=true
+  }
+ }
+ coins=coins.filter(v=>!v.gone);fx=fx.filter(v=>time-v.t<.78);
+ if(miss>0)phase='lost';
+ else if(phase==='play'&&next===script.length&&!foes.length&&!docs.some(v=>v.state==='running'))phase='done';
+ if(phase==='lost'||phase==='done'){pause(false);tell(phase==='done'?'防守成功。':loss+'，重新布阵再试。')}
+ if(time>until)$('#line').textContent='当前第 '+(chosen+1)+' 路　·　'+(sel<0?'请选择一张卡或点选路线。':deck[sel][3])
+}
+
