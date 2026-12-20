@@ -9,6 +9,7 @@ function showDocs(){
  }
 }
 function terrainArt(){
+ if(nodeMode())return nodeLabels();
  const dashed=(x,y,toX,toY)=>{
   c.save();c.strokeStyle='#fff6d1';c.lineWidth=5;c.setLineDash([8,11]);c.beginPath();c.moveTo(x,y);c.lineTo(toX,toY);c.stroke();c.restore()
  };
@@ -40,7 +41,7 @@ function terrainArt(){
 }
 function battle(){
 
- c.drawImage(imgs[grounds[biome]],0,0,1672,941);
+ if(nodeMode())paintNodeMap();else c.drawImage(imgs[grounds[biome]],0,0,1672,941);
  panel(c,-4,-6,1680,143,12,'#10384b');
  panel(c,14,23,201,82,37,'#fff1d2');pic(c,'atp',53,63,56);txt(c,atp+' ATP',145,66,28);
  hand();
@@ -52,7 +53,7 @@ function battle(){
   }}
  if(sel===10&&carrier)ring(c,xs[carrier.col],ys[carrier.row],56,'#b5ff77',6);
  if(sel>=0&&![2,4,5,6,12].includes(sel)){
-  for(let row=0;row<5;row++)for(let col=0;col<8;col++){
+  for(let row=0;row<ys.length;row++)for(let col=0;col<8;col++){
    if([...units,...blocks].some(u=>u.row===row&&u.col===col))continue;
    oval(c,xs[col],ys[row],5,5,'#fffbdeb0')
   }
@@ -77,9 +78,9 @@ function battle(){
   const marked=new Set();
   for(const [sec,r,k,col] of script.slice(next,next+3)){
    const delay=sec-clock;if(!preview&&delay>4)break;
-   const x=k==='t'||k==='rupture'?xs[col]:k==='special'&&biome===0?xs[4]:k==='special'&&biome===4?xs[projectedCol(sec)]:1546;
+   const x=nodeMode()?xs[col]:k==='t'||k==='rupture'?xs[col]:k==='special'&&biome===0?xs[4]:k==='special'&&biome===4?xs[projectedCol(sec)]:1546;
    const key=r+'-'+x;if(marked.has(key))continue;marked.add(key);
-   const y=ys[r]-(units.some(u=>u.row===r&&xs[u.col]===x)||opening.some(([,col,row])=>row===r&&xs[col]===x)?28:0);
+   const y=ys[r]-(nodeMode()?0:units.some(u=>u.row===r&&xs[u.col]===x)||opening.some(([,col,row])=>row===r&&xs[col]===x)?28:0);
    panel(c,x-104,y-56,208,39,18,k==='special'?'#7e3050':'#18415c','#ffdbac',2);
    txt(c,Math.ceil(delay)+'s  '+(k==='special'?terrain[biome][1]:shortNames[k]),x,y-36,21,'#fff3c6')
   }
@@ -100,7 +101,8 @@ function battle(){
   if(u.i===7){
    fieldArt(c,7,x,y,165,time,'battle',u.breakAt?Math.max(0,4+time-u.breakAt):0);
    if(u.breakAt)txt(c,Math.ceil(u.breakAt-time)+'s',x+61,y+34,24,'#fff',6)
-  }else actor(c,id,x,y+(u.i===0?-9:3),time+u.row,d<.72?'act':'idle',d/.72,.9,true,true);
+  }else actor(c,id,x,y+(u.i===0?-9:3),time+u.row,d<.72?'act':'idle',d/.72,ys.length===6?.72:.9,true,true);
+  if(u.i===14&&u.stock)txt(c,'点取 ×'+u.stock,x,y+35,20,'#ffeb83',6);
   if(u.mute>time){
    panel(c,x-65,y-25,130,50,17,'#43245cde');txt(c,'暂停 '+Math.ceil(u.mute-time)+'s',x,y,24,'#ffe78c')
   }else if(u.i===1){
@@ -109,8 +111,8 @@ function battle(){
     raw(c,0,x+81,y-32,33,0,1)
    }else txt(c,Math.ceil(u.charge-time)+'s',x+63,y-32,22,'#ffec75',5)
   }
-  if(u.i===11&&biome===1&&u.cover>time)txt(c,Math.ceil(u.cover-time)+'s',x+56,y+25,22,'#a6fff2',5);
-  if(u.guard>time||u.i===11&&biome===1&&u.cover<=time)pic(c,'shield',x+58,y+23,44,53);
+  if(u.i===11&&!nodeMode()&&biome===1&&u.cover>time)txt(c,Math.ceil(u.cover-time)+'s',x+56,y+25,22,'#a6fff2',5);
+  if(u.guard>time||u.i===11&&!nodeMode()&&biome===1&&u.cover<=time)pic(c,'shield',x+58,y+23,44,53);
   if(!period[u.i])continue;
   const p=clamp(1-(u.due-time)/(u.interval||period[u.i]));
   panel(c,x-52,y+46,104,10,5,'#183946','#143544',2);
@@ -119,7 +121,8 @@ function battle(){
  hazardArt();
  for(const f of foes)if(f.k!=='t'){
   const y=enemyY(f);
-  if(f.k==='f')bannerActor(c,f.x,y,time,'act',time%1.6/1.6,.87);
+  if(nodeMode())nodeFoe(f,y);
+  else if(f.k==='f')bannerActor(c,f.x,y,time,'act',time%1.6/1.6,.87);
   else if(f.species){
    const age=time-f.born;
    const frame=f.species==='lobber'?(age<.85?0:age<1.45?1:2):
@@ -155,6 +158,7 @@ function battle(){
   for(let i=1;i<4;i++)oval(c,s.x-15*i*Math.cos(a),s.y-15*i*Math.sin(a),8-i,8-i,'#ffdf5a');
   if(s.kind==='manual')badge(c,2,s.x,s.y,83);else raw(c,0,s.x,s.y,70,0,a+PI/2)
  }
+ if(nodeMode())drawNodeJobs();
  showDocs();
  for(const v of coins){ring(c,v.x,v.y,37,'#fff1a5',5);pic(c,'atp',v.x,v.y,62)}
  for(const a of fx){
@@ -168,7 +172,7 @@ function battle(){
  txt(c,phase==='plan'?'自由布阵':phase==='play'?'第 '+(wave+1)+' / '+waves[biome].length+' 波':'挑战结束',276,900,26,'#ffdc87');
  c.save();c.font='bold 23px "Microsoft YaHei",sans-serif';c.fillStyle='#fff7d5';
  c.fillText(time<until?info:sel>=0?deck[sel][3]:phase==='plan'&&!series?planTip():waiting?'补给已到账，留意下一波预告。':label()+'   ·   '+waves[biome][wave][0],820,900,871);c.restore();
- txt(c,'医生 '+docs.filter(v=>v.state==='ready').length+' / 5',1380,900,26,'#ffdf8d');
+ txt(c,'医生 '+docs.filter(v=>v.state==='ready').length+' / '+docs.length,1380,900,26,'#ffdf8d');
 
  if(!paused&&phase!=='lost')button(28,145,130,42,'菜单',()=>pause(true),'teal',21);
  if(paused||phase==='lost')pauseScreen()

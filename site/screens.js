@@ -50,13 +50,15 @@ function home(){
   c.save();c.translate((i-1.5)*159,Math.abs(i-1.5)*13);c.rotate((i-1.5)*.075);title(ch,0,0,145);c.restore()
  }c.restore();
  panel(c,629,318+lift,414,57,27,'#0a4156','#ffdc80',4);txt(c,'HPV  ·  微观防线',836,346+lift,31,'#fff0bc');
- button(594,424,484,108,'开始游戏',()=>cleared>=10?go('levels'):launchStage(cleared+1),'gold',48,'play');
+ button(594,424,484,108,'开始游戏',()=>cleared>=10?nodeSelect():launchStage(cleared+1),'gold',48,'play');
  button(646,568,380,83,'图  鉴',()=>showBook('home'),'teal',36,'book');
  button(646,682,380,83,'游戏规则',()=>go('rules'),'cream',35,'help');
- if(!localOK||cleared)txt(c,!localOK?'当前浏览器仅保留本次进度':cleared>=10?'第一章已通关':'继续  1-'+(cleared+1),836,819,24,'#fff8da',6)
+ if(!localOK||cleared)txt(c,!localOK?'当前浏览器仅保留本次进度':cleared===19?'已通过 2-9':cleared>=10?'第二章选关    ·    推荐 '+levelNo(cleared+1):'继续  '+levelNo(cleared+1),836,819,24,'#fff8da',6)
 }
 function levels(){
+ if(chapterTab===2)return nodeLevels();
  bg('home');shade(.58);plate(112,49,1448,832);txt(c,'第一章   ·   手指表皮',836,125,48,'#ffe7a5');
+ button(153,86,235,62,'第二章',nodeSelect,'teal',25);
  button(1320,86,190,62,'主菜单',()=>go('home'),'cream');
  for(let j=0;j<9;j++){
   const x=193+(j%3)*442,y=205+Math.floor(j/3)*126,k=j+1;
@@ -65,7 +67,7 @@ function levels(){
  }
  if(cleared>=9)button(353,558,966,61,'1-10     指尖封口    ·    特别关'+(cleared===10?'  已过':''),()=>launchStage(10),'gold',28);
  else button(353,558,966,61,'提前体验   ·   1-10  指尖封口   （不计进度）',()=>beginSprint(true),'teal',26);
- txt(c,'自由挑战   ·   全卡开放',836,658,33,'#fff1ca');
+ txt(c,'自由挑战   ·   基础卡全开',836,658,33,'#fff1ca');
  maps.forEach((name,i)=>button(173+i*269,699,248,92,name,()=>launchStage(0,i),'cream',28));
  txt(c,'自由挑战独立进行，不影响第一章进度。',836,836,23,'#addee2')
 }
@@ -89,17 +91,18 @@ function prize(){
   zone(668,250,336,442,flip);button(620,741,432,83,'点击翻开新卡',flip,'gold',37);return
  }
  if(award>=0){
-  title('新伙伴加入',836,119,66);
+  title(nodeMode()&&nodePractice?'新伙伴预览':'新伙伴加入',836,119,66);
   if(buddies[award])fieldArt(c,award,836,318,283,Math.max(0,dt));
   else portrait(award,836,323+Math.sin(age*3)*6,274,[0,1,2,0][Math.floor(animTime*2.7)%4]);
   txt(c,deck[award][0],836,480,53,'#153e50');txt(c,roles[award]+'    /    '+deck[award][1]+' ATP    /    冷却 '+cooldown[award]+' 秒',836,549,28,'#863a27');
   panel(c,354,595,964,121,24,'#fff9e8e6','#c68132',3);para(deck[award][3],394,634,26,882)
  }else{
-  title(stage===10?(sprint.demo?'体验完成':'第一章通关'):'防守成功',836,230,83);txt(c,label(),836,403,45,'#18374b');
-  txt(c,stage===10?'拦截 '+sprint.kills+' 组    ·    修补 '+sprint.seals+' 处裂口    ·    剩余防线 '+sprint.lives+' / 3':'守住 '+waves[biome].length+' 波    ·    剩余医生 '+docs.filter(u=>u.state==='ready').length+' / 5',836,509,32,'#623226')
+  title(nodeMode()&&nodePractice?'练习完成':stage===19?'守住淋巴结':stage===10?(sprint.demo?'体验完成':'第一章通关'):'防守成功',836,230,83);txt(c,label(),836,403,45,'#18374b');
+  txt(c,stage===10?'拦截 '+sprint.kills+' 组    ·    修补 '+sprint.seals+' 处裂口    ·    剩余防线 '+sprint.lives+' / 3':'守住 '+waves[biome].length+' 波    ·    剩余医生 '+docs.filter(u=>u.state==='ready').length+' / '+docs.length,836,509,32,'#623226')
+  if(nodeMode())line('接应 '+nodeState.delivered+' 次    ·    胞葬 '+nodeState.eaten+' 次    ·    留存 '+nodeState.stored+' 枚    ·    超时 '+nodeState.missed+' 次',836,602,28,1010,'#155462');
   if(stage===10)line('疣与某些类型的 HPV 有关。避免抓挠或抠疣，以免扩散到其他部位。',836,602,27,1020,'#155462')
  }
  button(402,768,398,92,'返回主菜单',()=>go('home'),'cream',36);
- button(865,768,398,92,stage===10||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
+ button(865,768,398,92,stage===10&&!sprint.demo?'进入第二章':stage===10||stage===19||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
  if(dt<.5){c.save();c.globalAlpha=.88*clamp(1-dt/.5);c.fillStyle='white';c.fillRect(0,0,1672,941);c.restore()}
 }

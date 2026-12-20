@@ -1,12 +1,18 @@
 # 上皮守望 · HPV 微观防线
 
-[开始游戏](https://3782097455ab-bot.github.io/pvz-igem/)　|　[直接体验 1-10 指尖封口](https://3782097455ab-bot.github.io/pvz-igem/#sprint)　|　[HPV 大王八段推演（策划稿）](https://3782097455ab-bot.github.io/pvz-igem/大王八段推演.html)
+[开始游戏](https://3782097455ab-bot.github.io/pvz-igem/)　|　[第二章选关](https://3782097455ab-bot.github.io/pvz-igem/#chapter2)　|　[直接体验 1-10 指尖封口](https://3782097455ab-bot.github.io/pvz-igem/#sprint)　|　[HPV 大王八段推演（策划稿）](https://3782097455ab-bot.github.io/pvz-igem/大王八段推演.html)
 
-一款以 HPV 和免疫防御为主题的中文塔防科普游戏。第一章「手指表皮」含九个布阵关和一个手指操作特别关，另有五张自由挑战地图。后续四章和最终首领处于策划阶段。
+一款以 HPV 和免疫防御为主题的中文塔防科普游戏。第一章「手指表皮」含九个布阵关和一个手指操作特别关，第二章「引流淋巴结」开放 2-1 至 2-9，另有五张自由挑战地图。2-10、第三章至第五章和最终首领仍在策划。
 
 <img src="play-qr.png" alt="扫码打开上皮守望" width="164">
 
-![指尖封口](game/指尖封口-夹击.png)
+## 第二章 · 引流淋巴结
+
+[进入第二章](https://3782097455ab-bot.github.io/pvz-igem/#chapter2)　|　[部署、波次与模拟数据](game/第二章玩法与节奏.md)
+
+主线接续 1-10，其他关卡可以先练习。练习不写通关进度。2-2 和 2-5 首通解锁两位新伙伴。先守窦口，再交接信号、清理凋亡细胞，最后应对六路汇流。场景表现免疫系统接收外周信息的过程。
+
+![本章角色动作](game/第二章-动作演示.gif)
 
 ## 怎么玩
 
@@ -18,14 +24,14 @@
 
 ## 项目内容
 
-- [game](game/) 保留第 10 版完整源码、PNG/SVG 素材、截图、测试和说明。下载仓库并完整解压后，直接打开 game/index.html 即可离线玩。
+- [game](game/) 包含第一章与第二章完整源码、PNG/SVG 素材、截图、测试和说明。下载仓库并完整解压后，直接打开 game/index.html 即可离线玩。
 - [site](site/) 是轻量网页发布版，使用 WebP 图片。GitHub Pages 发布 gh-pages 分支根目录。
 - [archive](archive/) 保存早期策划、动画拆分、分层素材以及第 02 至 09 版原型。历史版本仅供回顾。
 - [第一章节奏表](game/第一章节奏表.md) · [测试说明](game/开始与测试.md) · [后续四章](game/后四章与大王.md) · [部位与文献](https://3782097455ab-bot.github.io/pvz-igem/五个部位与破膜演示.html)
 
 ## 开发和发布
 
-在 game 目录运行 `node test.cjs --sweep` 可重跑战斗模拟，需要安装 @napi-rs/canvas。游戏本身不依赖 Node.js。在线版由仓库根目录的 build.cjs 构建，需要 Node.js 和 sharp。
+在 game 目录运行 `node test.cjs --sweep` 可重跑战斗模拟，需要安装 @napi-rs/canvas。游戏本身不依赖 Node.js。第二章运行 `node node-test.cjs --sweep` 和 `node node-plan.cjs` 可以重建测试数据与时间表。在线版由仓库根目录的 build.cjs 构建，需要 Node.js 和 sharp。
 
 ```sh
 npm install --no-save --no-package-lock sharp
@@ -37,4 +43,3 @@ git subtree push --prefix=site origin gh-pages
 ```
 
 角色技能、消耗、区域切换与战斗数值经过游戏化处理，不能用于诊断和治疗。五处场景用于观察不同组织与免疫过程，不代表 HPV 依次在这些部位之间传播。
-

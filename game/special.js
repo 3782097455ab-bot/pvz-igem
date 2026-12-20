@@ -15,7 +15,7 @@ function sprintSchedule(){
  return events.sort((a,b)=>a.t-b.t)
 }
 function beginSprint(demo){
- stage=10;biome=0;
+ switchLanes();chapterTab=1;nodePractice=false;stage=10;biome=0;
  sprint={demo,state:'intro',t:0,lives:3,kills:0,seals:0,queue:sprintSchedule(),mobs:[],cuts:[],fx:[],stroke:null,blink:-1};
  go('sprint')
 }

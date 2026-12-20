@@ -13,9 +13,9 @@ function portrait(i,x,y,w,frame=0){
 function hand(){
  [...picks,5].forEach((i,j)=>{
   const step=stepWidth(),x=214+j*step,w=step-8,mid=x+w/2,rest=cd[i]-time;
-  const [name,cost]=deck[i];
+  const [name]=deck[i],cost=cardPrice(i);
   panel(c,x,8,w,116,16,sel===i?'#ffdf80':i===5?'#a0f4cb':cost>atp?'#cbc7c0':'#fff3d7',sel===i?'#f89909':'#082739',4);
-  portrait(i,mid-w*.18,49,87);if(rest<=0)txt(c,name,mid,102,21);
+  portrait(i,mid-w*.18,49,87);if(rest<=0)line(name,mid,102,21,w-8,'#3b1925');
   if(rest<=0&&i!==5){pic(c,'atp',mid+w*.26,31,30);txt(c,''+cost,mid+w*.26,65,22)}
   else if(i===5)txt(c,'免费',mid+w*.23,50,20,'#13564a');
   if(rest>0){

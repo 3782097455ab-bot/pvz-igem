@@ -1,0 +1,42 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.EDGE_PATH||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
+ const errors=[];
+ try{
+  const online=process.argv.includes('--online');
+  const url=online?'https://3782097455ab-bot.github.io/pvz-igem/':pathToFileURL(path.resolve('../site/index.html')).href;
+  for(const phone of [false,true]){
+   const p=await browser.newPage({viewport:phone?{width:896,height:414}:{width:1280,height:800},isMobile:phone,hasTouch:phone});
+   p.on('pageerror',e=>errors.push(e.message));p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
+   const wait=()=>p.waitForFunction(()=>typeof readyState!=='undefined'&&readyState&&document.getElementById('loading').hidden,null,{timeout:80000});
+   const hit=async(x,y)=>{
+    const b=await p.locator('#world').boundingBox(),px=b.x+b.width*x/1672,py=b.y+b.height*y/941;
+    if(phone)await p.touchscreen.tap(px,py);else await p.mouse.click(px,py);
+    await p.waitForTimeout(130)
+   };
+   await p.goto(url+'#chapter2',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
+   assert.equal(await p.evaluate(()=>page==='levels'&&chapterTab===2),true);
+   await hit(832,800);assert.equal(await p.evaluate(()=>page==='book'&&tab===3),true);
+   await hit(690,516);await hit(1411,771);
+   await hit(1280,599);assert.equal(await p.evaluate(()=>stage===19&&nodePractice&&page==='pick'),true);
+   await hit(130,838);await hit(751,835);
+   assert.equal(await p.evaluate(()=>phase==='plan'&&ys.length===6),true);
+   await hit(780,360);await hit(970,360);await hit(202,250);
+   await hit(1565,76);await p.waitForFunction(()=>time>2.75);
+   assert.deepEqual(await p.evaluate(()=>[phase,units.length,foes.length]),['play',3,2]);
+   await hit(70,165);await hit(650,604);assert.equal(await p.evaluate(()=>page==='home'&&cleared===0),true);
+   await hit(825,470);assert.equal(await p.evaluate(()=>stage===1&&ys.length===5),true);
+   if(!phone){
+    await p.evaluate(()=>localStorage.setItem(progressKey,'10'));
+    await p.reload({timeout:90000});await wait();await hit(360,310);
+    assert.equal(await p.evaluate(()=>stage===11&&nodePractice===false),true);
+    await hit(135,840);await hit(744,842);await hit(970,442);await hit(202,608);await hit(398,608);await hit(1565,66);
+    assert.equal(await p.evaluate(()=>{for(let j=0;j<4000&&phase==='play';j++)tick(1/60);return cleared}),11);
+    await p.reload({timeout:90000});await wait();await hit(810,310);
+    assert.equal(await p.evaluate(()=>cleared===11&&stage===12&&!nodePractice),true)
+   }
+   console.log(phone?'touch':'mouse',p.url(),'OK');await p.close()
+  }
+  assert.deepEqual(errors,[])
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
