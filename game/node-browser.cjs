@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     if(phone)await p.touchscreen.tap(px,py);else await p.mouse.click(px,py);
     await p.waitForTimeout(130)
    };
-   await p.goto(url+'?v=veil5#chapter2',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
+   await p.goto(url+'?v=duo6#chapter2',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
    assert.equal(await p.evaluate(()=>page==='levels'&&chapterTab===2),true);
    await hit(832,800);assert.equal(await p.evaluate(()=>page==='book'&&tab===1&&detail===enemies.length),true);
    await hit(310,750);assert.equal(await p.evaluate(()=>detail===16&&typeof threats.strep!=='undefined'),true);
@@ -59,6 +59,31 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await hit(920,55);await hit(1550,256);
    await p.waitForFunction(()=>!routesHidden(),null,{timeout:2500});
    assert.equal(await p.evaluate(()=>atp===0&&foes.some(f=>f.species==='fork'&&forkTag(f)!=='')),true);
+   await p.evaluate(()=>location.hash='relay');await p.reload({timeout:90000});await wait();
+   assert.equal(await p.evaluate(()=>page==='finale'&&extra.n===2&&extra.demo),true);
+   await hit(955,710);await hit(1500,254);await hit(1555,72);
+   assert.equal(await p.evaluate(()=>extra.state==='pause'&&extra.sent.length===1),true);
+   await hit(1127,715);await p.waitForFunction(()=>extra.score===1);
+   await hit(1566,64);await hit(510,705);await hit(340,805);
+   assert.equal(await p.evaluate(()=>page),'crypt');
+   await hit(1250,832);await hit(976,700);await hit(594,254);await hit(389,66);await hit(202,254);
+   assert.deepEqual(await p.evaluate(()=>[extra.n,extra.left,extra.hand[1],units[0]?.i,atp]),[3,29,0,1,0]);
+   await hit(1565,55);await hit(467,702);assert.equal(await p.evaluate(()=>page),'crypt');
+   await p.evaluate(()=>location.hash='reveal');await p.reload({timeout:90000});await wait();
+   assert.equal(await p.evaluate(()=>page==='finale'&&extra.n===3&&extra.left===30),true);
+   if(!phone){
+    await p.evaluate(()=>{localStorage.setItem(progressKey,'19');location.hash='relay'});
+    await p.reload({timeout:90000});await wait();await hit(883,700);
+    assert.equal(await p.evaluate(()=>{
+     for(let j=0;j<25&&extra.state==='run';j++){
+      const r=ys.findIndex((_,i)=>extra.stock[relayOrder[destination(i)]]&&extra.counts[destination(i)]<3&&!extra.sent.some(f=>f.to===destination(i)));
+      if(r>=0){clickAt(450+300*relayOrder[destination(r)],70);clickAt(1500,ys[r])}
+      for(let i=0;i<60;i++)tick(1/30);render()
+     }
+     return extra.state
+    }),'won');
+    await p.reload({timeout:90000});await wait();assert.equal(await p.evaluate(()=>cleared),20)
+   }
    console.log(phone?'touch':'mouse',p.url(),'OK');await p.close()
   }
   assert.deepEqual(errors,[])

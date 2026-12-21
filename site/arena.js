@@ -65,6 +65,7 @@ function launch(u){
 function isFast(f){return f.species==='rush'&&(voice()?[1,3].includes(f.row):f.row===2)}
 function specialUpdate(f,dt){
  if(f.k!=='special')return 1;
+ if(isReveal()&&f.species==='fork'){revealFork(f);return 1}
  if(crypt&&f.species==='fork'){takeFork(f);return 1}
  if(f.species==='flakes'){
   const col=xs.findIndex(x=>x+91>f.x);
@@ -103,7 +104,7 @@ function enemyY(f){return f.switched?lerp(ys[f.old],ys[f.row],clamp((time-f.swit
 let time,units,foes,shots,coins,fx,fields,atp,miss,sel,chosen,clock,next,phase,paused,sky,info,until,series,earned,previous=0,readyState=false;
 function tell(s){info=s;until=time+3.4}
 function pause(v){paused=v}
-function cardPrice(i){return nodeMode()&&i===10&&nodeState.free?0:deck[i][1]}
+function cardPrice(i){return isReveal()?0:nodeMode()&&i===10&&nodeState.free?0:deck[i][1]}
 function reset(){
  nodeState=newNodeState();gear={pick:-1,ready:[0,0],row:-1,until:0,used:[0,0]};
  salvage=true;wave=0;links=0;bonus=0;practice=false;time=0;units=[];foes=[];shots=[];coins=[];fields=[];fx=[];hazards=[];atp=startingATP();miss=0;sel=-1;chosen=nodeMode()?0:biome===3?1:2;next=0;series=0;sky=stage?4:6;clock=0;earned=0;phase='plan';pause(false);docs=makeDocs();blocks=[];focus=null;loss='';script=sequence();
@@ -251,7 +252,7 @@ function update(dt){
    if(u.i===8)return f.k==='t'&&f.col===u.col&&near(f);
    if(f.row!==u.row)return false;
    if(u.i===3)return f.k==='t'&&near(f);
-   return f.k!=='t'&&f.x>x&&!(f.species==='lobber'&&!f.sent)&&!(biome===2&&x<fold&&f.x>fold&&!(crypt&&gear.row===u.row&&gear.until>time))
+   return f.k!=='t'&&f.x>x&&!(f.species==='lobber'&&!f.sent)&&!(biome===2&&!isReveal()&&x<fold&&f.x>fold&&!(crypt&&gear.row===u.row&&gear.until>time))
   }).sort((a,b)=>u.i===1||u.i===9?a.x-b.x:a.deadline-b.deadline)[0];
   let acted=false;
   if(u.i===9&&blocks.some(near)){
@@ -320,7 +321,10 @@ function update(dt){
   }
  }
  coins=coins.filter(v=>!v.gone);fx=fx.filter(v=>time-v.t<.78);
- if(miss>0)phase='lost';
+ if(isReveal()){
+  if(miss>=2)phase='lost';
+  else if(!extra.left&&!foes.length)phase='done'
+ }else if(miss>0)phase='lost';
  else if(phase==='play'&&next===script.length&&!foes.length&&!hazards.length&&(!nodeMode()||!nodeState.jobs.length)&&!docs.some(v=>v.state==='running'))nextWave();
  if(phase==='lost'||phase==='done'){pause(false);tell(phase==='done'?'防守成功。':loss+'，重新布阵再试。')}
 

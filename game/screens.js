@@ -53,7 +53,7 @@ function home(){
  button(594,424,484,108,'开始游戏',()=>cleared>=10?nodeSelect():launchStage(cleared+1),'gold',48,'play');
  button(646,568,380,83,'图  鉴',()=>showBook('home'),'teal',36,'book');
  button(646,682,380,83,'游戏规则',()=>go('rules'),'cream',35,'help');
- if(!localOK||cleared)txt(c,!localOK?'当前浏览器仅保留本次进度':cleared===19?'已通过 2-9':cleared>=10?'第二章选关    ·    推荐 '+levelNo(cleared+1):'继续  '+levelNo(cleared+1),836,819,24,'#fff8da',6)
+ if(!localOK||cleared)txt(c,!localOK?'当前浏览器仅保留本次进度':cleared===20?'已通过 2-10':cleared>=10?'第二章选关    ·    推荐 '+levelNo(cleared+1):'继续  '+levelNo(cleared+1),836,819,24,'#fff8da',6)
 }
 function levels(){
  if(chapterTab===2)return nodeLevels();
@@ -103,6 +103,6 @@ function prize(){
   if(stage===10)line('疣与某些类型的 HPV 有关。避免抓挠或抠疣，以免扩散到其他部位。',836,602,27,1020,'#155462')
  }
  button(402,768,398,92,'返回主菜单',()=>go('home'),'cream',36);
- button(865,768,398,92,stage===10&&!sprint.demo?'进入第二章':crypt?.n===9||stage===10||stage===19||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
+ button(865,768,398,92,stage===10&&!sprint.demo?'进入第二章':crypt?.n===9?'进入 3-10':stage===19?'进入 2-10':stage===10||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
  if(dt<.5){c.save();c.globalAlpha=.88*clamp(1-dt/.5);c.fillStyle='white';c.fillRect(0,0,1672,941);c.restore()}
 }

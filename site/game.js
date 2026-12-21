@@ -1,13 +1,14 @@
 'use strict';
 function render(){
  zones=[];
- ({crypt:cryptLevels,home,levels,pick:picker,book,rules,prize,battle,sprint:sprintScene})[page]();
+ ({finale:finaleScene,crypt:cryptLevels,home,levels,pick:picker,book,rules,prize,battle,sprint:sprintScene})[page]();
  
  if(page==='battle'&&phase==='plan'&&!paused)button(180,145,152,42,'重新选卡',openPicker,'cream',20);
  world.style.cursor=page==='sprint'&&sprint.state==='run'&&pointer[1]>180?'none':page==='battle'||zones.some(z=>hit(z.x,z.y,z.w,z.h))?'pointer':'default'
 }
 function tick(dt){
  animTime+=dt;
+ if(page==='finale')stepFinal(dt);
  if(page==='sprint')stepSprint(dt);
  if(page==='battle'){
   update(dt);if(phase==='done')victory()
@@ -40,6 +41,7 @@ world.onpointerleave=()=>{pointer=[-1,-1];pressed=false};
 document.addEventListener('keydown',e=>{
  if(!readyState||e.repeat)return;
  if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else world.requestFullscreen?.();return}
+ if(page==='finale'&&(e.code==='Space'||e.key==='Escape')){e.preventDefault();pauseFinal();render();return}
  if(page==='sprint'&&(e.code==='Space'||e.key==='Escape')){e.preventDefault();pauseSprint();return}
  if(page==='battle'&&phase!=='lost'&&(e.code==='Space'||e.key==='Escape')){
   e.preventDefault();
@@ -47,5 +49,7 @@ document.addEventListener('keydown',e=>{
   else pause(!paused)
  }else if(e.key==='Escape'&&page!=='home'&&page!=='prize')go(page==='book'?backPage:'home')
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&page==='sprint'&&sprint.state==='run')pauseSprint();if(document.hidden&&page==='battle'&&phase==='play')pause(true)});
-ready.then(()=>{readyState=true;if(window.location?.hash==='#crypt')cryptMenu();else if(window.location?.hash==='#sprint')beginSprint(true);else if(window.location?.hash==='#chapter2')nodeSelect();window.gameLoader?.finish();requestAnimationFrame(frame)}).catch(()=>{window.gameLoader?.error()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&page==='finale'&&extra.state==='run')pauseFinal();
+ if(document.hidden&&page==='sprint'&&sprint.state==='run')pauseSprint();if(document.hidden&&page==='battle'&&phase==='play')pause(true)});
+ready.then(()=>{readyState=true;if(window.location?.hash==='#relay')openFinal(2);else if(window.location?.hash==='#reveal')openFinal(3);else if(window.location?.hash==='#crypt')cryptMenu();else if(window.location?.hash==='#sprint')beginSprint(true);else if(window.location?.hash==='#chapter2')nodeSelect();window.gameLoader?.finish();requestAnimationFrame(frame)}).catch(()=>{window.gameLoader?.error()});

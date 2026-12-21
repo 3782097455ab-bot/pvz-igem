@@ -78,7 +78,9 @@ function nodeLevels(){
   txt(c,n+' 路   ·   '+(done?'已通关':legal?'主线':'练习')+(award?'    /    解锁 '+deck[award][0]:''),x+212,y+116,21,award?'#ffdf80':'#cdf2f1')
  });
  line('主线从 1-10 之后继续。可以提前练习任意关，练习不改存档。',836,741,25,1280,'#fff0cf');
- button(563,775,551,70,'查看本章目标',()=>{showBook('levels');tab=1;detail=enemies.length},'teal',27)
+ button(169,775,425,70,'第三章试验场',cryptMenu,'cream',26);
+ button(1075,775,425,70,'2-10  信号接力  ·  '+(cleared>=20?'已通关':cleared===19?'主线':'练习'),()=>openFinal(2),cleared>=20?'teal':'gold',26);
+ button(622,775,425,70,'查看本章目标',()=>{showBook('levels');tab=1;detail=enemies.length},'teal',27)
 }
 function nodeSequence(template,random){
  return template.map(([s,r,k,a])=>[k==='grain'||k==='jet'?Math.max(1,s+(random()-.5)*.9):s,r,k,a]).sort((a,b)=>a[0]-b[0])
