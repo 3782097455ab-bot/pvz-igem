@@ -11,7 +11,7 @@ const cryptPlan=[
   '首次折返 2X2 5U4 7G3 10P3 14X2','错开两侧 1U5 4D1 8P3 10G4 14U4','回流 1X2 3X4 5G3 8P3 11U5 14D2'],
  ['菌链挤过弯口','菌链到金色岔口蓄力，撞倒一名伙伴后会再次蓄力。用网或 IgA 打断，趁机消灭它。',
   '弯前 1B4 4H3 6X2 9G4 12D2','弯后 1D1 3H2 6B2 8U5 12H4 16P3','两处预警 1U4 3H3 6G1 9X2 11H1 14B5 18P3'],
- ['迎击菌链','把中性粒细胞放到菌链前面，近身时它会扑向整群敌人。配合黏液网留下更多目标。',
+ ['迎击菌链','中性粒细胞能挡一次菌链冲撞。看它身旁的小盾，趁菌链再次蓄力时近身迎击。',
   '迎击 1B2 3U5 6G4 9P3 12U5 15D3','向上汇合 1U3 4D1 6B2 8G2 12U3 14D1 16H2','分流 1X1 3U3 5X3 8B2 11U5 14H4 17D2'],
  ['褶皱红格','红条交给驻留 T 或效应 T。探灯、球囊和 IgA 都不能处理固定感染格。',
   '中线 2D2 4T3 6P3 9X4 12B3 16D2','两翼 1U5 3T2 6B4 8X2 10T4 13P3 16U4','弯口守卫 1X3 4T4 6B2 9D2 12U3 15T2 18H3'],
@@ -119,13 +119,13 @@ function cryptField(){
 const cryptRoster=[0,1,9,2,6,15,16,7,8,3,10,11,4,12];
 deck.push(
  ['黏液网',50,-4,'放在弯道旁。每 9 秒拦住经过本列的一个移动目标，覆盖本路及相邻路，定住 3 秒，还能打断菌链蓄力。'],
- ['中性粒细胞',75,-5,'每 5 秒扑向同路近身敌群，对前后一格内的所有移动目标打 20 点。对菌链打 40 点，适合和黏液网配合。']
+ ['中性粒细胞',75,-5,'每 5 秒近身群攻一次，同路前后一格内打 20 点，对菌链打 40 点。每名可抵挡一次菌链冲撞，挡住后小盾消失。']
 );
-roles.push('跨路定身','近身群攻');cooldown.push(12,14);period.push(9,5);
+roles.push('跨路定身','群攻 / 挡撞一次');cooldown.push(12,14);period.push(9,5);
 life.film=20;shortNames.film='菌膜';
 threats.film=['隐窝菌膜','在最右列探头，遮住全场岔路颗粒的路线提示，走向不变。用中和抗体点它或点同路浆细胞抛射，一击清除。'];
 life.strep=40;shortNames.strep='菌链';
-threats.strep=['A 群链球菌','40 点耐久，金色岔口蓄力 1.6 秒，冲到首名伙伴就将其移除，原地再蓄力 2 秒。网或 IgA 可打断，中性粒细胞能迎击。'];
+threats.strep=['A 群链球菌','40 点耐久。在金色岔口蓄力 1.6 秒，撞掉首名伙伴，再蓄力 2 秒。中性粒细胞可挡一次，网或 IgA 可打断。'];
 threats.fork[1]='单岔口在第 4 列换路。双岔口先在金色入口绕行，再沿青色出口回到原路。IgA 封住入口可阻止绕行，抛射会追踪。';
 function gateCols(n=crypt.n,w=wave){
  if(n<4)return [3];
@@ -177,11 +177,17 @@ function moveChain(f,dt){
  const victim=units.filter(u=>u.row===f.row&&xs[u.col]<=f.x+40&&xs[u.col]>=left-62).sort((a,b)=>b.col-a.col)[0];
  if(!victim){f.x=left;return}
  f.x=Math.min(f.x,xs[victim.col]+62);
+ // 无论小盾是否完好，菌链每撞一次都要在原地重新蓄力。
+ windChain(f,2);
+ if(victim.canBrace){
+  victim.canBrace=false;
+  effect(xs[victim.col],ys[f.row],'hit','挡住冲撞！','#93ffed');
+  return
+ }
  units.splice(units.indexOf(victim),1);
  if(carrier===victim){carrier=null;sel=-1}
  if(focus===victim)focus=null;
  effect(xs[victim.col],ys[f.row],'hit',victim.i===7?'屏障挡下':'冲撞移除','#ffbb82');
- windChain(f,2)
 }
 function cryptAction(u,x,y){
  const net=u.i===15;

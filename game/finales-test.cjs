@@ -1,5 +1,6 @@
 // Share the game's Canvas shim and the list of production scripts with the main tests.
 const {vm,source,scope}=require('./test.cjs');
+scope.relayOnly=process.argv.includes('--relay-only');
 vm.runInNewContext(source+`
 ready.then(()=>{
  for(const k in imgs)imgs[k]=imgs[k].im;
@@ -13,7 +14,7 @@ ready.then(()=>{
   while(extra.state==='run'){
    const r=ys.findIndex((y,i)=>{
     const dest=destination(i);
-    return extra.counts[dest]<3&&extra.stock[relayOrder[dest]]&&!extra.sent.some(f=>f.to===dest)
+    return extra.counts[dest]<relayQuota&&extra.stock[relayOrder[dest]]&&!extra.sent.some(f=>f.to===dest)
    });
    if(r>=0){extra.choice=relayOrder[destination(r)];sendSignal(r)}
    sim(gap)
@@ -27,10 +28,52 @@ ready.then(()=>{
  sim(2.6);assert.equal(extra.score,1);
  clickAt(1510,389);sim(2.6);assert.equal(extra.wrong,1);
  sim(2);clickAt(730,60);clickAt(1410,254);
- clickAt(426,62);clickAt(1510,389);sim(1.1);snap('特别关-信号接力');
- sim(1.5);assert.equal(extra.score,3);sim(51);assert.equal(extra.state,'lost');
+ clickAt(426,62);clickAt(1510,522);sim(1.1);
+ sim(1.5);assert.equal(extra.score,3);sim(60);assert.equal(extra.state,'lost');
  render();clickAt(1000,708);assert.equal(extra.t,0);
  sim(6.5);sendSignal(0);sim(3);assert.equal(extra.counts[0],1);
+ assert.equal(relayQuota,4);assert.equal(relayTotal,20);assert.equal(relayPeriod,7);
+ let previousRoute;
+ for(let i=0;i<relayRoutes.length;i++){
+  extra.t=7*i;
+  const route=ys.map((_,r)=>destination(r));
+  assert.equal(new Set(route).size,5);
+  if(previousRoute)assert.equal(route.filter((v,j)=>v!==previousRoute[j]).length,[0,3,4,5,4,5,5,5,5][i]);
+  route.forEach((to,r)=>{
+   const path=channel(r);assert.equal(channelY(path,0),ys[r]);assert.equal(channelY(path,1),ys[to]);
+   for(let j=1;j<path.length;j++)assert(Math.abs(path[j]-path[j-1])<=1);
+   if(i===8)assert.notEqual(to,r)
+  });
+  previousRoute=route
+ }
+ openFinal(2);extra.state='run';
+ for(let j=0;j<14;j++){
+  const dest=j%5;extra.choice=relayOrder[dest];sendSignal(ys.findIndex((_,r)=>destination(r)===dest));sim(3)
+ }
+ sim(1);
+ for(const r of [0,3]){extra.choice=relayOrder[destination(r)];sendSignal(r);sim(.48)}
+ snap('特别关-信号接力');sim(2.5);assert.equal(extra.score,16);
+ if(relayOnly){console.log('relay checks passed');return}
+ for(const [gap,error] of [[2.5,.1],[2.8,.1],[3,.1],[3,.2]]){
+  let wins=0;
+  for(let i=1;i<=100;i++){
+   reseed(i*1187);openFinal(2);extra.state='run';
+   while(extra.state==='run'){
+    const ready=ys.map((_,r)=>r).filter(r=>{
+     const to=destination(r);
+     return extra.counts[to]<relayQuota&&extra.stock[relayOrder[to]]&&!extra.sent.some(f=>f.to===to)
+    });
+    if(ready.length){
+     const r=ready[Math.floor(Math.random()*ready.length)];
+     extra.choice=(relayOrder[destination(r)]+(Math.random()<error?1:0))%3;
+     sendSignal(r)
+    }
+    sim(gap*(.8+Math.random()*.4))
+   }
+   if(extra.state==='won')wins++
+  }
+  console.log('relay',gap,error,wins,'/100')
+ }
  for(const gap of [1,2,3,3.5,4])console.log('relay gap',gap,relayRun(gap));
  assert.equal(cleared,0);assert.equal(relayRun(2)[0],'won');assert.equal(cleared,0);
  cleared=19;assert.equal(relayRun(2)[0],'won');assert.equal(localStorage[progressKey],'20');
@@ -50,6 +93,12 @@ ready.then(()=>{
  openFinal(3);extra.state='run';spawn(0,'special');
  const straight=foes[0];openPocket(extra.tiles[3]);sim(6);assert.equal(straight.row,0);
  assert.equal(straight.leg,2);
+ // 免费部署的中性粒细胞也能挡一次，再以原有的近战击退菌链。
+ openFinal(3);extra.state='run';extra.hand[16]=1;sel=16;revealTap(xs[1],ys[1]);
+ const guard=units[0];assert(guard.canBrace);guard.due=.8;
+ spawn(1,'strep');const chain=foes[0];chain.x=xs[1]+70;windChain(chain,0);
+ sim(.25);assert(!guard.canBrace&&units.includes(guard)&&!chain.ramming);render();
+ sim(1);assert.equal(chain.hp,0);assert.equal(units[0],guard);assert(!guard.canBrace);
  function revealRun(seed,mode){
   reseed(seed);openFinal(3);extra.state='run';
   for(const v of extra.tiles.filter(v=>v.col===2)){
@@ -61,9 +110,9 @@ ready.then(()=>{
    for(let col=3;col<8;col++)for(const row of [0,3,1,4,2]){
     if(extra.state!=='run')break;
     openPocket(extra.tiles.find(v=>v.row===row&&v.col===col));
-    if(mode==='active'||mode==='arcs'){
-     for(const u of units)if(u.i===1&&u.charge<=time&&foes.some(f=>f.row===u.row&&f.x>xs[0]&&f.hp>f.res))launch(u);
-     if(mode==='active')for(const id of [9,16,15,7])if(extra.hand[id]){
+    if(mode==='active'||mode==='arcs'||mode==='melee'){
+     if(mode!=='melee')for(const u of units)if(u.i===1&&u.charge<=time&&foes.some(f=>f.row===u.row&&f.x>xs[0]&&f.hp>f.res))launch(u);
+     if(mode!=='arcs')for(const id of [9,16,15,7])if(extra.hand[id]){
       const r=[row,1,3,2,0,4].find(r=>!units.some(u=>u.row===r&&u.col===1));
       if(r!==undefined){sel=id;revealTap(xs[1],ys[r])}
      }
@@ -73,7 +122,7 @@ ready.then(()=>{
   }
   sim(28);assert.notEqual(extra.state,'run');assert.equal(atp,0);return extra.state==='won'
  }
- for(const mode of ['rush','basic','arcs','active']){
+ for(const mode of ['rush','basic','melee','arcs','active']){
   let wins=0;
   for(let n=1;n<=60;n++)if(revealRun(731*n,mode))wins++;
   console.log(mode,wins,'/60');

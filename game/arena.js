@@ -32,7 +32,7 @@ let salvage=false,biome=0,docs,blocks,focus,loss,script;
 const joint=()=>projectedCol(waveTime());
 const voice=()=>waveTime()%8<4;
 function newUnit(i,col,row){
- return {i,col,row,last:-10,due:time+(i===0?9:.15),charge:0,cover:0,mute:0,move:0,guard:0}
+ return {i,col,row,canBrace:i===16,last:-10,due:time+(i===0?9:.15),charge:0,cover:0,mute:0,move:0,guard:0}
 }
 function makeDocs(){return ys.map((_,row)=>({row,x:51,state:'ready',start:0}))}
 function docUpdate(dt){

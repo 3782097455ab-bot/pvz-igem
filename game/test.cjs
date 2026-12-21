@@ -167,6 +167,17 @@ if(trial){
  sim(2);assert.equal(units.length,1);assert.equal(units[0].row,2);
  sim(2.4);assert(ram.ramming);
  fields.push({row:1,col:1,slow:true,until:time+2});sim(.1);assert(ram.slowed&&!ram.ramming);
+ // 普通关，模拟攻击尚未冷却时挨撞，验证小盾只消耗一次且不重置攻击计时。
+ for(const n of [6,7,8,9]){
+  enterCrypt(n);preset(0);confirmDeck();start();script=[[60,1,'p']];
+  const guard=newUnit(16,2,1),other=newUnit(16,2,2);
+  units=[guard,other];guard.due=5;
+  spawn(1,'strep');const chain=foes[0];chain.x=xs[2]+66;windChain(chain,0);
+  sim(.1);assert(units.includes(guard)&&!guard.canBrace&&other.canBrace);
+  assert.equal(guard.due,5);assert(!chain.ramming&&chain.remaining>1.8);
+  sim(2.1);assert(!units.includes(guard)&&units.includes(other));
+  assert(newUnit(16,2,1).canBrace)
+ }
  enterCrypt(8);preset(0);confirmDeck();start();script=[[60,1,'p']];
  spawn(0,'film',7);spawn(1,'special',3);const film=foes[0],hidden=foes[1];
  sim(1);assert.equal(film.x,xs[7]);assert(routesHidden());assert.equal(forkTag(hidden),'');
@@ -195,7 +206,7 @@ if(trial){
  }
  assert.equal(localStorage[progressKey],unchanged);console.table(results);write('第三章模拟.json',JSON.stringify(results,null,2));
  const lines=['# 第三章试验场 · 腭扁桃体隐窝','','[进入试验场](index.html#crypt) · [布局](第三章-试验场.png) · [实战](第三章-隐窝实战.png)','',
- '这九关独立于主线，沿用五路八列和七张出战卡。先点推荐阵容，再点虚线框。3-10 留给主创。','',
+ '这九关独立于主线，沿用五路八列和七张出战卡。先点推荐阵容，再点虚线框。[3-10 隐窝翻翻乐](index.html#reveal) 用翻出的免费卡布防。','',
  '第一章用局部裂口、红格和破膜倒计时练习识别目标。第二章扩到四、五、六路，同时接收抗原、接应信使和处理凋亡细胞。第三章收回五路，玩家要判断同一条路上的下一颗会转去哪里。沿用各章的末波预警，旗手出发后多路进场。','',
  '每行从右侧第 8 列进入。靠左的岔口会遮挡后排直射。3-1～3-3 在第 4 列单次换路，3-4 起在金色岔口绕行，再在青色岔口回到原路。3-8 与 3-9 仅在波间换位。可以抛射追踪，也可以提前用黏膜 IgA 阻止换路。第 4 列驻留 T 负责纵向红格，巨噬细胞可以守弯和清理凋亡细胞。','',
  '## 两位伙伴与两个隐窝对手','','3-3 起提供黏液网，3-5 首次出现 A 群链球菌，3-6 起提供中性粒细胞。3-8 起加入隐窝菌膜。菌链冲撞、群攻和隐藏提示均为游戏规则。',...deck.slice(15).map(([name,price,,desc])=>'- **'+name+'**　'+price+' ATP。'+desc),'- **A 群链球菌**　'+threats.strep[1],'- **隐窝菌膜**　'+threats.film[1]+' 其他威胁清除后自动退场。原型见[扁桃体生物膜观察](https://pubmed.ncbi.nlm.nih.gov/12810467/)。','','## 两件工具','','工具按钮位于卡槽下方，开战后点工具再点一路，不占出战卡槽。它们是虚构的场景操作。',...toolBook.slice(3).map(([name,tip])=>'- **'+name+'**　'+tip),'',
