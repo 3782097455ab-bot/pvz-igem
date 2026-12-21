@@ -1,7 +1,7 @@
 'use strict';
 function render(){
  zones=[];
- ({finale:finaleScene,crypt:cryptLevels,home,levels,pick:picker,book,rules,prize,battle,sprint:sprintScene})[page]();
+ ({voice:voiceLevels,finale:finaleScene,crypt:cryptLevels,home,levels,pick:picker,book,rules,prize,battle,sprint:sprintScene})[page]();
  
  if(page==='battle'&&phase==='plan'&&!paused)button(180,145,152,42,'重新选卡',openPicker,'cream',20);
  world.style.cursor=page==='sprint'&&sprint.state==='run'&&pointer[1]>180?'none':page==='battle'||zones.some(z=>hit(z.x,z.y,z.w,z.h))?'pointer':'default'
@@ -52,4 +52,4 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&page==='finale'&&extra.state==='run')pauseFinal();
  if(document.hidden&&page==='sprint'&&sprint.state==='run')pauseSprint();if(document.hidden&&page==='battle'&&phase==='play')pause(true)});
-ready.then(()=>{readyState=true;if(window.location?.hash==='#relay')openFinal(2);else if(window.location?.hash==='#reveal')openFinal(3);else if(window.location?.hash==='#crypt')cryptMenu();else if(window.location?.hash==='#sprint')beginSprint(true);else if(window.location?.hash==='#chapter2')nodeSelect();window.gameLoader?.finish();requestAnimationFrame(frame)}).catch(()=>{window.gameLoader?.error()});
+ready.then(()=>{readyState=true;if(window.location?.hash==='#voice')voiceMenu();else if(window.location?.hash==='#relay')openFinal(2);else if(window.location?.hash==='#reveal')openFinal(3);else if(window.location?.hash==='#crypt')cryptMenu();else if(window.location?.hash==='#sprint')beginSprint(true);else if(window.location?.hash==='#chapter2')nodeSelect();window.gameLoader?.finish();requestAnimationFrame(frame)}).catch(()=>{window.gameLoader?.error()});

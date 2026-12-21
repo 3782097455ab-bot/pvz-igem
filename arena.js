@@ -62,7 +62,7 @@ function launch(u){
  shoot(f,xs[u.col],ys[u.row],'arc');u.last=time;u.charge=time+8;
  tell('已锁定本路远端颗粒，抛射冷却 8 秒。')
 }
-function isFast(f){return f.species==='rush'&&(voice()?[1,3].includes(f.row):f.row===2)}
+function isFast(f){return f.species==='rush'&&(larynx?(voice()?[1,ys.length-2].includes(f.row):central(f.row)):voice()?[1,3].includes(f.row):f.row===2)}
 function specialUpdate(f,dt){
  if(f.k!=='special')return 1;
  if(isReveal()&&f.species==='fork'){revealFork(f);return 1}
@@ -106,6 +106,7 @@ function tell(s){info=s;until=time+3.4}
 function pause(v){paused=v}
 function cardPrice(i){return isReveal()?0:nodeMode()&&i===10&&nodeState.free?0:deck[i][1]}
 function reset(){
+ if(larynx){airDrops=[];airSweeps=[]}
  nodeState=newNodeState();gear={pick:-1,ready:[0,0],row:-1,until:0,used:[0,0]};
  salvage=true;wave=0;links=0;bonus=0;practice=false;time=0;units=[];foes=[];shots=[];coins=[];fields=[];fx=[];hazards=[];atp=startingATP();miss=0;sel=-1;chosen=nodeMode()?0:biome===3?1:2;next=0;series=0;sky=stage?4:6;clock=0;earned=0;phase='plan';pause(false);docs=makeDocs();blocks=[];focus=null;loss='';script=sequence();
  cd=deck.map(()=>0);applied=cooldown.slice();carrier=null;
@@ -116,7 +117,7 @@ function describe(i){hover=i}
 function start(){
  if(phase==='pick')return confirmDeck();
  if(phase==='done'||phase==='lost'){reset();return}
- if(phase==='plan'){practice=series>0;phase='play';clock=0;pause(false);tell(stage||crypt?planTip():terrain[biome][2])}else pause(!paused)
+ if(phase==='plan'){practice=series>0;phase='play';clock=0;pause(false);tell(stage||crypt||larynx?planTip():terrain[biome][2])}else pause(!paused)
 }
 function point(e){
  const r=world.getBoundingClientRect(),s=Math.min(r.width/1672,r.height/941);
@@ -134,9 +135,10 @@ function spawn(row,k,col=4){
  if(k==='rupture'){hazards.push({row,col,x:xs[col],at:time+4});return}
  const type=k==='special'?species[biome]:null;
  if(type==='junction'){k='t';col=joint()}
+ const pap=k==='pap';if(pap)k='t';
  const fixed=k==='t';
  if(fixed&&foes.some(f=>f.row===row&&f.col===col&&f.k==='t'))return;
- const f={species:type,k,row,col,origin:row,leg:0,turn:crypt&&type==='fork'?col:row===4?3:row+1,prior:4,x:fixed?xs[col]:type==='flakes'?xs[4]:1580,born:time,hp:life[k],max:life[k],res:0,deadline:time+12,hit:-10};
+ const f={species:type,pap,k,row,col,origin:row,leg:0,turn:crypt&&type==='fork'?col:row===4?3:row+1,prior:4,x:fixed?xs[col]:type==='flakes'?xs[4]:1580,born:time,hp:life[k],max:life[k],res:0,deadline:time+12,hit:-10};
  foes.push(f);
  if(k==='film'){f.x=xs[7];tell('隐窝菌膜遮住了路线！用中和抗体点最右列，或点同路浆细胞抛射。')}
  if(type==='flakes')addBlock(row,4);
@@ -159,7 +161,7 @@ function place(x,y){
   if(cd[i]>time){sel=-1;return tell(deck[i][0]+'还需 '+Math.ceil(cd[i]-time)+' 秒'+(phase==='plan'&&!series?'，开战后开始计时。':'。'))}
   sel=sel===i?-1:i;describe(i);tell(sel<0?'已取消选择。':deck[i][3]);return}
  if(nodeMode()&&sel<0&&nodeTap(x,y))return;
- const row=ys.findIndex(v=>Math.abs(y-v)<(nodeMode()?(ys[1]-ys[0])/2:68)),col=xs.findIndex(v=>Math.abs(x-v)<99);
+ const row=ys.findIndex(v=>Math.abs(y-v)<(nodeMode()||larynx?(ys[1]-ys[0])/2:68)),col=xs.findIndex(v=>Math.abs(x-v)<99);
  if(crypt&&row>=0&&gear.pick>=0)return cryptUse(row);
  if(row>=0&&x<=101){chosen=row;sel=-1;focus=null;tell("已选第 "+(row+1)+" 路");return}if(row<0||col<0)return;
  chosen=row;
@@ -183,6 +185,7 @@ function place(x,y){
    }
    if(u.i===14)return redeemNode(u);
    if(u.i===1)return launch(u);
+   if(u.i===18)return airAction(u,true);
    if(u.i===3&&biome===4){
     if(u.move>time)return tell('调位冷却还有 '+Math.ceil(u.move-time)+' 秒。');
     focus=u;return tell('选择同路空格完成调位。')
@@ -237,12 +240,13 @@ function update(dt){
  }
  if(time>=sky){makeCoin(xs[(series*3+1)%8],ys[series%ys.length],true);sky+=nodeMode()&&stage>=15?9:stage?7:8;series++}
  blocks=blocks.filter(v=>v.end>time);fields=fields.filter(v=>time<v.until);
- updateHazards(dt);if(nodeMode())nodeAdvance();
+ updateHazards(dt);if(larynx)advanceAir();if(nodeMode())nodeAdvance();
  units=units.filter(u=>!u.breakAt||time<u.breakAt);
  for(const u of units){
   if(u.due>time||u.mute>time||!period[u.i])continue;
   const x=xs[u.col],y=ys[u.row];
   if(u.i===0){makeCoin(x,y);u.last=time;u.due=time+9;continue}
+  if(u.i>=17){airAction(u);continue}
   if(u.i>=15){cryptAction(u,x,y);continue}
   const fold=xs[crypt?gateCols().at(-1):3];
   const near=v=>Math.abs(v.row-u.row)<=1&&Math.abs(v.col-u.col)<=1;
@@ -294,7 +298,7 @@ function update(dt){
    }
    if(f.held>time)continue;
    if(f.k==='strep'){moveChain(f,dt);continue}
-   const speed=nodeHP[f.k]?nodeSpeed(f):specialUpdate(f,dt);
+   const speed=larynx?airSpeed(f):nodeHP[f.k]?nodeSpeed(f):specialUpdate(f,dt);
    const wall=blocking(f);
    if(wall){if(!wall.breakAt)wall.breakAt=time+4}
    else f.x-=dt*(f.k==='g'?65:85)*speed*(fieldHit(f)?1/3:1)
@@ -303,7 +307,7 @@ function update(dt){
  docUpdate(dt);
  for(const f of foes){
   if(f.hp&&(f.x<92||f.k==='t'&&f.deadline<=time)){
-   miss++;loss='第 '+(f.row+1)+' 路'+(f.k==='t'?'感染格超时':'防线被突破');effect(f.x,ys[f.row],'pop',loss,'#ff8569');f.hp=0
+   miss++;loss='第 '+(f.row+1)+' 路'+(f.pap?'乳头状瘤灶超时':f.k==='t'?'感染格超时':'防线被突破');effect(f.x,ys[f.row],'pop',loss,'#ff8569');f.hp=0
   }
  }
  // 菌膜没有进攻能力，漏带定点卡也可以清完其余目标过关。

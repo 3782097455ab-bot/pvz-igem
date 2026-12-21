@@ -51,6 +51,7 @@ function enterCrypt(n){
 function cryptLevels(){
  bg('m3');shade(.5);plate(104,52,1464,828);
  button(1321,90,195,64,'主菜单',()=>go('home'),'cream',25);
+ button(154,90,208,64,'第四章',voiceMenu,'teal',26);
  txt(c,'第三章试验场   ·   腭扁桃体隐窝',836,122,43,'#ffe4a6');
  line('前三关守单岔口，3-4 起金色岔口绕行、青色岔口返回原路。',836,194,26,1350,'#c3fff3');
  cryptPlan.forEach(({n,title,rounds},j)=>{
