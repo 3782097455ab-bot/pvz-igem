@@ -45,7 +45,7 @@ for(let i=0;i<9;i++){
 const prizes=[9,7,8,11,6,10,4,12];
 let stage=0,cleared=0,localOK=true,award=-1,awaitCard=false,flashAt=-10;
 const progressKey='epiwatch.story.v1';
-try{const n=Number(localStorage.getItem(progressKey));if(Number.isInteger(n)&&n>=0&&n<=19)cleared=n}catch{localOK=false}
+try{const n=Number(localStorage.getItem(progressKey));if(Number.isInteger(n)&&n>=0&&n<=20)cleared=n}catch{localOK=false}
 const owned=i=>!prizes.includes(i)||prizes.indexOf(i)<cleared;
 const usable=i=>crypt?cryptRoster.includes(i)&&crypt.n>=(i===15?3:i===16?6:1):nodeMode()?nodeDeck.includes(i)&&(i<13||(nodePractice?prizes.indexOf(i)<stage-1:owned(i))):i<13&&(!stage||owned(i));
 const needT=()=>waves[biome].some(([,list])=>list.some(e=>e[2]==='t'||biome===4&&e[2]==='special'));
@@ -73,8 +73,8 @@ function victory(){
  awaitCard=award>=0;flashAt=awaitCard?-10:animTime;go('prize')
 }
 function proceed(){
- if(crypt)return crypt.n<9?enterCrypt(crypt.n+1):cryptMenu();
- if(nodeMode()){if(stage<19)enterNode(stage+1,nodePractice);else nodeSelect();return}
+ if(crypt)return crypt.n<9?enterCrypt(crypt.n+1):openFinal(3);
+ if(nodeMode()){if(stage<19)enterNode(stage+1,nodePractice);else openFinal(2);return}
  if(stage===10&&!sprint.demo){nodeSelect();return}
  if(stage&&stage<10)launchStage(stage+1);
  else if(!stage&&biome<4)launchStage(0,biome+1);

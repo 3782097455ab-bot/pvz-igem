@@ -43,11 +43,15 @@ function terrainArt(){
 function battle(){
 
  if(nodeMode())paintNodeMap();else c.drawImage(imgs[grounds[biome]],0,0,1672,941);
+ const reveal=isReveal();
+ if(reveal)drawPockets();
+ else{
  panel(c,-4,-6,1680,143,12,'#10384b');
  panel(c,14,23,201,82,37,'#fff1d2');pic(c,'atp',53,63,56);txt(c,atp+' ATP',145,66,28);
  hand();
  panel(c,1486,21,164,83,30,'#97efce');txt(c,phase==='plan'?'开战':phase!=='play'?'重试':paused?'继续':'暂停',1568,64,31);
  terrainArt();
+ }
  if(sel===3||sel===8||sel===12)for(const f of foes.filter(f=>f.k==='t')){for(const d of (sel===12?[0]:[-1,0,1])){
    const a=f.col+(sel===3?d:0),r=f.row+(sel===8?d:0);
    if(xs[a]&&ys[r])panel(c,xs[a]-89,ys[r]-58,178,116,24,'#fffdd921','#ffe350',5)
@@ -55,7 +59,7 @@ function battle(){
  if(sel===10&&carrier)ring(c,xs[carrier.col],ys[carrier.row],56,'#b5ff77',6);
  if(sel>=0&&![2,4,5,6,12].includes(sel)){
   for(let row=0;row<ys.length;row++)for(let col=0;col<8;col++){
-   if([...units,...blocks].some(u=>u.row===row&&u.col===col))continue;
+   if(reveal&&coveredAt(row,col)||[...units,...blocks].some(u=>u.row===row&&u.col===col))continue;
    oval(c,xs[col],ys[row],5,5,'#fffbdeb0')
   }
  }
@@ -71,11 +75,11 @@ function battle(){
  }
  const waiting=phase==='play'&&clock<0;
  const preview=phase==='plan'&&!series||waiting;
- if(phase==='play'){
+ if(!reveal&&phase==='play'){
   panel(c,1204,143,431,42,19,waiting?'#236556':'#113147ea','#ffe7bb',2);
   txt(c,waiting?'补阵  '+Math.ceil(-clock)+' 秒    ·    '+waves[biome][wave][0]:'第 '+(wave+1)+' 波    '+waves[biome][wave][0],1420,165,22,'#fff3c6')
  }
- if(preview||phase==='play'){
+ if(!reveal&&(preview||phase==='play')){
   const marked=new Set();
   for(const [sec,r,k,col] of script.slice(next,next+3)){
    const delay=sec-clock;if(!preview&&delay>4)break;
@@ -181,6 +185,7 @@ function battle(){
   if(a.kind==='hit'&&u<.35)pic(c,'impact',a.x-18,a.y,115);
   burst(c,a.x,a.y,u,a.color);if(a.msg)txt(c,a.msg,a.x,a.y-32-29*u,27,a.color,6)
  }
+ if(reveal)return revealHud();
  panel(c,102,870,1462,58,26,'#10384bec');
  txt(c,phase==='plan'?'自由布阵':phase==='play'?'第 '+(wave+1)+' / '+waves[biome].length+' 波':'挑战结束',276,900,26,'#ffdc87');
  c.save();c.font='bold 23px "Microsoft YaHei",sans-serif';c.fillStyle='#fff7d5';

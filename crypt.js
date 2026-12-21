@@ -63,7 +63,9 @@ function cryptLevels(){
   cryptIcon(j,x+62,730,85);line(toolBook[3+j][0]+'   ·   '+(j?'25 ATP，冷却 20 秒':'免费，冷却 16 秒'),x+124,708,25,512,'#ffda82','left');
   line(j?'将一路移动目标推回约一格，保留换路记录。':'照亮一路 7 秒，让直射穿过弯口。',x+124,751,22,520,'#d0fff7','left')
  }
- txt(c,'独立试玩   /   不写主线进度   /   3-10 留待特别关设计',836,827,23,'#bde8e6')
+ button(172,802,268,54,'第二章',nodeSelect,'cream',23);
+ line('独立试玩  ·  不写主线进度',740,832,24,560,'#bde8e6');
+ button(1069,799,435,59,'3-10   隐窝翻翻乐',()=>openFinal(3),'gold',27)
 }
 toolBook.push(['隐窝探灯','第三章试验场 3-1 起可用。开战后点探灯，再点一路，让本路直射越过第 4 列褶皱，持续 7 秒。免费，冷却 16 秒。'],['回流球囊','第三章试验场 3-4 起可用。点球囊再点一路，花 25 ATP 将本路移动敌人推回约一格。不会重复拐弯，对固定目标无效。冷却 20 秒。']);
 function cryptIcon(i,x,y,w){
@@ -143,6 +145,7 @@ function routesHidden(){return crypt&&foes.some(f=>f.k==='film'&&f.hp>0)}
 function forkTag(f){
  if(routesHidden())return '';
  if(f.bound)return '原路前进';
+ if(isReveal())return revealTag(f);
  if(!crypt)return f.switched?'已换路':'转至 '+(f.turn+1)+' 路';
  if(f.leg===gateCols().length)return f.leg===2?'已回原路':'已换路';
  return (f.leg?'回 ':'转 ')+(f.turn+1)+' 路'
@@ -151,8 +154,8 @@ function windChain(f,secs=1.6){
  f.wind=time;f.windDuration=secs;f.remaining=secs;f.ramming=false
 }
 function moveChain(f,dt){
- const gate=xs[gateCols()[0]];
  if(f.wind==null){
+  const gate=xs[gateCols()[0]];
   const wall=blocking(f);
   if(wall&&f.x>gate+66){if(!wall.breakAt)wall.breakAt=time+4;return}
   f.x=Math.max(gate,f.x-dt*85*.94*(fieldHit(f)?1/3:1));
