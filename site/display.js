@@ -84,7 +84,7 @@ function battle(){
   const marked=new Set();
   for(const [sec,r,k,col] of script.slice(next,next+3)){
    const delay=sec-clock;if(!preview&&delay>4)break;
-   const x=nodeMode()?xs[col??7]:k==='t'||k==='pap'||k==='rupture'?xs[col]:k==='special'&&biome===0?xs[4]:k==='special'&&biome===4?xs[projectedCol(sec)]:1546;
+   const x=nodeMode()?xs[col??7]:k==='persist'||k==='cluster'?xs[projectedCol(sec)]:k==='t'||k==='pap'||k==='rupture'?xs[col]:k==='special'&&biome===0?xs[4]:k==='special'&&biome===4?xs[projectedCol(sec)]:1546;
    const key=r+'-'+x;if(marked.has(key))continue;marked.add(key);
    const y=ys[r]-(nodeMode()?0:units.some(u=>u.row===r&&xs[u.col]===x)||opening.some(([,col,row])=>row===r&&xs[col]===x)?28:0);
    panel(c,x-104,y-56,208,39,18,k==='special'?'#7e3050':'#18415c','#ffdbac',2);
@@ -99,13 +99,16 @@ function battle(){
   fieldArt(c,4,a+60,ys[v.row]+14,83,time+10-v.until,'battle');
  }
  for(const f of foes)if(f.k==='t'){
-  const y=ys[f.row];if(f.pap)airArt('pap',f.x,y,123,time,time-f.hit);else if(f.species==='junction')pic(c,'junction',f.x,y,202,202,0,f.deadline-time<4?2:Math.floor(time*3)%2);
+  const y=ys[f.row];if(f.kind==='persist'||f.kind==='cluster')zoneArt(f.kind,f.x,y,121,time,time-f.hit);else if(f.pap)airArt('pap',f.x,y,123,time,time-f.hit);else if(f.species==='junction')pic(c,'junction',f.x,y,202,202,0,f.deadline-time<4?2:Math.floor(time*3)%2);
   else pic(c,'tile',f.x,y,193,133);
   pic(c,'marker',f.x-25,y-41,94,21);txt(c,Math.ceil(f.deadline-time)+'s',f.x+54,y-41,23,f.boost?'#76ffe7':'white',5)
  }
  for(const u of units){
   const x=xs[u.col],y=ys[u.row],d=time-u.last,id=deck[u.i][2];
-  if(u.i>=17){
+  if(u.i>=19){
+   zoneArt(u.i,x,y,121,time,d);
+   if(u.i===19&&d<.6){c.save();c.globalAlpha=1-d/.6;ring(c,x,y,34+240*d,'#ffeda1',7);c.restore()}
+  }else if(u.i>=17){
    airArt(u.i,x,y,ys.length===6?109:128,time,d);
    if(u.i===18){
     const ready=u.charge<=time;
@@ -133,6 +136,13 @@ function battle(){
   const p=clamp(1-(u.due-time)/(u.interval||period[u.i]));
   panel(c,x-52,y+46,104,10,5,'#183946','#143544',2);
   if(p>.01)panel(c,x-52,y+46,p*104,10,5,u.i===0?'#ffc32a':'#41e9ce','',0)
+ }
+ if(cervix)for(const f of foes.filter(v=>v.k==='t')){
+  const y=ys[f.row],x=f.x;
+  if(f.mark){ring(c,x,y,54,'#fff89e',5);txt(c,'★',x-54,y-35,28,'#ffdf4c',4)}
+  const label=f.kind==='persist'?'耐久 '+Math.ceil(f.hp/20)+'/2':f.kind==='cluster'&&!f.spread&&!f.mark?'扩展 '+Math.ceil(6-time+f.born)+'s':'';
+  if(label)txt(c,label,x,y+41,19,'#fff8db',5);
+  txt(c,Math.ceil(f.deadline-time)+'s',x+55,y-39,21,'#fff3a6',5)
  }
  hazardArt();
  const veiled=routesHidden();
@@ -181,7 +191,7 @@ function battle(){
   if(f.k==='g'){panel(c,f.x-23,y-64,54,31,15,'#4f174d');txt(c,'×'+Math.ceil(f.hp/15),f.x+4,y-49,20,'#ffefb4')}
  }
  for(const f of foes)if(f.k==='film')drawFilm(f);
- for(const s of shots)if(s.kind==='touch'){oval(c,s.x,s.y,13,13,'#00bdbb');oval(c,s.x-3,s.y-4,5,5,'#fff')}else{
+ for(const s of shots)if(s.kind==='trace'){zoneArt(20,s.x,s.y,74,time,.35);ring(c,s.x,s.y,29,'#ffdc80',3)}else if(s.kind==='touch'){oval(c,s.x,s.y,13,13,'#00bdbb');oval(c,s.x-3,s.y-4,5,5,'#fff')}else{
   const a=Math.atan2(ys[s.f.row]-s.y,s.f.x-s.x);
   for(let i=1;i<4;i++)oval(c,s.x-15*i*Math.cos(a),s.y-15*i*Math.sin(a),8-i,8-i,'#ffdf5a');
   if(s.kind==='manual')badge(c,2,s.x,s.y,83);else raw(c,0,s.x,s.y,70,0,a+PI/2)

@@ -1,6 +1,6 @@
 'use strict';
 let page='home',entered=0,zones=[],pointer=[-1,-1],pressed=false,detail=0,tab=0,backPage='home',viewKind=null;
-function go(p){if(p==='home'&&larynx)closeVoice();if(p==='home'&&crypt)closeCrypt();page=p;entered=animTime;pointer=[-1,-1];zones=[]}
+function go(p){if(page==='echo'&&p!=='echo')stopMic();if(p==='home'&&cervix)closeZone();if(p==='home'&&larynx)closeVoice();if(p==='home'&&crypt)closeCrypt();page=p;entered=animTime;pointer=[-1,-1];zones=[]}
 function hit(x,y,w,h){return pointer[0]>=x&&pointer[1]>=y&&pointer[0]<x+w&&pointer[1]<y+h}
 function zone(x,y,w,h,action){zones.push({x,y,w,h,action});return hit(x,y,w,h)}
 function grad(y,h,...colors){const g=c.createLinearGradient(0,y,0,y+h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
@@ -69,7 +69,9 @@ function levels(){
  else button(353,558,966,61,'提前体验   ·   1-10  指尖封口   （不计进度）',()=>beginSprint(true),'teal',26);
  txt(c,'自由挑战   ·   基础卡全开',836,658,33,'#fff1ca');
  maps.forEach((name,i)=>button(173+i*269,699,248,92,name,()=>launchStage(0,i),'cream',28));
- txt(c,'自由挑战独立进行，不影响第一章进度。',836,836,23,'#addee2')
+ button(186,808,384,52,'第三章  ·  隐窝',cryptMenu,'navy',23);
+ button(642,808,384,52,'第四章  ·  声带',voiceMenu,'navy',23);
+ button(1098,808,384,52,'第五章  ·  转化区',zoneMenu,'teal',23)
 }
 function pauseScreen(){
  const lost=phase==='lost';shade();plate(392,230,888,470);
@@ -92,7 +94,8 @@ function prize(){
  }
  if(award>=0){
   title(nodeMode()&&nodePractice?'新伙伴预览':'新伙伴加入',836,119,66);
-  if(award>=17)airArt(award,836,314,280,age,age%3);
+  if(award>=19)zoneArt(award,836,314,280,age,age%3);
+  else if(award>=17)airArt(award,836,314,280,age,age%3);
   else if(buddies[award])fieldArt(c,award,836,318,283,Math.max(0,dt));
   else portrait(award,836,323+Math.sin(age*3)*6,274,[0,1,2,0][Math.floor(animTime*2.7)%4]);
   txt(c,deck[award][0],836,480,53,'#153e50');txt(c,roles[award]+'    /    '+deck[award][1]+' ATP    /    冷却 '+cooldown[award]+' 秒',836,549,28,'#863a27');
@@ -101,10 +104,11 @@ function prize(){
   title(nodeMode()&&nodePractice?'练习完成':stage===19?'守住淋巴结':stage===10?(sprint.demo?'体验完成':'第一章通关'):'防守成功',836,230,83);txt(c,label(),836,403,45,'#18374b');
   txt(c,stage===10?'拦截 '+sprint.kills+' 组    ·    修补 '+sprint.seals+' 处裂口    ·    剩余防线 '+sprint.lives+' / 3':'守住 '+waves[biome].length+' 波    ·    剩余医生 '+docs.filter(u=>u.state==='ready').length+' / '+docs.length,836,509,32,'#623226')
   if(nodeMode())line('接应 '+nodeState.delivered+' 次    ·    胞葬 '+nodeState.eaten+' 次    ·    留存 '+nodeState.stored+' 枚    ·    超时 '+nodeState.missed+' 次',836,602,28,1010,'#155462');
+  if(cervix)line(zoneFacts[cervix.n-1],836,602,26,1070,'#155462');
   if(larynx)line(voiceFacts[larynx.n-1],836,602,26,1070,'#155462');
   if(stage===10)line('疣与某些类型的 HPV 有关。避免抓挠或抠疣，以免扩散到其他部位。',836,602,27,1020,'#155462')
  }
  button(402,768,398,92,'返回主菜单',()=>go('home'),'cream',36);
- button(865,768,398,92,larynx?.n===9?'第四章选关':stage===10&&!sprint.demo?'进入第二章':crypt?.n===9?'进入 3-10':stage===19?'进入 2-10':stage===10||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
+ button(865,768,398,92,cervix?.n===9?'第五章选关':larynx?.n===9?'进入 4-10':stage===10&&!sprint.demo?'进入第二章':crypt?.n===9?'进入 3-10':stage===19?'进入 2-10':stage===10||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
  if(dt<.5){c.save();c.globalAlpha=.88*clamp(1-dt/.5);c.fillStyle='white';c.fillRect(0,0,1672,941);c.restore()}
 }

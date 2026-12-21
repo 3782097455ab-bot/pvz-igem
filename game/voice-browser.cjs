@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     if(phone)await p.touchscreen.tap(px,py);else await p.mouse.click(px,py);
     await p.waitForTimeout(130)
    };
-   await p.goto(url+'?v=voice8#voice',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
+   await p.goto(url+'?v=echo9#voice',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
    assert.equal(await p.evaluate(()=>page),'voice');
    await hit(615,712);assert.equal(await p.evaluate(()=>page==='book'&&detail===17),true);
    await hit(1432,780);await hit(1240,540);

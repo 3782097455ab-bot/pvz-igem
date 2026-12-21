@@ -29,7 +29,7 @@ ready.then(async()=>{
  init(9);script=[[90,0,'p']];spawn(4,'pap',4);spawn(2,'plug');spawn(3,'special');spawn(0,'g');spawn(1,'p');spawn(5,'f');
  units.push(newUnit(18,2,3));sim(.95);place(xs[1],ys[2]);sim(.22);shot('双路强扫');
  for(let r=0;r<6;r++){place(xs[7],ys[r]);assert.equal(chosen,r)}
- phase='done';victory();shot('结算');proceed();assert.equal(page,'voice');
+ phase='done';victory();shot('结算');proceed();assert.equal(page,'echo');voiceMenu();
  go('home');assert(!larynx&&ys.length===5&&waves[3]===voiceBase[0]);
  function play(n,delay,mode,photo){
   init(n,mode);

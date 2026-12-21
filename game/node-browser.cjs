@@ -14,10 +14,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     if(phone)await p.touchscreen.tap(px,py);else await p.mouse.click(px,py);
     await p.waitForTimeout(130)
    };
-   await p.goto(url+'?v=voice8#chapter2',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
+   await p.goto(url+'?v=echo9#chapter2',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
    assert.equal(await p.evaluate(()=>page==='levels'&&chapterTab===2),true);
    await hit(832,800);assert.equal(await p.evaluate(()=>page==='book'&&tab===1&&detail===enemies.length),true);
-   await hit(310,750);assert.equal(await p.evaluate(()=>detail===16&&typeof threats.strep!=='undefined'),true);
+   await hit(650,775);await hit(175,456);assert.equal(await p.evaluate(()=>detail===16&&typeof threats.strep!=='undefined'),true);
    await hit(640,188);
    for(const [idx,x,y] of [[2,523,298],[3,689,298],[4,180,445]]){
     await hit(x,y);

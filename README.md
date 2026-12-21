@@ -2,11 +2,25 @@
 
 [开始游戏](https://3782097455ab-bot.github.io/pvz-igem/)　|　[第二章选关](https://3782097455ab-bot.github.io/pvz-igem/#chapter2)　|　[直接体验 1-10 指尖封口](https://3782097455ab-bot.github.io/pvz-igem/#sprint)　|　[HPV 大王八段推演（策划稿）](https://3782097455ab-bot.github.io/pvz-igem/大王八段推演.html)
 
-一款以 HPV 和免疫防御为主题的中文塔防科普游戏。第一章「手指表皮」含九个布阵关和一个手指操作特别关，第二章「引流淋巴结」开放到 2-10。第三章「腭扁桃体隐窝」十关提供独立试玩。另有五张自由挑战地图。第四章「喉部声带」4-1 至 4-9 已开放独立试玩。4-10、第五章和最终首领仍在策划。
+一款以 HPV 和免疫防御为主题的中文塔防科普游戏。第一章「手指表皮」含九个布阵关和一个手指操作特别关，第二章「引流淋巴结」开放到 2-10。第三章「腭扁桃体隐窝」十关提供独立试玩。另有五张自由挑战地图。第四章「喉部声带」开放到 4-10。第五章「宫颈转化区」开放 5-1 至 5-9，5-10 最终首领保留为策划稿。
+
+## 第五章 · 宫颈转化区
+
+[选择关卡](https://3782097455ab-bot.github.io/pvz-igem/?v=echo9#zone)　|　[波次与 720 局推演](game/第五章布局与模拟.md)　|　[设计和医学资料](game/第五章与声浪.md)　|　[查看选卡第二页](game/第五章-选卡翻页.png)
+
+亮线在第 4 到 6 列移动。守住五路，处理红条目标。5-2 起用朗格汉斯细胞扫描三路，5-4 起让记忆 T 细胞远程追击标记。出战卡和敌人图鉴每页 12 张，翻页保留已选阵容。章节试验场单独记录通关标记。
+
+![第五章角色演示](game/第五章-角色动作.gif)
+
+## 4-10 · 声浪突围
+
+[进入特别关](https://3782097455ab-bot.github.io/pvz-igem/?v=echo9#echo)　|　[回声兽战斗截图](game/第四章-回声兽.png)
+
+方向键或拖动控制移动。按 1、2、3 或点头像切换角色。可轻哼蓄力，麦克风默认为关，开启后只在本机分析，暂停即关闭。长按空格或右下角也可蓄力。
 
 ## 第四章 · 喉部声带
 
-[进入第四章](https://3782097455ab-bot.github.io/pvz-igem/?v=voice8#voice)　|　[关卡波次和 720 局推演](game/第四章布局与模拟.md)　|　[声带、气道与资料来源](game/第四章声带与气道.md)　|　[实战图](game/第四章-实战9.png)
+[进入第四章](https://3782097455ab-bot.github.io/pvz-igem/?v=echo9#voice)　|　[关卡波次和 720 局推演](game/第四章布局与模拟.md)　|　[声带、气道与资料来源](game/第四章声带与气道.md)　|　[实战图](game/第四章-实战9.png)
 
 4-1 至 4-4 用五路练习气流节拍。4-5 起扩为六路，中间两路代表同一个声门。先让杯状细胞抛黏液，等一群目标进入湿润区再点纤毛细胞强扫。4-6 起的固定病灶请交给 T 或 NK 细胞处理。可以直接进入各关，胜利后单独保存通关标记。
 
@@ -58,14 +72,14 @@
 
 ## 项目内容
 
-- [game](game/) 包含第一章、第二章与第三章试验场源码、PNG/SVG 素材、截图、测试和说明。下载仓库并完整解压后，直接打开 game/index.html 即可离线玩。
+- [game](game/) 包含五章源码、PNG/SVG 素材、截图、测试和说明。下载仓库并完整解压后，直接打开 game/index.html 即可离线玩。
 - [site](site/) 是轻量网页发布版，使用 WebP 图片。GitHub Pages 发布 gh-pages 分支根目录。
 - [archive](archive/) 保存早期策划、动画拆分、分层素材以及第 02 至 09 版原型。历史版本仅供回顾。
 - [第一章节奏表](game/第一章节奏表.md) · [测试说明](game/开始与测试.md) · [后续四章](game/后四章与大王.md) · [部位与文献](https://3782097455ab-bot.github.io/pvz-igem/五个部位与破膜演示.html)
 
 ## 开发和发布
 
-在 game 目录运行 `node test.cjs --sweep` 可重跑战斗模拟，需要安装 @napi-rs/canvas。游戏本身不依赖 Node.js。第二章运行 `node node-test.cjs --sweep` 和 `node node-plan.cjs` 可以重建测试数据与时间表。第三章使用 `node test.cjs --crypt` 对照两件工具开启与关闭的结果。两关的回归测试用 `node finales-test.cjs`，附加 `--capture` 可重新生成四张截图。第四章用 `node voice-test.cjs --runs=20 --capture` 重建模拟表、截图和角色动作，用 `node voice-browser.cjs` 验证浏览器操作。在线版由仓库根目录的 build.cjs 构建，需要 Node.js 和 sharp。
+在 game 目录运行 `node test.cjs --sweep` 可重跑战斗模拟，需要安装 @napi-rs/canvas。游戏本身不依赖 Node.js。第二章运行 `node node-test.cjs --sweep` 和 `node node-plan.cjs` 可以重建测试数据与时间表。第三章使用 `node test.cjs --crypt` 对照两件工具开启与关闭的结果。两关的回归测试用 `node finales-test.cjs`，附加 `--capture` 可重新生成四张截图。第四章用 `node voice-test.cjs --runs=20 --capture` 重建模拟表、截图和角色动作，用 `node voice-browser.cjs` 验证浏览器操作。第五章用 `node zone-test.cjs --runs=20 --capture` 重建关卡记录与素材，4-10 用 `node echo-test.cjs --capture`。在构建后从 game 目录运行 `node zone-browser.cjs` 进行鼠标、触屏和合成音频测试，需要 Playwright 与 Edge。在线版由仓库根目录的 build.cjs 构建，需要 Node.js 和 sharp。
 
 ```sh
 npm install --no-save --no-package-lock sharp
