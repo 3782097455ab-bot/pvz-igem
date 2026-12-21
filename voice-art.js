@@ -29,7 +29,10 @@ function voiceLevels(){
   line(j<2?deck[k][0]:threats[k][0],x+230,708,27,204,'#fff2cf');
   line(['跨路抛黏液','点按整路强扫','吸气时推进','红条交给 T 细胞'][j],x+230,757,21,200,'#a3ebef')
  }
- line('点角色查看图鉴    ·    试验场单独记录通关，可直接挑战任一关',836,844,23,1350,'#d6fff6')
+ let echoWon=false;try{echoWon=localStorage.getItem('epiwatch.voice.10')==='1'}catch{}
+ button(133,811,425,57,'4-10   声浪突围'+(echoWon?'  · 已通过':''),openEcho,echoWon?'teal':'gold',25);
+ line('点角色查看图鉴   ·   可直接挑战',836,843,22,507,'#d6fff6');
+ button(1114,811,425,57,'第五章  ·  宫颈转化区',zoneMenu,'teal',24)
 }
 // 手绘轮廓与局部动作共用同一个图鉴和战场时钟接口。
 function airArt(k,x,y,w,t,age=10){

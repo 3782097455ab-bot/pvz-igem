@@ -117,7 +117,7 @@ function describe(i){hover=i}
 function start(){
  if(phase==='pick')return confirmDeck();
  if(phase==='done'||phase==='lost'){reset();return}
- if(phase==='plan'){practice=series>0;phase='play';clock=0;pause(false);tell(stage||crypt||larynx?planTip():terrain[biome][2])}else pause(!paused)
+ if(phase==='plan'){practice=series>0;phase='play';clock=0;pause(false);tell(stage||crypt||larynx||cervix?planTip():terrain[biome][2])}else pause(!paused)
 }
 function point(e){
  const r=world.getBoundingClientRect(),s=Math.min(r.width/1672,r.height/941);
@@ -135,10 +135,13 @@ function spawn(row,k,col=4){
  if(k==='rupture'){hazards.push({row,col,x:xs[col],at:time+4});return}
  const type=k==='special'?species[biome]:null;
  if(type==='junction'){k='t';col=joint()}
+ const kind=k;
+ if(k==='persist'||k==='cluster'){k='t';col=joint()}
  const pap=k==='pap';if(pap)k='t';
  const fixed=k==='t';
  if(fixed&&foes.some(f=>f.row===row&&f.col===col&&f.k==='t'))return;
- const f={species:type,pap,k,row,col,origin:row,leg:0,turn:crypt&&type==='fork'?col:row===4?3:row+1,prior:4,x:fixed?xs[col]:type==='flakes'?xs[4]:1580,born:time,hp:life[k],max:life[k],res:0,deadline:time+12,hit:-10};
+ const f={species:type,pap,k,kind,row,col,origin:row,leg:0,turn:crypt&&type==='fork'?col:row===4?3:row+1,prior:4,x:fixed?xs[col]:type==='flakes'?xs[4]:1580,born:time,hp:life[k],max:life[k],res:0,deadline:time+12,hit:-10};
+ if(kind==='persist')f.hp=f.max=40;
  foes.push(f);
  if(k==='film'){f.x=xs[7];tell('隐窝菌膜遮住了路线！用中和抗体点最右列，或点同路浆细胞抛射。')}
  if(type==='flakes')addBlock(row,4);
@@ -148,7 +151,7 @@ function spawn(row,k,col=4){
 function protect(f){if(f.boost)return;f.deadline+=5;f.boost=true;effect(f.x,ys[f.row]-19,'pop','+5 秒','#44ffed')}
 function shoot(f,x,y,kind){
  if(f.hp<=f.res)return false;
- const damage=power[kind];f.res+=damage;shots.push({f,x,y,kind,damage,sx:x,sy:y,at:time});return true
+ const damage=kind==='trace'?(f.mark?40:20):power[kind];f.res+=damage;shots.push({f,x,y,kind,damage,sx:x,sy:y,at:time});return true
 }
 function place(x,y){
  if(phase!=='plan'&&phase!=='play')return;
@@ -240,12 +243,13 @@ function update(dt){
  }
  if(time>=sky){makeCoin(xs[(series*3+1)%8],ys[series%ys.length],true);sky+=nodeMode()&&stage>=15?9:stage?7:8;series++}
  blocks=blocks.filter(v=>v.end>time);fields=fields.filter(v=>time<v.until);
- updateHazards(dt);if(larynx)advanceAir();if(nodeMode())nodeAdvance();
+ updateHazards(dt);if(larynx)advanceAir();if(cervix)zoneSpread();if(nodeMode())nodeAdvance();
  units=units.filter(u=>!u.breakAt||time<u.breakAt);
  for(const u of units){
   if(u.due>time||u.mute>time||!period[u.i])continue;
   const x=xs[u.col],y=ys[u.row];
   if(u.i===0){makeCoin(x,y);u.last=time;u.due=time+9;continue}
+  if(u.i>=19){zoneAction(u);continue}
   if(u.i>=17){airAction(u);continue}
   if(u.i>=15){cryptAction(u,x,y);continue}
   const fold=xs[crypt?gateCols().at(-1):3];
