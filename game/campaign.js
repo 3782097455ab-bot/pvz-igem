@@ -36,7 +36,7 @@ const chapters=[
 chapters.forEach((a,i)=>finale(a[4],5,i<3?3:4));
 chapters.push(['指尖封口',[],[],'',[]]);
 const budgets=[250,125,125,175,175,175,175,175,175,200];
-function startingATP(){return crypt?.atp??budgets[stage]??0}
+function startingATP(){return larynx?.atp??crypt?.atp??budgets[stage]??0}
 // 只提示付得起的站位，开战后可以自行补齐。
 for(let i=0;i<9;i++){
  const entry=chapters[i];let pool=budgets[i+1];
@@ -47,10 +47,10 @@ let stage=0,cleared=0,localOK=true,award=-1,awaitCard=false,flashAt=-10;
 const progressKey='epiwatch.story.v1';
 try{const n=Number(localStorage.getItem(progressKey));if(Number.isInteger(n)&&n>=0&&n<=20)cleared=n}catch{localOK=false}
 const owned=i=>!prizes.includes(i)||prizes.indexOf(i)<cleared;
-const usable=i=>crypt?cryptRoster.includes(i)&&crypt.n>=(i===15?3:i===16?6:1):nodeMode()?nodeDeck.includes(i)&&(i<13||(nodePractice?prizes.indexOf(i)<stage-1:owned(i))):i<13&&(!stage||owned(i));
-const needT=()=>waves[biome].some(([,list])=>list.some(e=>e[2]==='t'||biome===4&&e[2]==='special'));
-const slots=()=>crypt?crypt.ids.length:stage?chapters[stage-1][1].length:capacity[biome];
-const label=()=>crypt?'试验 3-'+crypt.n+'  '+crypt.title:stage?(nodeMode()&&nodePractice?'练习 ':'')+levelNo(stage)+'  '+chapters[stage-1][0]:maps[biome]+'  ·  自由挑战';
+const usable=i=>larynx?voiceDeck.includes(i)&&larynx.n>=voiceUnlock(i):crypt?cryptRoster.includes(i)&&crypt.n>=(i===15?3:i===16?6:1):nodeMode()?nodeDeck.includes(i)&&(i<13||(nodePractice?prizes.indexOf(i)<stage-1:owned(i))):i<13&&(!stage||owned(i));
+const needT=()=>waves[biome].some(([,list])=>list.some(e=>['t','pap'].includes(e[2])||biome===4&&e[2]==='special'));
+const slots=()=>larynx?larynx.ids.length:crypt?crypt.ids.length:stage?chapters[stage-1][1].length:capacity[biome];
+const label=()=>larynx?'4-'+larynx.n+'  '+larynx.name:crypt?'试验 3-'+crypt.n+'  '+crypt.title:stage?(nodeMode()&&nodePractice?'练习 ':'')+levelNo(stage)+'  '+chapters[stage-1][0]:maps[biome]+'  ·  自由挑战';
 function launchStage(n,m=0){
  if(n>Math.min(19,cleared+1))return;
  if(n>10)return enterNode(n,false);
@@ -65,6 +65,12 @@ function launchStage(n,m=0){
 }
 function victory(){
  award=-1;
+ if(larynx){
+  const key='epiwatch.voice.'+larynx.n;
+  let first=true;
+  try{first=localStorage.getItem(key)!=='1';localStorage.setItem(key,'1')}catch{localOK=false}
+  if(first)award=larynx.n===1?17:larynx.n===3?18:-1
+ }
  if(nodeMode()&&nodePractice){award=prizes[stage-1]??-1}
  else if(stage&&stage>cleared){
   cleared=stage;award=prizes[stage-1]??-1;
@@ -73,6 +79,7 @@ function victory(){
  awaitCard=award>=0;flashAt=awaitCard?-10:animTime;go('prize')
 }
 function proceed(){
+ if(larynx)return larynx.n<9?enterVoice(larynx.n+1):voiceMenu();
  if(crypt)return crypt.n<9?enterCrypt(crypt.n+1):openFinal(3);
  if(nodeMode()){if(stage<19)enterNode(stage+1,nodePractice);else openFinal(2);return}
  if(stage===10&&!sprint.demo){nodeSelect();return}

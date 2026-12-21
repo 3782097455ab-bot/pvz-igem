@@ -11,6 +11,7 @@ const enemies=Object.keys(threats);
 const toolBook=[['吞噬清理','点工具，再点已部署的单位或碎屑。开战前退还费用并重置该卡，战斗中移除不退。'],['FBH 小医生','每路只有一次机会。移动目标冲到最左侧时，医生自动跑过本路清场，不能阻止感染格超时。'],['ATP','点击掉落的金色能量球，每枚获得 25 ATP。线粒体需要放入战场，才会定时产出 ATP。']];
 const imageFrame=()=>[0,0,1,2,2,0][Math.floor(animTime*2.7)%6];
 function foePic(k,x,y,w,animated=true){
+ if(k==='plug'||k==='pap')return airArt(k,x,y,w,animated?animTime:0);
  if(k==='film')return filmArt(x,y,w,animated?animTime:0);
  if(k==='strep')return cryptPortrait(k,x,y,w,animated?animTime:0,animated?animTime%4:10);
  if(nodeTypes[k])return nodeArt(k,x,y,w,animated?animTime:0,animated?'demo':'idle');
@@ -25,6 +26,7 @@ function foePic(k,x,y,w,animated=true){
 function showBook(from){backPage=from;detail=0;tab=0;go('book')}
 function showItem(group,id,x,y,w,motion){
  if(group===0){
+  if(id>=17)return airArt(id,x,y,motion?245:w,motion?animTime:0,motion?(animTime-entered)%3:10);
   if(id>=15)return cryptPortrait(id,x,y,motion?248:w,motion?animTime:0,motion?(animTime-entered)%2.9:10);
   if(motion&&buddies[id]){fieldArt(c,id,x,y,261,animTime-entered);return}
   const n=deck[id][2];
@@ -35,18 +37,19 @@ function showItem(group,id,x,y,w,motion){
  else if(id===1)pic(c,'doctor',x,y,w,w,0,motion?imageFrame():0);
  else toolMotion(id,x,y,w,motion)
 }
-const bookCards=[...order,13,14,15,16];
+const bookCards=[...order,13,14,15,16,17,18];
 const targetRoles={grain:'接收',jet:'接收',shell:'接收',complex:'留存',relay:'接应',apoptotic:'胞葬',rupture:'胞葬',t:'处理',junction:'处理'};
 function book(){
  bg('book');
  txt(c,'微 观 图 鉴',445,108,49,'#763419');
  ['出战卡','敌人与任务','工具'].forEach((s,j)=>button(118+j*223,158,206,62,s,()=>{tab=j;detail=0;entered=animTime},j===tab?'teal':'cream',28));
- const list=[bookCards,[...enemies,...nodeKeys,'strep','film'],[0,1,2,3,4]][tab],id=list[detail];
+ const list=[bookCards,[...enemies,...nodeKeys,'strep','film','plug','pap'],[0,1,2,3,4]][tab],id=list[detail];
  const name=k=>tab===0?deck[k][0]:tab===1?(nodeTypes[k]||threats[k])[0]:toolBook[k][0];
- const local=tab===0?id>=15:tab===1&&(id==='strep'||id==='film');
+ const airway=tab===0?id>=17:tab===1&&['plug','pap'].includes(id);
+ const local=tab===0?id>=15&&id<17:tab===1&&(id==='strep'||id==='film');
  const node=tab===0?id===13||id===14:tab===1&&!!nodeTypes[id];
  list.forEach((k,j)=>{
-  const cols=tab===1?5:4,cw=cols===5?124:153;
+  const cols=tab===1||tab===0&&list.length>16?5:4,cw=cols===5?124:153;
   const x=115+j%cols*(cols===5?133:167),y=239+Math.floor(j/cols)*149,selected=detail===j;
   const over=zone(x,y,cw,139,()=>{detail=j;entered=animTime});
   const role=tab===1&&targetRoles[k],tone=role?'#18625e':'#67391a';
@@ -59,16 +62,16 @@ function book(){
  });
  txt(c,name(id),1240,116,45,'#723415');
  c.save();c.beginPath();c.roundRect(920,174,622,301,26);c.clip();
- const m=node?1:local||tab===2&&id>=3?2:tab===1&&species.includes(id)?species.indexOf(id):0;
+ const m=airway?3:node?1:local||tab===2&&id>=3?2:tab===1&&species.includes(id)?species.indexOf(id):0;
  c.drawImage(imgs[grounds[m]],920,174,622,350);c.fillStyle='#fff0c73d';c.fillRect(920,174,622,301);
  showItem(tab,id,1231,320,309,true);c.restore();panel(c,920,174,622,301,26,'#0000','#9d562c',5);
- const attr=tab===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':node?'引流淋巴结   ·   '+targetRoles[id]+'任务':tab===1?local?id==='film'?'腭扁桃体隐窝   ·   后排干扰':'腭扁桃体隐窝   ·   细菌':(species.includes(id)?maps[m]+'  ·  '+(targetRoles[id]||'拦截'):(targetRoles[id]||'通用敌人')):id>=3?'第三章试验场   ·   战场工具':'战场工具';
+ const attr=tab===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':node?'引流淋巴结   ·   '+targetRoles[id]+'任务':tab===1?airway?'喉部声带   ·   '+(id==='pap'?'固定病灶':'气道阻塞'):local?id==='film'?'腭扁桃体隐窝   ·   后排干扰':'腭扁桃体隐窝   ·   细菌':(species.includes(id)?maps[m]+'  ·  '+(targetRoles[id]||'拦截'):(targetRoles[id]||'通用敌人')):id>=3?'第三章试验场   ·   战场工具':'战场工具';
  line(node&&tab===0?'第二章   ·   '+attr:attr,1231,521,28,635,'#964128');
- const note=id==='film'?'扁桃体隐窝可见细菌生物膜，遮路和一击清除是游戏设定。':local?(id===15?'口腔中的黏蛋白能帮助聚集部分微生物。':id===16?'中性粒细胞能吞噬细菌，群攻为游戏演示。':'A 群链球菌能引起咽炎，与 HPV 是不同病原体。'):node?nodeTypes[id]?.[2]||(id===13?'树突状细胞可将抗原信息呈递给 T 细胞。':'滤泡树突与迁移性树突状细胞分工不同。'):tab===0?({2:'中和抗体能阻止游离颗粒进入细胞。',4:'Ⅰ 型干扰素让邻近细胞进入抗病毒状态。',6:'分泌型 IgA 在黏膜表面帮助阻挡病原体。',7:'上皮细胞彼此紧密排列，共同形成屏障。',9:'巨噬细胞还能清理凋亡细胞，称为胞葬。'})[id]:tab===1?({rupture:'胞葬可清理凋亡细胞。直线冲击是游戏想象。',p:'HPV 有蛋白质衣壳，没有脂质包膜。',flakes:'表皮脱屑可伴随病毒颗粒释放。',lobber:'引流淋巴结接收抗原，投球是游戏演出。',fork:'扁桃体隐窝是上皮向内凹陷的结构。',rush:'声带振动帮助发声，病毒不会随节拍冲刺。',junction:'宫颈转化区正常也存在，交界本身无需消灭。'})[id]:null;
+ const note=airway?voiceNotes[id]:id==='film'?'扁桃体隐窝可见细菌生物膜，遮路和一击清除是游戏设定。':local?(id===15?'口腔中的黏蛋白能帮助聚集部分微生物。':id===16?'中性粒细胞能吞噬细菌，群攻为游戏演示。':'A 群链球菌能引起咽炎，与 HPV 是不同病原体。'):node?nodeTypes[id]?.[2]||(id===13?'树突状细胞可将抗原信息呈递给 T 细胞。':'滤泡树突与迁移性树突状细胞分工不同。'):tab===0?({2:'中和抗体能阻止游离颗粒进入细胞。',4:'Ⅰ 型干扰素让邻近细胞进入抗病毒状态。',6:'分泌型 IgA 在黏膜表面帮助阻挡病原体。',7:'上皮细胞彼此紧密排列，共同形成屏障。',9:'巨噬细胞还能清理凋亡细胞，称为胞葬。'})[id]:tab===1?({rupture:'胞葬可清理凋亡细胞。直线冲击是游戏想象。',p:'HPV 有蛋白质衣壳，没有脂质包膜。',flakes:'表皮脱屑可伴随病毒颗粒释放。',lobber:'引流淋巴结接收抗原，投球是游戏演出。',fork:'扁桃体隐窝是上皮向内凹陷的结构。',rush:'声带振动帮助发声，病毒不会随节拍冲刺。',junction:'宫颈转化区正常也存在，交界本身无需消灭。'})[id]:null;
  para(tab===0?deck[id][3]:node?nodeTypes[id][1]:tab===1?threats[id][1]:toolBook[id][1],925,577,24,614,'#183e45',1.33);
  if(tab===0&&id===14)line('全称  ·  滤泡树突状细胞',1231,658,21,610,'#0f575b');
  if(note)line('生物学  ·  '+note,1226,706,22,614,'#854222');
- const status=tab===0?local?'试验场 3-'+(id===15?3:6)+' 起可用':owned(id)?'主线已解锁':'通过 '+levelNo(prizes.indexOf(id)+1)+' 后解锁':tab===1?'绿签标明任务类型':'点击左页切换';
+ const status=tab===0?airway?'试验场 4-'+voiceUnlock(id)+' 起可用':local?'试验场 3-'+(id===15?3:6)+' 起可用':owned(id)?'主线已解锁':'通过 '+levelNo(prizes.indexOf(id)+1)+' 后解锁':tab===1?'绿签标明任务类型':'点击左页切换';
  line(status,1075,782,24,340,'#1d705e');
  button(1319,739,213,71,'返回',()=>go(backPage),'teal')
 }
@@ -91,11 +94,11 @@ function rules(){
  line('角色能力和组织场景均为游戏化演示，不代表真实治疗效果。',447,788,21,650,'#7a4723');
  button(975,739,258,71,'返回主菜单',()=>go('home'),'cream');button(1264,739,258,71,'开始游戏',()=>cleared>=10?nodeSelect():launchStage(cleared+1),'teal')
 }
-function deckKey(){if(crypt)return 'epiwatch.draft3.'+crypt.n;return 'epiwatch.08.'+(stage?'stage'+stage:'map'+biome)}
+function deckKey(){if(larynx)return 'epiwatch.draft4.'+larynx.n;if(crypt)return 'epiwatch.draft3.'+crypt.n;return 'epiwatch.08.'+(stage?'stage'+stage:'map'+biome)}
 function openPicker(){
  let saved;
  try{saved=JSON.parse(localStorage.getItem(deckKey()))}catch{}
- picks=Array.isArray(saved)&&saved.length===slots()&&new Set(saved).size===slots()&&saved.every(i=>(crypt?cryptRoster:nodeMode()?nodeDeck:order).includes(i)&&usable(i))?saved:stage?[]:[...tactics[biome][0][1]];
+ picks=Array.isArray(saved)&&saved.length===slots()&&new Set(saved).size===slots()&&saved.every(i=>(larynx?voiceDeck:crypt?cryptRoster:nodeMode()?nodeDeck:order).includes(i)&&usable(i))?saved:stage?[]:[...tactics[biome][0][1]];
  pickNote='';hover=-1;viewKind=null;go('pick')
 }
 function confirmDeck(){
@@ -103,7 +106,7 @@ function confirmDeck(){
  else if(nodeMode()&&stage>=13&&!picks.includes(13))pickNote='本关有呈递任务，请带树突状细胞。';
  else if(nodeMode()&&stage>=15&&!picks.includes(9))pickNote='本关有胞葬任务，请带巨噬细胞。';
  else if(needT()&&!picks.some(i=>[3,8,12].includes(i)))pickNote='请带一张能处理感染格的卡，例如效应 T。';
- else if(!picks.some(i=>[1,2,9,16].includes(i)))pickNote='请带一张能对付移动颗粒的卡，例如浆细胞。';
+ else if(!picks.some(i=>[1,2,9,16,17,18].includes(i)))pickNote='请带一张能对付移动颗粒的卡，例如浆细胞。';
  else{
   try{localStorage.setItem(deckKey(),JSON.stringify(picks))}catch{localOK=false}
   reset();go('battle')
@@ -111,7 +114,7 @@ function confirmDeck(){
 }
 function toggle(i){
  hover=i;pickNote='';viewKind=null;
- if(!usable(i)){pickNote=crypt?'试验场 3-'+(i===15?3:6)+' 起可用。':'通过 '+levelNo(prizes.indexOf(i)+1)+' 后解锁。';return}
+ if(!usable(i)){pickNote=larynx?'第四章 4-'+voiceUnlock(i)+' 起可用。':crypt?'试验场 3-'+(i===15?3:6)+' 起可用。':'通过 '+levelNo(prizes.indexOf(i)+1)+' 后解锁。';return}
  if(picks.includes(i))picks=picks.filter(v=>v!==i);
  else if(picks.length>=slots())pickNote='卡槽已满，点击上方卡牌先移出一张。';
  else picks.push(i)
@@ -133,7 +136,7 @@ function picker(){
   portrait(id,973,89,109,imageFrame());line(nodePractice?'伙伴预览':'首通解锁',1124,69,21,174,'#90e6d2');line(deck[id][0],1124,108,26,176,'#ffde86');
   zone(907,34,326,113,()=>{showBook('pick');detail=bookCards.indexOf(id)})
  }
- button(1266,51,174,72,'选择关卡',()=>crypt?cryptMenu():go('levels'),'teal',25);
+ button(1266,51,174,72,'选择关卡',()=>larynx?voiceMenu():crypt?cryptMenu():go('levels'),'teal',25);
  button(1458,51,153,72,'主菜单',()=>go('home'),'cream',26);
  plate(16,190,966,723);
  txt(c,'选择出战卡    '+picks.length+' / '+slots(),243,242,34,'#ffefce');
@@ -145,18 +148,18 @@ function picker(){
   para(chapters[stage-1][3],312,691,22,595,'#d5fff3',1.35)
  }
  let mouse=-1;
- (crypt?cryptRoster:nodeMode()?nodeDeck:order).forEach((i,j)=>{
-  const cols=crypt?5:4,x=46+j%cols*(crypt?183:229),y=290+Math.floor(j/cols)*159,on=picks.includes(i),free=usable(i);
-  const over=zone(x,y,crypt?174:214,148,()=>toggle(i));
+ (larynx?voiceDeck:crypt?cryptRoster:nodeMode()?nodeDeck:order).forEach((i,j)=>{
+  const narrow=crypt||larynx,cols=narrow?5:4,x=46+j%cols*(narrow?183:229),y=290+Math.floor(j/cols)*159,on=picks.includes(i),free=usable(i);
+  const over=zone(x,y,narrow?174:214,148,()=>toggle(i));
   if(over)mouse=i;
-  c.save();if(crypt){c.translate(x,0);c.scale(174/214,1);c.translate(-x,0)}
+  c.save();if(narrow){c.translate(x,0);c.scale(174/214,1);c.translate(-x,0)}
   panel(c,x,y,214,148,16,grad(y,147,...(!free?['#698990','#446773']:on?['#d2ffeb','#72dac2']:['#fff6d3','#ffdd9f'])),over?'#ffb940':on?'#34ffd3':'#092334',over||on?5:3);
   if(!free)c.globalAlpha=.5;
   portrait(i,x+110,y+46,i===2?87:buddies[i]?95:102);c.globalAlpha=1;
   if(free){pic(c,'atp',x+20,y+23,26);txt(c,''+deck[i][1],x+46,y+24,20,'#4a3426')}
   if(on){oval(c,x+188,y+24,17,17,'#0a7966');txt(c,''+(picks.indexOf(i)+1),x+188,y+25,20,'white')}
   txt(c,deck[i][0],x+107,y+101,24,free?'#163c45':'#deebef');
-  txt(c,free?(nodeMode()?({9:'近战 / 胞葬',11:'接应 / 加速'}[i]||roles[i]):roles[i])+' · '+cooldown[i]+'s':crypt?'3-'+(i===15?3:6)+' 起可用':'通过 '+levelNo(prizes.indexOf(i)+1)+' 解锁',x+107,y+130,18,free?'#594132':'#ffefcc');c.restore()
+  txt(c,free?(nodeMode()?({9:'近战 / 胞葬',11:'接应 / 加速'}[i]||roles[i]):roles[i])+' · '+cooldown[i]+'s':larynx?'4-'+voiceUnlock(i)+' 起可用':crypt?'3-'+(i===15?3:6)+' 起可用':'通过 '+levelNo(prizes.indexOf(i)+1)+' 解锁',x+107,y+130,18,free?'#594132':'#ffefcc');c.restore()
  });
  if(crypt){
   panel(c,777,613,172,142,18,'#0e3e50','#79d4c3',3);

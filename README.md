@@ -2,7 +2,15 @@
 
 [开始游戏](https://3782097455ab-bot.github.io/pvz-igem/)　|　[第二章选关](https://3782097455ab-bot.github.io/pvz-igem/#chapter2)　|　[直接体验 1-10 指尖封口](https://3782097455ab-bot.github.io/pvz-igem/#sprint)　|　[HPV 大王八段推演（策划稿）](https://3782097455ab-bot.github.io/pvz-igem/大王八段推演.html)
 
-一款以 HPV 和免疫防御为主题的中文塔防科普游戏。第一章「手指表皮」含九个布阵关和一个手指操作特别关，第二章「引流淋巴结」开放到 2-10。第三章「腭扁桃体隐窝」十关提供独立试玩。另有五张自由挑战地图。第四章、第五章和最终首领仍在策划。
+一款以 HPV 和免疫防御为主题的中文塔防科普游戏。第一章「手指表皮」含九个布阵关和一个手指操作特别关，第二章「引流淋巴结」开放到 2-10。第三章「腭扁桃体隐窝」十关提供独立试玩。另有五张自由挑战地图。第四章「喉部声带」4-1 至 4-9 已开放独立试玩。4-10、第五章和最终首领仍在策划。
+
+## 第四章 · 喉部声带
+
+[进入第四章](https://3782097455ab-bot.github.io/pvz-igem/?v=voice8#voice)　|　[关卡波次和 720 局推演](game/第四章布局与模拟.md)　|　[声带、气道与资料来源](game/第四章声带与气道.md)　|　[实战图](game/第四章-实战9.png)
+
+4-1 至 4-4 用五路练习气流节拍。4-5 起扩为六路，中间两路代表同一个声门。先让杯状细胞抛黏液，等一群目标进入湿润区再点纤毛细胞强扫。4-6 起的固定病灶请交给 T 或 NK 细胞处理。可以直接进入各关，胜利后单独保存通关标记。
+
+![第四章角色动作](game/第四章-角色动作.gif)
 
 ## 特别关直达
 
@@ -57,7 +65,7 @@
 
 ## 开发和发布
 
-在 game 目录运行 `node test.cjs --sweep` 可重跑战斗模拟，需要安装 @napi-rs/canvas。游戏本身不依赖 Node.js。第二章运行 `node node-test.cjs --sweep` 和 `node node-plan.cjs` 可以重建测试数据与时间表。第三章使用 `node test.cjs --crypt` 对照两件工具开启与关闭的结果。两关的回归测试用 `node finales-test.cjs`，附加 `--capture` 可重新生成四张截图。在线版由仓库根目录的 build.cjs 构建，需要 Node.js 和 sharp。
+在 game 目录运行 `node test.cjs --sweep` 可重跑战斗模拟，需要安装 @napi-rs/canvas。游戏本身不依赖 Node.js。第二章运行 `node node-test.cjs --sweep` 和 `node node-plan.cjs` 可以重建测试数据与时间表。第三章使用 `node test.cjs --crypt` 对照两件工具开启与关闭的结果。两关的回归测试用 `node finales-test.cjs`，附加 `--capture` 可重新生成四张截图。第四章用 `node voice-test.cjs --runs=20 --capture` 重建模拟表、截图和角色动作，用 `node voice-browser.cjs` 验证浏览器操作。在线版由仓库根目录的 build.cjs 构建，需要 Node.js 和 sharp。
 
 ```sh
 npm install --no-save --no-package-lock sharp

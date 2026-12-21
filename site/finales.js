@@ -344,5 +344,5 @@ function finaleScene(){
  button(365,666,277,78,'返回选关',back,'cream',28);
  if(pause||won)button(685,666,302,78,'重新挑战',()=>openFinal(e.n),'teal',28);
  const start=()=>{e.state='run'};
- button(intro||(!pause&&!won)?748:1028,666,intro||(!pause&&!won)?552:277,78,intro?(relay?(e.demo?'开始练习':'开始递送'):'开始翻找'):pause?'继续':won?(relay?'第三章试验场':'主菜单'):'再试一次',intro||pause?start:won?(relay?cryptMenu:()=>go('home')):()=>{openFinal(e.n);extra.state='run'},'gold',30)
+ button(intro||(!pause&&!won)?748:1028,666,intro||(!pause&&!won)?552:277,78,intro?(relay?(e.demo?'开始练习':'开始递送'):'开始翻找'):pause?'继续':won?(relay?'第三章试验场':'第四章试验场'):'再试一次',intro||pause?start:won?(relay?cryptMenu:voiceMenu):()=>{openFinal(e.n);extra.state='run'},'gold',30)
 }

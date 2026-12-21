@@ -9,6 +9,7 @@ function showDocs(){
  }
 }
 function terrainArt(){
+ if(larynx)return airField();
  if(nodeMode())return nodeLabels();
  const dashed=(x,y,toX,toY)=>{
   c.save();c.strokeStyle='#fff6d1';c.lineWidth=5;c.setLineDash([8,11]);c.beginPath();c.moveTo(x,y);c.lineTo(toX,toY);c.stroke();c.restore()
@@ -42,7 +43,7 @@ function terrainArt(){
 }
 function battle(){
 
- if(nodeMode())paintNodeMap();else c.drawImage(imgs[grounds[biome]],0,0,1672,941);
+ if(larynx)airBackground();else if(nodeMode())paintNodeMap();else c.drawImage(imgs[grounds[biome]],0,0,1672,941);
  const reveal=isReveal();
  if(reveal)drawPockets();
  else{
@@ -83,7 +84,7 @@ function battle(){
   const marked=new Set();
   for(const [sec,r,k,col] of script.slice(next,next+3)){
    const delay=sec-clock;if(!preview&&delay>4)break;
-   const x=nodeMode()?xs[col??7]:k==='t'||k==='rupture'?xs[col]:k==='special'&&biome===0?xs[4]:k==='special'&&biome===4?xs[projectedCol(sec)]:1546;
+   const x=nodeMode()?xs[col??7]:k==='t'||k==='pap'||k==='rupture'?xs[col]:k==='special'&&biome===0?xs[4]:k==='special'&&biome===4?xs[projectedCol(sec)]:1546;
    const key=r+'-'+x;if(marked.has(key))continue;marked.add(key);
    const y=ys[r]-(nodeMode()?0:units.some(u=>u.row===r&&xs[u.col]===x)||opening.some(([,col,row])=>row===r&&xs[col]===x)?28:0);
    panel(c,x-104,y-56,208,39,18,k==='special'?'#7e3050':'#18415c','#ffdbac',2);
@@ -92,18 +93,26 @@ function battle(){
  }
  for(const v of fields){
   const a=xs[Math.max(0,v.col-1)]-89,b=xs[Math.min(7,v.col+1)]+89;
+  if(v.mucus){airPool(v,a,b);continue}
   panel(c,a,ys[v.row]-58,b-a,116,27,v.slow?'#28a1ff59':'#55eed14d',v.slow?'#3140a1':'#14aa9d',5);
   if(v.slow){fieldArt(c,6,a+66,ys[v.row]-8,97,time+8-v.until,'battle');txt(c,'减速 1/3　'+Math.ceil(v.until-time)+'s',(a+b)/2,ys[v.row]+36,20,'white',5);continue}
   fieldArt(c,4,a+60,ys[v.row]+14,83,time+10-v.until,'battle');
  }
  for(const f of foes)if(f.k==='t'){
-  const y=ys[f.row];if(f.species==='junction')pic(c,'junction',f.x,y,202,202,0,f.deadline-time<4?2:Math.floor(time*3)%2);
+  const y=ys[f.row];if(f.pap)airArt('pap',f.x,y,123,time,time-f.hit);else if(f.species==='junction')pic(c,'junction',f.x,y,202,202,0,f.deadline-time<4?2:Math.floor(time*3)%2);
   else pic(c,'tile',f.x,y,193,133);
   pic(c,'marker',f.x-25,y-41,94,21);txt(c,Math.ceil(f.deadline-time)+'s',f.x+54,y-41,23,f.boost?'#76ffe7':'white',5)
  }
  for(const u of units){
   const x=xs[u.col],y=ys[u.row],d=time-u.last,id=deck[u.i][2];
-  if(u.i>=15)cryptPortrait(u.i,x,y,120,time,d,u.face);
+  if(u.i>=17){
+   airArt(u.i,x,y,ys.length===6?109:128,time,d);
+   if(u.i===18){
+    const ready=u.charge<=time;
+    panel(c,x+23,y-49,60,32,14,ready?'#086052':'#173b50',ready?'#fff09a':'#79cfdf',3);
+    txt(c,ready?'强扫':Math.ceil(u.charge-time)+'s',x+53,y-33,19,ready?'#fff4a3':'#fff')
+   }
+  }else if(u.i>=15)cryptPortrait(u.i,x,y,120,time,d,u.face);
   else if(u.i===7){
    fieldArt(c,7,x,y,165,time,'battle',u.breakAt?Math.max(0,4+time-u.breakAt):0);
    if(u.breakAt)txt(c,Math.ceil(u.breakAt-time)+'s',x+61,y+34,24,'#fff',6)
@@ -129,7 +138,8 @@ function battle(){
  const veiled=routesHidden();
  for(const f of foes)if(f.k!=='t'&&f.k!=='film'){
   const y=enemyY(f);
-  if(f.k==='strep'){
+  if(f.k==='plug')airArt('plug',f.x,y,131,time,time-f.hit);
+  else if(f.k==='strep'){
    showChain(f,y)
   }
   else if(nodeHP[f.k])nodeFoe(f,y);
@@ -156,8 +166,8 @@ function battle(){
    const title={flakes:'带屑',lobber:f.sent?'已投球':'后排干扰',fork:forkTag(f),rush:fieldHit(f)?'黏附中':isFast(f)?'冲刺':'蓄力'}[f.species];
    const tx=Math.max(f.x,65);
    const redirect=crypt&&f.species==='fork'&&!f.bound&&f.leg<gateCols().length;
-   panel(c,tx-62,y-75,124,30,13,redirect?(f.leg?'#075867':'#822f1f'):'#452352');
-   txt(c,title,tx,y-59,20,redirect&&f.leg?'#98fff3':'#fff5ba');
+   panel(c,tx-62,y-(larynx?58:75),124,30,13,redirect?(f.leg?'#075867':'#822f1f'):'#452352');
+   txt(c,title,tx,y-(larynx?42:59),20,redirect&&f.leg?'#98fff3':'#fff5ba');
    if(f.species==='lobber'&&!f.sent&&f.target&&units.includes(f.target)){
     const u=f.target,x=xs[u.col],p=clamp((time-f.born-1.45)/2.55);
     const covered=nearbyHelper(u,true);
@@ -176,6 +186,7 @@ function battle(){
   for(let i=1;i<4;i++)oval(c,s.x-15*i*Math.cos(a),s.y-15*i*Math.sin(a),8-i,8-i,'#ffdf5a');
   if(s.kind==='manual')badge(c,2,s.x,s.y,83);else raw(c,0,s.x,s.y,70,0,a+PI/2)
  }
+ if(larynx)airMotion();
  if(nodeMode())drawNodeJobs();
  showDocs();
  for(const v of coins){ring(c,v.x,v.y,37,'#fff1a5',5);pic(c,'atp',v.x,v.y,62)}
