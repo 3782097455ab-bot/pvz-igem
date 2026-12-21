@@ -7,7 +7,21 @@ const cargo=[
  ['relay','待呈递信号',13,'呈递','#d9bcff'],
  ['complex','免疫复合物',14,'留存','#ffb2df']
 ];
-const relayOrder=[0,1,2,0,1],relayLimit=55,travel=2.4;
+const relayOrder=[0,1,2,0,1],relayQuota=4,relayPeriod=7,travel=2.4;
+const relayTotal=relayQuota*relayOrder.length;
+// 每行是从右侧入口到左侧终点的映射。相邻两轮分别改动 3、4、5、4、5、5、5、5 路。
+const relayRoutes=[
+ [0,1,2,3,4],
+ [1,2,0,3,4],
+ [1,3,2,4,0],
+ [2,4,1,0,3],
+ [0,4,3,1,2],
+ [1,3,4,2,0],
+ [2,4,3,0,1],
+ [3,2,1,4,0],
+ [4,0,3,2,1]
+].map(weaveChannels);
+const relayLimit=relayRoutes.length*relayPeriod;
 const rewards=[1,9,16,15,7,2];
 function openFinal(n){
  closeCrypt();switchLanes();stage=0;nodePractice=false;biome=n-1;
@@ -51,7 +65,7 @@ function stepFinal(dt){
   }
  }
  e.sent=e.sent.filter(f=>!f.done);
- if(e.score===15){
+ if(e.score===relayTotal){
   e.state='won';
   if(!e.demo&&cleared===19){
    cleared=20;try{localStorage.setItem(progressKey,'20')}catch{localOK=false}
@@ -59,30 +73,56 @@ function stepFinal(dt){
  }else if(e.t>=relayLimit)e.state='lost'
 }
 function relayTip(msg){extra.hint=msg;extra.msgAt=extra.t}
-// 每七秒改变新信号的入口。在途信号始终沿发车时确定的水道。
-function destination(r){
- const step=Math.floor(extra.t/7);
- const pairs=[[0,1,2,3,4],[1,0,2,3,4],[0,2,1,4,3],[0,1,3,2,4],[1,0,2,4,3]];
- return pairs[step===0?0:1+(step-1)%4][r]
+// 将排列拆为相邻水道的两两交叉，避免多条线在同一点重合。
+// 图形、终点和在途信号共用同一条路径，换道只影响新出发的信号。
+function weaveChannels(exits){
+ const lanes=exits.map((_,i)=>i),paths=lanes.map(i=>[i]);
+ for(let step=0;step<lanes.length;step++){
+  let changed=false;
+  for(let a=step%2;a+1<lanes.length;a+=2){
+   if(exits[lanes[a]]<exits[lanes[a+1]])continue;
+   [lanes[a],lanes[a+1]]=[lanes[a+1],lanes[a]];changed=true
+  }
+  if(changed)lanes.forEach((from,row)=>paths[from].push(row))
+ }
+ return paths
 }
+function relayRound(){return Math.min(relayRoutes.length-1,Math.floor(extra.t/relayPeriod))}
+function channel(r){return relayRoutes[relayRound()][r]}
+function destination(r){return channel(r).at(-1)}
 function sendSignal(r){
  const e=extra,to=destination(r),id=e.choice;
- if(e.counts[to]===3)return relayTip('这一路已经完成，找还没亮满三盏灯的伙伴。');
+ if(e.counts[to]===relayQuota)return relayTip('这一路已经完成，找还没亮满四盏灯的伙伴。');
  if(e.sent.some(f=>f.to===to))return relayTip('信号已经在路上，先送另一路。');
  if(!e.stock[id])return relayTip('这类信号正在补充，可以先发另一种。');
- e.stock[id]--;e.sent.push({from:r,to,id,start:e.t});
+ e.stock[id]--;e.sent.push({path:channel(r),to,id,start:e.t});
  relayTip('第 '+(r+1)+' 路入口  →  第 '+(to+1)+' 路。已发出的信号不会改道。')
 }
-function channelY(from,to,p){
- const v=clamp((p-.23)/.45);
- return lerp(ys[from],ys[to],v*v*(3-2*v))
+function channelY(path,p){
+ if(path.length===1)return ys[path[0]];
+ const v=clamp((p-.08)/.84)*(path.length-1);
+ const j=Math.min(path.length-2,Math.floor(v)),u=v-j;
+ return lerp(ys[path[j]],ys[path[j+1]],u*u*(3-2*u))
+}
+const channelX=p=>1320-808*p;
+function drawChannels(t){
+ for(let r=0;r<ys.length;r++){
+  const path=channel(r);
+  c.save();c.lineCap='round';c.beginPath();
+  for(let h=0;h<=96;h++)c.lineTo(channelX(h/96),channelY(path,h/96));
+  for(const [w,col] of [[44,'#092e43'],[35,'#55cabc'],[26,'#145975']]){
+   c.strokeStyle=col;c.lineWidth=w;c.stroke()
+  }
+  c.setLineDash([9,23]);c.lineDashOffset=-t*63;c.strokeStyle='#bffff8';c.lineWidth=5;c.stroke();c.restore();
+  for(const p of [.066,.935])txt(c,'‹',channelX(p),ys[p<.5?r:path.at(-1)]-3,44,'#fff6bd',4)
+ }
 }
 function relayScene(){
  const e=extra,t=e.t;
  bg('m2');shade(.15);
  panel(c,-6,-6,1684,149,16,'#0a3749');
  line('2-10   信号接力',165,48,32,285,'#ffe39b');
- line('已送达  '+e.score+' / 15',161,99,26,280,'white');
+ line('已送达  '+e.score+' / '+relayTotal,161,99,26,280,'white');
  cargo.forEach(([k,name,id,job,color],i)=>{
   const x=320+i*300,sel=e.choice===i,ready=e.stock[i]>0;
   const over=zone(x,12,282,116,()=>{e.choice=i;relayTip(name+'  →  '+deck[id][0]+' · '+job)});
@@ -92,31 +132,25 @@ function relayScene(){
   for(let j=0;j<3;j++)panel(c,x+113+j*49,77,43,22,10,j<e.stock[i]?'#15cdb8':'#567685','#123541',3);
   if(!ready)line('补充中',x+180,90,18,140,'white')
  });
- line('剩余 '+Math.ceil(relayLimit-t)+' 秒',1348,47,30,232,t>=45?'#ff9579':'#ffdf86');
+ line('剩余 '+Math.ceil(relayLimit-t)+' 秒',1348,47,30,232,relayLimit-t<=10?'#ff9579':'#ffdf86');
  line(4-Math.floor(t%4)+' 秒后各补 1 枚',1348,97,22,223,'#b3fff1');
  button(1488,28,153,77,'暂停',pauseFinal,'teal');
- for(const [x,s] of [[281,'接收区   ·   每路三枚'],[922,(7-Math.floor(t%7))+' 秒后水道改变'],[1490,'从这里发出']]){
-  panel(c,x-146,149,292,39,20,'#0a3448e8','#74dbc8',2);line(s,x,169,23,269,'#fff2c4')
+ const last=relayRound()===relayRoutes.length-1;
+ const remaining=relayPeriod-Math.floor(t%relayPeriod);
+ const change=last?'最后一轮  ·  五路交叉':remaining+' 秒后水道改变';
+ for(const [x,s] of [[281,'接收区   ·   每路 '+relayQuota+' 枚'],[922,change],[1490,'从这里发出']]){
+  const warn=s===change&&!last&&remaining===1;
+  panel(c,x-146,149,292,39,20,warn?'#893d25':'#0a3448e8',warn?'#ffcf68':'#74dbc8',2);
+  line(s,x,169,23,269,'#fff2c4')
  }
- const hovered=ys.findIndex(y=>hit(1285,y-60,357,120));
- for(let j=0;j<5;j++){
-  const r=(j+hovered+1)%5,to=destination(r),active=r===hovered;
-  const busy=e.counts[to]===3||e.sent.some(f=>f.to===to);
-  c.save();c.lineCap='round';c.beginPath();
-  for(let h=0;h<=50;h++)c.lineTo(1320-824*h/50,channelY(r,to,h/50));
-  for(const [w,col] of [[53,'#083652de'],[44,active?'#ffe592':busy?'#567887':'#4ebcb9'],[33,active?'#bd7d37':'#145975']]){
-   c.strokeStyle=col;c.lineWidth=w;c.stroke()
-  }
-  c.setLineDash([10,26]);c.lineDashOffset=-t*63;c.strokeStyle=busy?'#b0d4d477':'#bffff8';c.lineWidth=6;c.stroke();c.restore();
-  for(const p of [.16,.79])txt(c,'‹',1320-824*p,channelY(r,to,p)-3,46,'#fff6bd',4)
- }
+ drawChannels(t);
  ys.forEach((y,r)=>{
-  const [k,name,id,job,col]=cargo[relayOrder[r]],age=t-e.pulse[r],full=e.counts[r]===3;
+  const [k,name,id,job,col]=cargo[relayOrder[r]],age=t-e.pulse[r],full=e.counts[r]===relayQuota;
   panel(c,30,y-57,505,114,47,full?'#155f5a':'#12384ef5',full?'#7bf5c0':col,4);
   nodeArt(k,90,y,98,t+r);
   line(deck[id][0],242,y-23,26,192,col);
-  for(let a=0;a<3;a++){
-   const x=193+47*a;oval(c,x,y+21,17,17,a<e.counts[r]?'#ffcb43':'#072332');
+  for(let a=0;a<relayQuota;a++){
+   const x=178+42*a;oval(c,x,y+21,17,17,a<e.counts[r]?'#ffcb43':'#072332');
    ring(c,x,y+21,16,'#fff1bd',2);if(a<e.counts[r])oval(c,x-4,y+16,6,5,'white')
   }
   if(id===13){
@@ -127,18 +161,25 @@ function relayScene(){
   if(age<.75)burst(c,452,y,age/.75,col);
   if(age<1.2)txt(c,job+' +1',601,y-24-age*12,27,col,6);
   if(full)txt(c,'✓',508,y+33,34,'#8affde',4);
-  const to=destination(r),done=e.counts[to]===3,inflight=e.sent.some(f=>f.to===to);
-  button(1290,y-51,348,97,done?'已完成':inflight?'传送中…':'第 '+(r+1)+' 路  →  '+(to+1)+' 路',()=>sendSignal(r),done||inflight?'navy':r!==to?'gold':'teal',30)
+  const to=destination(r),done=e.counts[to]===relayQuota,inflight=e.sent.some(f=>f.to===to);
+  button(1290,y-51,348,97,done?'已完成':inflight?'传送中…':'入口  '+(r+1),()=>sendSignal(r),done||inflight?'navy':'teal',30)
  });
  for(const f of e.sent){
   const u=clamp((t-f.start)/travel);
-  const p=u+Math.sign(f.from-f.to)*.08*Math.sin(PI*u);
-  const x=1320-866*p,y=channelY(f.from,f.to,p);
+  const p=u+Math.sign(f.path[0]-f.to)*.08*Math.sin(PI*u);
+  const x=channelX(p)-58*clamp((p-.92)/.08),y=channelY(f.path,p);
+  // 换道后只给仍在途的信号保留一条细光轨，抵达后立即消失。
+  if(f.path!==channel(f.path[0])&&p<.92){
+   c.save();c.beginPath();c.moveTo(x,y);
+   for(let h=p;h<=1;h+=.01)c.lineTo(channelX(h),channelY(f.path,h));
+   c.strokeStyle='#123448bb';c.lineWidth=10;c.stroke();
+   c.strokeStyle=cargo[f.id][4];c.lineWidth=5;c.stroke();c.restore()
+  }
   oval(c,x,y,51,51,'#fffce498');ring(c,x,y,49,cargo[f.id][4],4);
   nodeArt(cargo[f.id][0],x,y,100,t,'rush')
  }
  panel(c,97,866,1478,62,29,'#10384bf4');
- line(t-e.msgAt<3?e.hint:'看左侧图案，沿水道反向找入口。金色按钮表示两路交叉。',836,898,26,1385,'#ffefc5')
+ line(t-e.msgAt<3?e.hint:'从左侧图案沿水道找入口。交叉处顺着弧线走，不拐进另一条水道。',836,898,26,1385,'#ffefc5')
 }
 
 // 3-10。每行各有三张一次性卡、三个敌人。开局五张浆细胞保证可布防。
@@ -181,7 +222,7 @@ function openPocket(v){
   if(item==='strep')windChain(f,2);
   if(item==='special')f.turn=[2,3,4,1,2][row];
   effect(x,y,'hit','','#ffb668');
-  tell(item==='special'?'岔路颗粒！翻开它前面的金色岔口，就能让它直行。':item==='strep'?'菌链蓄力中！用中性粒细胞迎击，或用黏液网拖住它。':'第 '+(row+1)+' 路出现了'+(item==='g'?'三颗团':'HPV 小病毒')+'！')
+  tell(item==='special'?'岔路颗粒！翻开它前面的金色岔口，就能让它直行。':item==='strep'?'菌链蓄力中！带小盾的中性粒细胞能挡一次冲撞，黏液网也能拖住它。':'第 '+(row+1)+' 路出现了'+(item==='g'?'三颗团':'HPV 小病毒')+'！')
  }
 }
 function revealTap(x,y){
@@ -198,7 +239,7 @@ function revealTap(x,y){
  place(x,y);
  if(cd[id]>time){
   extra.hand[id]--;cd[id]=0;
-  tell(id===1?'点场上的浆细胞可抛射，优先打最远的目标。':deck[id][0]+'已使用，剩余 '+extra.hand[id]+' 次。')
+  tell(id===16?'小盾可挡一次菌链冲撞，挡住后仍能近身群攻。':id===1?'点场上的浆细胞可抛射，优先打最远的目标。':deck[id][0]+'已使用，剩余 '+extra.hand[id]+' 次。')
  }
 }
 // 褶皱由两片组织合拢。打开时各自向外卷开，暴露可部署的格子。
@@ -285,7 +326,7 @@ function finaleScene(){
    });
    line('先选上方信号，点右侧入口，送给左侧图案相同的伙伴。',836,513,28,986,'white');
    line('每 4 秒各补 1 枚。水道每 7 秒变化，已发出的信号路线固定。',836,566,26,988,'#bbffeb');
-   line('55 秒内每路送对 3 枚。送错只损失这一枚。',836,620,27,952,'#ffdf95')
+   line(relayLimit+' 秒内每路送对 '+relayQuota+' 枚。交叉处沿弧线走，送错损失这一枚。',836,620,27,952,'#ffdf95')
   }else{
    for(let i=0;i<4;i++){
     c.save();c.translate(522+i*212-xs[i+2],357-ys[0]);pocketArt(e.tiles[i]);c.restore()
@@ -297,8 +338,8 @@ function finaleScene(){
  }else{
   if(relay)nodeArt('relay',836,387,176,animTime);
   else cryptPortrait(16,836,387,176,animTime);
-  line(relay?'送达 '+e.score+' / 15    ·    错送 '+e.wrong+' 枚    ·    用时 '+Math.ceil(e.t)+' 秒':'已翻开 '+(30-e.left)+' / 30    ·    剩余防线 '+Math.max(0,2-miss)+' / 2',836,522,33,988,'#ffedc1');
-  line(pause?name:won?(relay?(e.demo?'练习完成，主线进度保持不变。':localOK?'第二章通关，进度已保存在当前浏览器。':'第二章通关，本次进度仅在当前页面保留。'):'特别关挑战成功！第三章试验场独立于主线进度。'):relay?'留意金色入口指向的路号，先把两路相同的信号分开发。':'先搭好后排再翻右侧。点浆细胞可以向远端抛射。',836,599,26,996,'#baffe8')
+  line(relay?'送达 '+e.score+' / '+relayTotal+'    ·    错送 '+e.wrong+' 枚    ·    用时 '+Math.ceil(e.t)+' 秒':'已翻开 '+(30-e.left)+' / 30    ·    剩余防线 '+Math.max(0,2-miss)+' / 2',836,522,33,988,'#ffedc1');
+  line(pause?name:won?(relay?(e.demo?'练习完成，主线进度保持不变。':localOK?'第二章通关，进度已保存在当前浏览器。':'第二章通关，本次进度仅在当前页面保留。'):'特别关挑战成功！第三章试验场独立于主线进度。'):relay?'从左边还缺信号的伙伴出发，沿着弧线反向找到右侧入口。':'先搭好后排再翻右侧。点浆细胞可以向远端抛射。',836,599,26,996,'#baffe8')
  }
  button(365,666,277,78,'返回选关',back,'cream',28);
  if(pause||won)button(685,666,302,78,'重新挑战',()=>openFinal(e.n),'teal',28);

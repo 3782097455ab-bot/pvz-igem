@@ -117,6 +117,7 @@ function battle(){
     raw(c,0,x+81,y-32,33,0,1)
    }else txt(c,Math.ceil(u.charge-time)+'s',x+63,y-32,22,'#ffec75',5)
   }
+  if(u.canBrace)pic(c,'shield',x+48,y-28,37,44);
   if(u.i===11&&biome===1&&u.cover>time)txt(c,Math.ceil(u.cover-time)+'s',x+56,y+25,22,'#a6fff2',5);
   if(u.guard>time||u.i===11&&biome===1&&u.cover<=time)pic(c,'shield',x+58,y+23,44,53);
   if(!period[u.i])continue;
