@@ -75,12 +75,14 @@ function kingBelt(){
   portrait(i,x,52,79);
   line(deck[i][0],x,101,20,119,'#522d24');
   if(x<1343)zone(x-64,12,Math.min(128,1280-x+64),111,()=>{
-   k.selected=active?null:card;k.remove=false
+   k.selected=active?null:card;k.remove=false;k.move=null
   })
  }
  c.restore();
- panel(c,28,125,1239,5,2,'#235067','',0);panel(c,28,125,1239*clamp(1-(k.deal-t)/3.55),5,2,'#8afbe4','',0);
- button(1304,23,166,82,k.remove?'取消清理':'吞噬清理',()=>{k.remove=!k.remove;k.selected=null},k.remove?'pink':'cream',24);
+ panel(c,28,125,1239,5,2,'#235067','',0);panel(c,28,125,1239*clamp(1-(k.deal-t)/2.85),5,2,'#8afbe4','',0);
+ button(1304,23,166,82,'',()=>{k.remove=!k.remove;k.selected=k.move=null},k.remove?'pink':'cream',24);
+ portrait(5,1346,63,78,k.remove?1:0);
+ txt(c,k.remove?'取消':'吞噬',1421,64,25,'#532b1c');
  button(1480,23,166,82,'暂停',()=>{kingMicStop();pause(true)},'teal',27);
  line('HPV 大魔王',119,161,27,201,'#ffe9b1');
  line('第 '+(k.n+1)+' 幕   '+kingActs[k.n].name,411,161,25,322,'#a6fff2');
@@ -117,7 +119,14 @@ function kingFloor(){
   panel(c,107,sy-61,1140,122,22,'#c400334f','#ed2742',5);
   for(let x=170;x<1200;x+=126)royalPath('M'+x+' '+(sy-39)+' l-36 39 36 39',null,'#ffdbc59a',10)
  }
- if(k.n===0||k.n>=5)panel(c,xs[3+Math.floor(t/7)%3]-5,198,10,649,5,'#78ffe293','#238a8788',2);
+ if(n===3||n>=5)drawCryptGates(false);
+ drawDebris();
+ for(const f of fields){
+  const x=xs[f.col],y=ys[f.row],color=f.ifn?'#058d93':'#2859af';
+  panel(c,x-282,y-60,564,120,28,color+'44',color,4);
+  txt(c,(f.ifn?'干扰素':f.mucus?'黏附':'IgA')+' '+Math.ceil(f.until-t),x-108,y+42,20,'#fff',5)
+ }
+ for(const v of k.events)if(v.type==='infection'&&t>=v.active)pic(c,'tile',xs[v.col],ys[v.r],179,121);
  if(k.airUntil>=t){
   for(const r of kingRows.filter(kingRange)){
    const y=ys[r];panel(c,98,y-62,1172,124,18,'#1496ce42','#67eeff',3);
@@ -166,52 +175,82 @@ function kingObjects(){
   const x=xs[u.col],y=ys[u.r],a=t-u.last;
   c.save();if(t-u.moved<.44)c.translate((xs[u.from]-x)*(1-clamp((t-u.moved)/.44)),0);
   if(u.i>=19)zoneArt(u.i,x,y,124,t,a);
-  else if(u.i===16)cryptPortrait(16,x,y,123,t,a);
+  else if(u.i>=17)airArt(u.i,x,y,123,t,a);
+  else if(u.i>=15)cryptPortrait(u.i,x,y,123,t,a);
   else if(u.i===7)fieldArt(c,7,x,y,151,t,'battle',0);
   else actor(c,deck[u.i][2],x,y,t+u.r,a<.72?'act':'idle',a/.72,.87,true,true);
   if(u.i===1&&u.arc<=t)royalPath('M'+(x+11)+' '+(y-32)+' q28 -41 61 -2 l-15 -5',null,'#d68619',6);
   panel(c,x-34,y+49,68,8,4,'#37273b','#38273a',2);
-  panel(c,x-34,y+49,68*u.hp/(u.i===7?5:2),8,4,'#62efbb','',0);
-  if(u.mute>t)txt(c,'停火 '+Math.ceil(u.mute-t),x,y,24,'#fff6b9',6);
+  panel(c,x-34,y+49,68*u.hp/(u.i===7?4:2),8,4,'#62efbb','',0);
+  if(u.i===18)txt(c,u.charge<=t?'强扫':Math.ceil(u.charge-t)+'s',x+50,y-34,19,'#fff2b5',5);
+  if(u.canBrace)txt(c,'盾',x+52,y-36,20,'#91ffff',5);
+  if(u.mute>t||u.sticky>t)txt(c,'停火 '+Math.ceil(Math.max(u.sticky||0,u.mute)-t),x,y,24,'#fff6b9',6);
   c.restore()
  }
+ if(k.n===3||k.n>=5)for(const col of gateCols())for(const y of ys){
+  const x=xs[col]-69;
+  oval(c,x,y+40,20,19,col===5?'#75310e':'#075464');
+  txt(c,col===5?'转':'回',x,y+40,22,col===5?'#ffe571':'#97ffef')
+ }
+ airMotion();hazardArt();
  for(const m of k.mobs){
-  const y=ys[m.r];
-  if(m.kind==='p')raw(c,13,m.x,y,105,virusPose(t,t-m.hit<.2));
+  const y=enemyY(m);
+  if(m.kind==='strep')showChain(m,y);
+  else if(m.kind==='g')packArt(m.x,y,136,Math.ceil(m.hp/15),t,t-m.hit<.2);
+  else if(m.kind==='p'||m.kind==='fork'&&routesHidden())raw(c,13,m.x,y,105,virusPose(t,t-m.hit<.2));
+  else if(nodeHP[m.k])nodeFoe(m,y);
+  else if(m.kind==='film'){
+   filmArt(m.x,y,118,t);
+   txt(c,'菌膜遮挡',m.x,y-49,19,'#9fffea',5)
+  }
+  else if(m.kind==='f')bannerActor(c,m.x,y,t,'act',t%1.6/1.6,.85);
   else foePic(m.kind,m.x,y,122);
-  if(m.slow>t)ring(c,m.x,y,47,'#73ffff',3)
+  if(m.kind==='fork')txt(c,forkTag(m)||'?',m.x,y-46,21,'#fffcb8',5);
+  if(m.held>t)drawTether(m,y);
+  if(m.slow>t)ring(c,m.x,y,47,'#73ffff',3);
+  drawLob(m,y)
  }
  for(const s of k.shots){
-  const x=s.x,y=s.y-(s.arc?106*Math.sin(Math.min(1,(t-s.t)*.59)*PI):0);
+  const x=s.x,y=s.y;
   if(s.i===20)zoneArt(20,x,y,64,t,.38);else if(s.i===1)raw(c,0,x,y,s.arc?81:58,0,PI/2);
   else oval(c,x,y,11,11,'#0fa694')
  }
+ for(const v of k.opened)pocketArt(v,true);
  for(const v of k.events){
-  const x=xs[v.col],y=ys[v.r],type=v.type,left=Math.ceil(v.at-t);
-  const age=clamp((t-v.born)*1.85);
-  if(age<1)oval(c,lerp(1330,x??1220,age),lerp(ys[k.row],y,age)-95*Math.sin(age*PI),23,23,'#fe6baf');
-  if(type==='signal'){
-   ring(c,v.x,y,53,'#fff49a',6);nodeArt('relay',v.x,y,116,t,'idle');continue
+  const x=xs[v.col],y=ys[v.r],left=Math.ceil(v.at-t);
+  if(v.type==='rift')drawCut(v,{t,stroke:k.drag});
+  if(v.type==='pot'){
+   pocketArt(v,true);
+   oval(c,x+60,y-40,24,21,left<=3?'#cf2441':'#572039');
+   txt(c,''+left,x+60,y-40,23,'#fff4b4')
   }
-  if(type==='wind'||type==='slam'){
-   txt(c,(type==='wind'?(v.dir>0?'呼气 →':'← 吸气'):'重击')+' '+left,1130,y-39,26,'#fff3a0',6);continue
+  if(v.type==='infection'){
+   const wait=t<v.active,color=wait?'#ffe779':'#fa354a';
+   panel(c,x-89,y-60,178,120,18,wait?'#ffac111c':'#c7003021','#722843',7);
+   panel(c,x-89,y-60,178,120,18,'#0000',color,4+Math.sin(6*t));
+   if(!wait&&v.kind){
+    if(v.kind==='pap')airArt('pap',x+54,y+14,74,t);else zoneArt(v.kind,x+54,y+14,74,t);
+   }
+   if(!wait||v.center){
+    panel(c,x-76,y-59,152,31,13,wait?'#713419':'#991641');
+    txt(c,wait?(v.id===3?'效应 T ':'驻留 T ')+Math.ceil(v.active-t)+'s':(v.mark?'标记 ':v.kind==='persist'&&v.hp>20?'持续 ×2 ':v.kind==='cluster'?'异常团 ':v.kind==='pap'?'提速 ':'感染 ')+left+'s',x,y-43,20,'#fffcd4')
+   }
   }
-  if(type==='pot'){
-   for(let i=0;i<4;i++)oval(c,x,y,69-12*i,55-10*i,['#602046','#df799b','#ae416b','#341634'][i]);
-   ring(c,x,y,46,left<=3?'#ff483e':'#ffcb74',4);
-   txt(c,''+left,x,y,36,'#fff6b4',4);continue
-  }
-  if(type==='rift'){
-   royalPath('M'+(x-70)+' '+y+' l38 -24 18 45 30 -42 49 31',null,'#ae224b',19);
-   royalPath('M'+(x-70)+' '+y+' l38 -24 18 45 30 -42 49 31',null,'#ffe2a7',6)
-  }else if(type==='mucus')airArt('plug',x,y,132,t);
-  else if(type==='lock'){
-   ring(c,x,y-19,29,'#ae61ed',13);panel(c,x-47,y-18,94,59,16,'#763eab','#f7dcff',4);
-   txt(c,'×'+v.left,x,y+10,27,'white')
-  }else{ring(c,x,y,51,'#d73652',6);zoneArt(type==='split'?'cluster':'persist',x,y,104,t)}
-  txt(c,kingNames[type]+' '+left,x,y+48,21,'#ffe89a',5)
+  if(v.type==='wind'||v.type==='slam')txt(c,(v.type==='wind'?(v.dir>0?'呼气 →':'← 吸气'):'激光')+' '+left,1130,y-39,26,'#fff3a0',6);
+  if(v.type==='mucus')for(let j=0;j<6;j++)oval(c,xs[j],y+26,77,35,'#45ecda61')
  }
- if(k.beam&&t-k.beam.t<.5)panel(c,102,ys[k.beam.r]-19,1250,38,18,'#fff4ad','#f44b49',9);
+ for(const v of k.events)if(v.type==='signal'&&t>=v.start){
+  const y=ys[v.r];
+  ring(c,v.x,y,53,'#fff49a',6);nodeArt('relay',v.x,y,116,t,'idle');
+  txt(c,v.num+'/3',v.x,y-47,22,'#fffbc3',5)
+ }
+ if(k.trace&&t-k.trace.t<.48){
+  const a=k.trace;
+  royalPath('M'+a.x+' '+a.y+' L'+a.tx+' '+a.ty,null,'#8bfffb',9);
+  ring(c,a.tx,a.ty,42+48*(t-a.t),'#c6fff2',7)
+ }
+ if(k.eat&&t-k.eat.t<.51)portrait(5,k.eat.x,k.eat.y,128,Math.floor((t-k.eat.t)*5));
+ if(k.beam&&t-k.beam.t<.5)panel(c,k.beam.x,ys[k.beam.r]-19,1352-k.beam.x,38,18,'#fff4ad','#f44b49',9);
  if(t-k.blast?.t<.7)burst(c,k.blast.x,k.blast.y,(t-k.blast.t)/.7,'#e53943',50,290);
  if(t-k.pulse<.82){
   const x=110+1500*(t-k.pulse);
@@ -235,8 +274,8 @@ function kingScene(){
  kingFloor();kingBoss();kingObjects();kingBelt();
  panel(c,0,860,1672,84,4,'#0a3246','#1b687c',4);
  const air=k.n===4||k.n===5||k.n===7;
- const tips={1:'同路直射。点已放置的浆细胞，可越过小怪抛射。',2:'点一只小怪，或直接点右侧的大魔王。',12:'点一个目标，或直接点右侧的大魔王。',19:'扫描相邻三路，标记异常格，让记忆 T 追击。',20:'标记后可越过小怪追击本体。',7:'放在前排挡住重击。',9:'近身攻击相邻三路。放在第六列能打中本体。',16:'近身横扫同路。放在第六列能打中本体。',13:'放在中段，接应附近三路的信使。'};
- const hint=k.remove?'点一名伙伴将其移除。':t<k.until?k.banner:k.selected?tips[k.selected.i]:t<5?'点传送带上的卡，再点空格。金框内三路可以直接攻击大魔王。':'点浆细胞抛射，越过小怪直击本体。留意右侧金框的三路。';
+ const tips={1:'同路直射。点浆细胞抛射，能打断蓄力激光或追击换路目标。',2:'点一只小怪、遮挡路标的菌膜或大魔王。',3:'放在横向三格中间，自动清除同一行的感染。',4:'延长附近三格的清除期限。',6:'减速同路目标，打断冲撞，封住岔口。',7:'挡两次激光，保护整路伙伴。',8:'放在竖向三格中间，自动清除同一列的感染。',9:'近战、清屑，自动处理周围九格的凋亡细胞。',10:'先点要移动的伙伴，再点空格。',11:'让相邻伙伴加速，还能替他们挡球。',12:'点一个已经激活的感染格，立即清除。',13:'放在中段，给附近三路的信号减速并延时。',14:'放到第 2 至 4 列，留存免疫复合物，换取浆细胞。',15:'网住附近三路的目标，中断冲撞。',16:'近身迎击菌链，能扛住一次冲撞。',17:'向相邻三路投黏液，让敌人减速。',18:'点已部署的纤毛细胞强扫，击退黏附目标。',19:'扫描相邻三路，标记感染格，让记忆 T 追击。',20:'追击已标记的感染格，也能攻击大魔王。'};
+ const hint=k.remove?'点伙伴或碎屑清理。':t<k.until?k.banner:k.selected?tips[k.selected.i]:t<5?'点传送带上的卡，再点空格。金框内三路可以直接攻击大魔王。':'点浆细胞抛射，越过小怪直击本体。留意右侧金框的三路。';
  line(hint,air?558:836,903,27,air?1070:1560,'#ffedb9');
  if(air)button(1118,872,218,54,k.mic?'关闭麦克风':k.pending?'取消授权':'开麦 · 轻哼',kingMicToggle,k.mic?'pink':'cream',22);
  if(air)button(1354,872,287,54,k.airUntil<t?'等待气流':k.ready<=t?'释放声波  /  空格':'冷却 '+Math.ceil(k.ready-t)+' 秒',kingAir,k.airUntil>=t&&k.ready<=t?'teal':'navy',23);

@@ -243,13 +243,13 @@ function revealTap(x,y){
  }
 }
 // 褶皱由两片组织合拢。打开时各自向外卷开，暴露可部署的格子。
-function pocketArt(v){
+function pocketArt(v,active=extra.state==='run'&&sel<0){
  const {row,col,opened}=v,x=xs[col],y=ys[row],safe=col===2,gate=col===5||col===3;
  const p=opened===null?0:clamp((time-opened)/.4);
  if(p===1)return;
  const main=safe?'#109c87':col===5?'#b55928':col===3?'#246f97':'#88395e';
  const light=safe?'#8effd5':col===5?'#ffe187':col===3?'#93faff':'#ffa3bd';
- const over=hit(x-80,y-59,160,118)&&extra.state==='run'&&sel<0;
+ const over=hit(x-80,y-59,160,118)&&active;
  c.save();c.translate(x,y+(over?-4:0));c.globalAlpha=1-p;
  oval(c,0,42,70,16,'#46203655');
  oval(c,0,3,74,51,'#48253e');

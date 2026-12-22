@@ -15,12 +15,7 @@ function terrainArt(){
   c.save();c.strokeStyle='#fff6d1';c.lineWidth=5;c.setLineDash([8,11]);c.beginPath();c.moveTo(x,y);c.lineTo(toX,toY);c.stroke();c.restore()
  };
  if(biome===0){
-  for(const b of blocks){
-   const x=xs[b.col],y=ys[b.row];
-   panel(c,x-85,y-56,170,112,25,'#8b55436b','#964843',3);
-   for(let j=0;j<5;j++){c.save();c.translate(x+Math.cos(j*3)*49,y+Math.sin(j*4)*31);c.rotate(j*.7);panel(c,-20,-11,40,22,6,'#ffd69e','#9c5340',3);c.restore()}
-   txt(c,'碎屑 '+Math.ceil(b.end-time)+'s',x,y,24,'#fff6cc',6)
-  }
+  drawDebris()
  }else if(biome===1){
   ['T 区','交界','滤泡'].forEach((s,j)=>txt(c,s,xs[j],161,23,'#ccfff0',6));
  }else if(biome===2){
@@ -178,15 +173,7 @@ function battle(){
    const redirect=crypt&&f.species==='fork'&&!f.bound&&f.leg<gateCols().length;
    panel(c,tx-62,y-(larynx?58:75),124,30,13,redirect?(f.leg?'#075867':'#822f1f'):'#452352');
    txt(c,title,tx,y-(larynx?42:59),20,redirect&&f.leg?'#98fff3':'#fff5ba');
-   if(f.species==='lobber'&&!f.sent&&f.target&&units.includes(f.target)){
-    const u=f.target,x=xs[u.col],p=clamp((time-f.born-1.45)/2.55);
-    const covered=nearbyHelper(u,true);
-    ring(c,x,y,60,covered||u.guard>time?'#00dfba':'#ed4345',6);
-    txt(c,u.guard>time?'已保护':covered?'辅助 T 掩护':'点此保护 25',x,y-58,20,'#fff7d6',5);
-    if(p<=0)continue;
-    const bx=lerp(f.x-38,x,p),by=y-29*(1-p)-4*p*(1-p)*Math.min(155,y-192);
-    oval(c,bx,by,20,20,'#411f55');oval(c,bx,by,15,15,'#ef677b');txt(c,'!',bx,by,24,'white')
-   }
+   drawLob(f,y)
   }
   if(f.k==='g'){panel(c,f.x-23,y-64,54,31,15,'#4f174d');txt(c,'×'+Math.ceil(f.hp/15),f.x+4,y-49,20,'#ffefb4')}
  }
@@ -237,4 +224,24 @@ function lastWaveAlert(){
  }
  txt(c,'一大波敌人即将来袭！',9,1,73,'#fff09c',10);
  c.restore()
+}
+
+function drawDebris(){
+  for(const b of blocks){
+   const x=xs[b.col],y=ys[b.row];
+   panel(c,x-85,y-56,170,112,25,'#8b55436b','#964843',3);
+   for(let j=0;j<5;j++){c.save();c.translate(x+Math.cos(j*3)*49,y+Math.sin(j*4)*31);c.rotate(j*.7);panel(c,-20,-11,40,22,6,'#ffd69e','#9c5340',3);c.restore()}
+   txt(c,'碎屑 '+Math.ceil(b.end-time)+'s',x,y,24,'#fff6cc',6)
+  }
+}
+function drawLob(f,y){
+   if(f.species==='lobber'&&!f.sent&&f.target&&units.includes(f.target)){
+    const u=f.target,x=xs[u.col],p=clamp((time-f.born-1.45)/2.55);
+    const covered=nearbyHelper(u,true);
+    ring(c,x,y,60,covered||u.guard>time?'#00dfba':'#ed4345',6);
+    txt(c,u.guard>time?'已保护':covered?'辅助 T 掩护':page==='king'?'投球锁定':'点此保护 25',x,y-58,20,'#fff7d6',5);
+    if(p<=0)return;
+    const bx=lerp(f.x-38,x,p),by=y-29*(1-p)-4*p*(1-p)*Math.min(155,y-192);
+    oval(c,bx,by,20,20,'#411f55');oval(c,bx,by,15,15,'#ef677b');txt(c,'!',bx,by,24,'white')
+   }
 }

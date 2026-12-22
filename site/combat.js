@@ -45,8 +45,9 @@ function hazardArt(){
  for(const h of hazards){
   const x=h.x,y=ys[h.row];
   if(time<h.at){
-   dyingCell(x,y,130,time);ring(c,x,y,54,'#9d3548',6);
-   c.beginPath();c.arc(x,y,54,-PI/2,TAU*(h.at-time)/4-PI/2);c.strokeStyle='#fff2ae';c.lineWidth=6;c.stroke();
+   if(h.bCell)nodeArt('apoptotic',x,y,124,time,'idle');else dyingCell(x,y,130,time);
+   ring(c,x,y,54,'#9d3548',6);
+   c.beginPath();c.arc(x,y,54,-PI/2,TAU*(h.at-time)/(h.duration||4)-PI/2);c.strokeStyle='#fff2ae';c.lineWidth=6;c.stroke();
    txt(c,'破膜 '+Math.ceil(h.at-time)+'s',x,y-51,22,'#fff9cc',6)
   }else{
    for(let j=2;j>=0;j--){c.beginPath();c.arc(x+55+j*27,y,60,2.18,4.10);c.strokeStyle=['#ffefb7','#fb7151','#b22c54'][j];c.lineWidth=14;c.stroke()}

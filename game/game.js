@@ -29,8 +29,9 @@ function clickAt(x,y){
  else if(page==='battle'&&!paused)place(x,y);
  render()
 }
-world.onclick=e=>{if(page==='echo'&&echo.swipe!=null&&echo.swipe===e.pointerId)return;if(readyState)clickAt(...point(e))};
+world.onclick=e=>{if(page==='king'&&king.skip){king.skip=false;return}if(page==='echo'&&echo.swipe!=null&&echo.swipe===e.pointerId)return;if(readyState)clickAt(...point(e))};
 world.onpointerdown=e=>{
+ if(page==='king')return kingRiftDown(e);
  pressed=true;
 
  if(page==='echo'){echo.swipe=null;echoDown(e)}
@@ -39,8 +40,8 @@ world.onpointerdown=e=>{
   if(y>180){world.setPointerCapture?.(e.pointerId);startStroke(x,y,e.pointerId)}
  }
 };
-world.onpointerup=e=>{if(page==='echo')echoUp(e);pressed=false;endStroke(e.pointerId,...point(e))};
-world.onpointercancel=e=>{if(page==='echo')echoUp(e);pressed=false;if(page==='sprint')sprint.stroke=null};
+world.onpointerup=e=>{if(page==='king')return kingRiftUp(e);if(page==='echo')echoUp(e);pressed=false;endStroke(e.pointerId,...point(e))};
+world.onpointercancel=e=>{if(page==='king')king.drag=null;if(page==='echo')echoUp(e);pressed=false;if(page==='sprint')sprint.stroke=null};
 world.onpointermove=e=>{pointer=point(e);if(page==='echo'&&echo.drag?.id===e.pointerId)[echo.drag.x,echo.drag.y]=pointer};
 world.onpointerleave=()=>{pointer=[-1,-1];pressed=false};
 document.addEventListener('keydown',e=>{

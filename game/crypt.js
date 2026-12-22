@@ -128,7 +128,7 @@ threats.film=['隐窝菌膜','在最右列探头，遮住全场岔路颗粒的�
 life.strep=40;shortNames.strep='菌链';
 threats.strep=['A 群链球菌','40 点耐久。在金色岔口蓄力 1.6 秒，撞掉首名伙伴，再蓄力 2 秒。中性粒细胞可挡一次，网或 IgA 可打断。'];
 threats.fork[1]='单岔口在第 4 列换路。双岔口先在金色入口绕行，再沿青色出口回到原路。IgA 封住入口可阻止绕行，抛射会追踪。';
-function gateCols(n=crypt.n,w=wave){
+function gateCols(n=crypt?.n??6,w=wave){
  if(n<4)return [3];
  if(n===8)return [[5,3],[6,3],[4,3]][w];
  if(n===9)return [[5,3],[6,4],[5,2]][w];
@@ -142,12 +142,12 @@ function takeFork(f){
  f.turn=f.origin;
  if(!routesHidden())effect(f.x,ys[f.row],'pop',f.leg===2?'回到原路':'换路')
 }
-function routesHidden(){return crypt&&foes.some(f=>f.k==='film'&&f.hp>0)}
+function routesHidden(){return (crypt||page==='king')&&foes.some(f=>f.k==='film'&&f.hp>0)}
 function forkTag(f){
  if(routesHidden())return '';
  if(f.bound)return '原路前进';
  if(isReveal())return revealTag(f);
- if(!crypt)return f.switched?'已换路':'转至 '+(f.turn+1)+' 路';
+ if(!crypt&&page!=='king')return f.switched?'已换路':'转至 '+(f.turn+1)+' 路';
  if(f.leg===gateCols().length)return f.leg===2?'已回原路':'已换路';
  return (f.leg?'回 ':'转 ')+(f.turn+1)+' 路'
 }
@@ -158,7 +158,7 @@ function moveChain(f,dt){
  if(f.wind==null){
   const gate=xs[gateCols()[0]];
   const wall=blocking(f);
-  if(wall&&f.x>gate+66){if(!wall.breakAt)wall.breakAt=time+4;return}
+  if(page!=='king'&&wall&&f.x>gate+66){if(!wall.breakAt)wall.breakAt=time+4;return}
   f.x=Math.max(gate,f.x-dt*85*.94*(fieldHit(f)?1/3:1));
   if(f.x<=gate)windChain(f);
   return
@@ -301,7 +301,7 @@ function toolMotion(id,x,y,w,motion){
  }
  c.restore()
 }
-function drawCryptGates(){
+function drawCryptGates(labels=true){
  const gates=gateCols();
  for(const [leg,col] of gates.entries()){
   const x=xs[col],color=leg?'#67fff1':'#ffda54',dark=leg?'#034d60':'#792841';
@@ -314,6 +314,7 @@ function drawCryptGates(){
    }
    txt(c,leg?'回':'转',x,y,29,color)
   }
+  if(!labels)continue;
   const xx=leg?813:gates.length===1?836:1070;
   panel(c,xx-92,141,184,44,19,dark,color,3);
   txt(c,'第 '+(col+1)+' 列 · '+(leg?'回原路':'换路'),xx,163,21,color)

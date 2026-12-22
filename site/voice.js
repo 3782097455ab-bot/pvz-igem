@@ -103,7 +103,7 @@ function advanceAir(){
   f.res-=10;
   if(f.hp){f.hp=Math.max(0,f.hp-10);f.hit=time}
   const col=xs.reduce((best,x,i)=>Math.abs(x-f.x)<Math.abs(xs[best]-f.x)?i:best,0);
-  fields.push({col,row:f.row,slow:true,mucus:true,until:time+(dryAir()?3:5)});
+  fields.push({col,row:f.row,slow:true,mucus:true,until:time+(larynx&&dryAir()?3:5)});
   effect(f.x,ys[f.row],'hit','黏附','#bffffa');return false
  })
 }
