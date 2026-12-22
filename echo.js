@@ -107,7 +107,7 @@ function formation(e,role,row,reinforcement=false){
 function startFocus(e){
  const late=e.stage===2;
  e.stage++;e.elapsed=0;e.atp=Math.max(50,e.atp);e.next=0;
- const hp=late?900:690;
+ const hp=late?855:690;
  e.boss={k:'boss',x:1495,y:490,hp,max:hp,next:1.6,pattern:0,late,call:late?5:7};
  e.foes.push(e.boss);
  echoMessage(late?'喉乳头状瘤 · 复发！找准弹幕的缺口，留意换路增援。':'喉乳头状瘤 · 初现！浆细胞集中直射，留意两侧黏液。')
@@ -225,7 +225,7 @@ function echoStep(dt){
  for(const a of e.rings){
   const r=(t-a.t)*1440;
   for(const b of e.orbs)if(Math.hypot(b.x-a.x,b.y-a.y)<r)b.gone=true;
-  for(const f of e.foes)if(!f.gone&&f.wave!==a&&Math.hypot(f.x-a.x,f.y-a.y)<r){f.wave=a;f.hp-=14;f.hit=t}
+  for(const f of e.foes)if(!f.gone&&f.wave!==a&&Math.hypot(f.x-a.x,f.y-a.y)<r){f.wave=a;f.hp-=28;f.hit=t}
  }
  for(const f of e.foes)if(f.hp<=0&&!f.gone){
   e.kills++;if(f.k==='boss'||f.k==='g'||!e.drops.some(d=>t-d.t<1.1))e.drops.push({x:f.x,y:f.y,t});e.sparks.push({x:f.x,y:f.y,t,color:'#ffcf56'})
@@ -388,7 +388,7 @@ function echoScene(){
  plate(297,187,1078,569);
  title(intro?'4-10   声浪突围':pause?'已暂停':win?'声浪突围成功！':'声道失守',836,269,53);
  const info=intro?['方向键或拖动移动，自动射击。按 1 / 2 / 3 或点头像切换，花 25 ATP。','单体用直射，三路用散射，纵队用穿透。吸气向左推，咳嗽向右推。',echoMic?'粉色声控已开启，仅靠声音蓄力。轻哼即可，无需喊叫。':'推荐开启麦克风体验声控。按键模式可长按空格或右下角蓄力。','音高和响度共同影响蓄力，声音仅在本机分析，暂停即关闭。']:
- pause?['浆细胞集中打首领，中性粒细胞散射，纤毛细胞穿透敌群。','蓄满触发冲击波，接下来 2.6 秒攻击变宽、伤害翻倍。','麦克风已关闭，继续游戏后可重新开启。']:
+ pause?['浆细胞集中打首领，中性粒细胞散射，纤毛细胞穿透敌群。','冲击波清弹并造成 28 点伤害，随后 2.6 秒攻击变宽、伤害翻倍。','麦克风已关闭，继续游戏后可重新开启。']:
  ['击破 '+e.kills+' 个目标    ·    用时 '+Math.floor(t)+' 秒    ·    剩余 '+e.hp+' 体力',win?'已守住六条声道，下一站是宫颈转化区。':'跟住敌人的高度，留意吸气时的加速。','HPV 6、11 型可引起喉乳头状瘤，通常为良性，可复发。弹幕为游戏设定。'];
  if(intro&&e.mic==='点击重试')info[3]='麦克风不可用，长按空格或右下角也可触发共鸣。';
  info.forEach((msg,i)=>line(msg,836,358+i*61,27,990,i===2?'#ffe594':'#d8fff4'));
