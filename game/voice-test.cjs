@@ -1,4 +1,5 @@
 const {vm,source,scope}=require('./test.cjs');
+scope.slow=process.argv.includes('--slow');
 scope.runs=Number(process.argv.find(a=>a.startsWith('--runs='))?.slice(7)||20);
 vm.runInNewContext(source+`
 ready.then(async()=>{
@@ -100,9 +101,10 @@ ready.then(async()=>{
  }
  const data=[];
  for(const d of voicePlan){
+  if(slow&&d.n<7)continue;
   assert(d.rounds.every(([,es])=>es.every(([t,r])=>r>=0&&r<d.lanes&&t>0)));
   assert.equal(d.rounds.at(-1)[1][0][2],'f');
-  for(const [delay,mode] of [[.8,'normal'],[1.4,'normal'],[2.2,'normal'],[.8,'legacy']]){
+  for(const [delay,mode] of slow?[[2.2,'normal']]:[[.8,'normal'],[1.4,'normal'],[2.2,'normal'],[.8,'legacy']]){
    const samples=[];
    for(let j=0;j<runs;j++){
     reseed(194+7919*j);samples.push(play(d.n,delay,mode,capture&&!j&&delay===.8&&mode==='normal'&&[4,9].includes(d.n)))
@@ -112,7 +114,7 @@ ready.then(async()=>{
    const row=[d.n,delay,mode,wins.length,runs,mean(1),mean(2),samples.find(a=>!a[0])?.[3]||''];data.push(row);console.log(row.join(' '))
   }
  }
- if(runs>=20){
+ if(!slow&&runs>=20){
   write('第四章模拟.json',JSON.stringify(data,null,2));
   const lines=['# 第四章 · 声门节拍','','[进入试验场](index.html#voice) · [双路强扫](第四章-双路强扫.png) · [选关](第四章-选关.png)','','每关三个波次。时间为各波开场后的秒数。清场后补 25 ATP 并留 5 秒补阵。开战 6 秒后开始掉落 ATP，之后每 8 秒掉一枚。线粒体每 9 秒生产一枚。每枚 25 ATP。发声与吸气各占 4 秒，换波重置。','','首波固定，后两波小病毒浮动 0.55 秒，每波最多一组三颗团有 42% 概率拆成两枚相隔 2.25 秒的小病毒。红条固定第 5 列。'];
   for(const d of voicePlan){

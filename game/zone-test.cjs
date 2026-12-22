@@ -1,4 +1,5 @@
 const {vm,source,scope}=require('./test.cjs');
+scope.slow=process.argv.includes('--slow');
 scope.runs=Number(process.argv.find(a=>a.startsWith('--runs='))?.slice(7)||20);
 vm.runInNewContext(source+`
 ready.then(async()=>{
@@ -90,7 +91,8 @@ ready.then(async()=>{
  }
  const rows=[];
  for(const d of zonePlan){
-  for(const [gap,mode] of [[.8,'normal'],[1.4,'normal'],[2.2,'normal'],[.8,'legacy']]){
+  if(slow&&d.n<7)continue;
+  for(const [gap,mode] of slow?[[2.2,'normal']]:[[.8,'normal'],[1.4,'normal'],[2.2,'normal'],[.8,'legacy']]){
    const games=[];
    for(let i=0;i<runs;i++){
     reseed(194+7919*i);games.push(play(d.n,gap,mode,capture&&!i&&gap===.8&&mode==='normal'&&[4,9].includes(d.n)))
@@ -99,7 +101,7 @@ ready.then(async()=>{
    const row=[d.n,gap,mode,wins.length,runs,mean(1),mean(2),games.find(g=>!g[0])?.[3]||''];rows.push(row);console.log(row.join(' '))
   }
  }
- if(runs>=20){
+ if(!slow&&runs>=20){
   write('第五章模拟.json',JSON.stringify(rows,null,2));
   const lines=['# 宫颈转化区 · 关卡记录','','[第五章试玩](index.html#zone)　[医学原型与分工](第五章与声浪.md)','','以下为每波的基础时间表。从第二波起，单颗出场时间前后浮动 0.55 秒，每波有 42% 的概率把一个三颗团换成相隔 2.25 秒的两颗小病毒。交界线在第 4、5、6 列移动，每 7 秒切换，红格留在原位。每波间隔 5 秒并补 25 ATP。第 6 秒开始掉落 25 ATP，以后每 8 秒一次，线粒体每 9 秒产一枚。'];
   for(const d of zonePlan){

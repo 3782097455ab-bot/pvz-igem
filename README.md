@@ -6,7 +6,7 @@
 
 ## 第五章 · 宫颈转化区
 
-[选择关卡](https://3782097455ab-bot.github.io/pvz-igem/?v=echo9#zone)　|　[波次与 720 局推演](game/第五章布局与模拟.md)　|　[设计和医学资料](game/第五章与声浪.md)　|　[查看选卡第二页](game/第五章-选卡翻页.png)
+[选择关卡](https://3782097455ab-bot.github.io/pvz-igem/?v=breath10#zone)　|　[波次与 720 局推演](game/第五章布局与模拟.md)　|　[设计和医学资料](game/第五章与声浪.md)　|　[查看选卡第二页](game/第五章-选卡翻页.png)
 
 亮线在第 4 到 6 列移动。守住五路，处理红条目标。5-2 起用朗格汉斯细胞扫描三路，5-4 起让记忆 T 细胞远程追击标记。出战卡和敌人图鉴每页 12 张，翻页保留已选阵容。章节试验场单独记录通关标记。
 
@@ -14,13 +14,13 @@
 
 ## 4-10 · 声浪突围
 
-[进入特别关](https://3782097455ab-bot.github.io/pvz-igem/?v=echo9#echo)　|　[回声兽战斗截图](game/第四章-回声兽.png)
+[进入特别关](https://3782097455ab-bot.github.io/pvz-igem/?v=breath10#echo)　|　[复发阶段弹幕](game/第四章-复发弹幕.png)　|　[声控模式](game/第四章-声控模式.png)
 
-方向键或拖动控制移动。按 1、2、3 或点头像切换角色。可轻哼蓄力，麦克风默认为关，开启后只在本机分析，暂停即关闭。长按空格或右下角也可蓄力。
+方向键或拖动控制移动。按 1、2、3 或点头像切换角色。直射对付单体，散射覆盖三路，穿透处理四连纵队。蓝色按键模式长按空格或右下角蓄力。粉色声控模式只接受声音，轻哼即可，麦克风信号只在本机分析，暂停即关闭。
 
 ## 第四章 · 喉部声带
 
-[进入第四章](https://3782097455ab-bot.github.io/pvz-igem/?v=echo9#voice)　|　[关卡波次和 720 局推演](game/第四章布局与模拟.md)　|　[声带、气道与资料来源](game/第四章声带与气道.md)　|　[实战图](game/第四章-实战9.png)
+[进入第四章](https://3782097455ab-bot.github.io/pvz-igem/?v=breath10#voice)　|　[关卡波次和 720 局推演](game/第四章布局与模拟.md)　|　[声带、气道与资料来源](game/第四章声带与气道.md)　|　[实战图](game/第四章-实战9.png)
 
 4-1 至 4-4 用五路练习气流节拍。4-5 起扩为六路，中间两路代表同一个声门。先让杯状细胞抛黏液，等一群目标进入湿润区再点纤毛细胞强扫。4-6 起的固定病灶请交给 T 或 NK 细胞处理。可以直接进入各关，胜利后单独保存通关标记。
 
@@ -79,7 +79,7 @@
 
 ## 开发和发布
 
-在 game 目录运行 `node test.cjs --sweep` 可重跑战斗模拟，需要安装 @napi-rs/canvas。游戏本身不依赖 Node.js。第二章运行 `node node-test.cjs --sweep` 和 `node node-plan.cjs` 可以重建测试数据与时间表。第三章使用 `node test.cjs --crypt` 对照两件工具开启与关闭的结果。两关的回归测试用 `node finales-test.cjs`，附加 `--capture` 可重新生成四张截图。第四章用 `node voice-test.cjs --runs=20 --capture` 重建模拟表、截图和角色动作，用 `node voice-browser.cjs` 验证浏览器操作。第五章用 `node zone-test.cjs --runs=20 --capture` 重建关卡记录与素材，4-10 用 `node echo-test.cjs --capture`。在构建后从 game 目录运行 `node zone-browser.cjs` 进行鼠标、触屏和合成音频测试，需要 Playwright 与 Edge。在线版由仓库根目录的 build.cjs 构建，需要 Node.js 和 sharp。
+在 game 目录运行 `node test.cjs --sweep` 可重跑战斗模拟，需要安装 @napi-rs/canvas。游戏本身不依赖 Node.js。第二章运行 `node node-test.cjs --sweep` 和 `node node-plan.cjs` 可以重建测试数据与时间表。第三章使用 `node test.cjs --crypt` 对照两件工具开启与关闭的结果。两关的回归测试用 `node finales-test.cjs`，附加 `--capture` 可重新生成四张截图。第四章用 `node voice-test.cjs --runs=20 --capture` 重建模拟表、截图和角色动作，用 `node voice-browser.cjs` 验证浏览器操作。第四、五章各自的测试脚本加 `--slow --runs=100` 可复测后面三关的 2.2 秒操作节奏。第五章用 `node zone-test.cjs --runs=20 --capture` 重建关卡记录与素材，4-10 用 `node echo-test.cjs --capture`。在构建后从 game 目录运行 `node zone-browser.cjs` 进行鼠标、触屏和合成音频测试，需要 Playwright 与 Edge。在线版由仓库根目录的 build.cjs 构建，需要 Node.js 和 sharp。
 
 ```sh
 npm install --no-save --no-package-lock sharp

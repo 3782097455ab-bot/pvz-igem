@@ -19,11 +19,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>{
      if(window.rejectAudio)throw Error('test denial');
      const out=window.fakeAudio=new AudioContext(),osc=out.createOscillator(),dest=out.createMediaStreamDestination();
-     osc.frequency.value=220;osc.connect(dest);osc.start();await out.resume();
+     const level=window.fakeLevel=out.createGain();level.gain.value=0;osc.frequency.value=220;osc.connect(level);level.connect(dest);osc.start();await out.resume();
      window.fakeInput=dest.stream;return dest.stream
     }}})
    });
-   await p.goto(url+'?v=echo9#zone',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
+   await p.goto(url+'?v=breath10#zone',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
    assert.equal(await p.evaluate(()=>page),'zone');
    await hit(267,706);await hit(438,186);await hit(666,775);
    assert(await p.evaluate(()=>tab===1&&detail===12&&bookEnemies().length<=24));
@@ -37,8 +37,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
    await p.waitForFunction(()=>foes.some(f=>f.kind==='persist'||f.kind==='cluster')||shots.some(f=>f.kind==='trace'),null,{timeout:12000});
    await p.evaluate(()=>location.hash='echo');await p.reload({timeout:90000});await wait();
    assert(await p.evaluate(()=>page==='echo'&&!echoMic&&!window.fakeInput));
-   await hit(850,647);await hit(1180,647);
-   await p.waitForFunction(()=>echo.pitch>214&&echo.pitch<226&&echo.boost>echo.t,null,{timeout:4500});
+   await hit(850,647);
+   await p.waitForFunction(()=>echo.mic==='麦克风开');await hit(1180,647);
+   await p.keyboard.down('Space');await hit(1490,882);await p.waitForTimeout(1050);await p.keyboard.up('Space');
+   assert(await p.evaluate(()=>echo.boost===0&&echo.charge===0));
+   await p.evaluate(()=>window.fakeLevel.gain.value=.1);
+   await p.waitForFunction(()=>echo.pitch>214&&echo.pitch<226&&echo.boost>echo.t,null,{timeout:7500});
    await hit(687,60);assert(await p.evaluate(()=>echo.role===1));
    if(!phone){
     await p.keyboard.down('ArrowDown');await p.waitForTimeout(400);await p.keyboard.up('ArrowDown')
