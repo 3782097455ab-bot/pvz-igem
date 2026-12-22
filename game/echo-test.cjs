@@ -26,6 +26,13 @@ ready.then(()=>{
  sim(2);pauseEcho();sim(1);assert(echo.t<2.1);pauseEcho();sim(75);
  assert.equal(echo.state,'lost');render();clickAt(1180,660);
 
+ for(const stage of [0,2]){
+  openEcho();echo.state='run';echo.stage=stage;startFocus(echo);
+  const hp=stage===0?690:855;
+  assert.equal(echo.boss.hp,hp);
+  echo.shot=10;echo.keys.add('Space');echo.charge=.99;
+  sim(1.2);assert.equal(echo.boss.hp,hp-28);
+ }
  function trial(fixed,delay,photo=false,amp=0){
   openEcho();echo.state='run';const e=echo;
   if(amp){

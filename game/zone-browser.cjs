@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      window.fakeInput=dest.stream;return dest.stream
     }}})
    });
-   await p.goto(url+'?v=breath10#zone',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
+   await p.goto(url+'?v=breath11#zone',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
    assert.equal(await p.evaluate(()=>page),'zone');
    await hit(267,706);await hit(438,186);await hit(666,775);
    assert(await p.evaluate(()=>tab===1&&detail===12&&bookEnemies().length<=24));
