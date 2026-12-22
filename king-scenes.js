@@ -21,14 +21,16 @@ function kingStory(){
  pic(c,'doctor',725,596,142,142,0,0);
  line('FBH 小医生',805,550,24,651,'#83f6da','left');
  para(a.doctor,805,601,25,745,'#f0fbfc',1.4);
- line(a.tip,655,746,26,932,'#ffefb2','left');
+ line(a.tip,655,724,26,932,'#ffefb2','left');
+ line([4,5,7].includes(n)?'点声波或按空格。也可自选开麦轻哼，声音只在本机分析。':n?'阵容已保留。注意大魔王落地时亮起的三路。':'点传送带上的卡，再点空格。把火力集中到大魔王所在的三路！',655,765,22,938,'#b8eee6','left');
  if(king.mode==='story'){
   button(650,804,212,69,'第五章选关',zoneMenu,'navy',24);
-  if(n>0)button(878,804,227,69,'从第一幕开始',()=>{
+  if(n>0&&!king.auto)button(878,804,227,69,'从第一幕开始',()=>{
    kingMode('restart')
   },'cream',23);
+  else if(king.auto)button(878,804,227,69,'停下细读',()=>{king.auto=false},'cream',23);
   else button(878,804,227,69,'首领图鉴',()=>kingBook('king'),'cream',23);
-  button(1162,799,415,77,'进入战场',()=>kingMode('fade'),'gold',32)
+  button(1162,799,415,77,king.auto?'继续战斗  '+Math.ceil(6-king.elapsed):'进入战场',()=>kingMode('fade'),'gold',32)
  }
  c.restore()
 }
@@ -57,118 +59,200 @@ function kingReport(x,y,later){
  }
  oval(c,j,k,15,15,later?'#b63276':'#dd6d81');ring(c,j,k,24,'#ef9e2c',4)
 }
-function kingCounter(){
- const n=king.n,s=king.step,t=king.elapsed,hot=king.route;
- shade(.66);
- kingArt(1451,433,296,animTime,8-n);
- line('HPV 大魔王',1451,625,30,292,'#ffe696');
- line('第 '+(n+1)+' / 8 幕',1451,676,23,276,'#b7ebec');
- const hint=[
-  s?'点有红条的格子，留下金圈':'点朗格汉斯细胞，看看哪一格需要留意',
-  '沿着红色裂口划一下，也可以直接点它',
-  '从左边的金圈往回看，点这条线右端的信使',
-  '点开隐窝，找到藏起来的中性粒细胞',
-  '光点进入金色区域时，按空格或点下方按钮',
-  s?'点金圈，请记忆 T 细胞追击':'点第一次的报告，找回金圈的位置',
-  s?'点右边的细胞团，阻止它继续扩展':'点紫锁两次，解除限制',
-  ['点复查报告，把两份记录叠起来','点重合的金圈，给目标做标记','点记忆 T 细胞，发起最后一次追击'][s]
- ][n];
- panel(c,172,58,1315,116,34,'#0b3349','#74dacc',3);
- line(kingActs[n].name+'    /    战场已暂停',830,90,23,1150,'#9ee8d5');
- line(hint,830,137,32,1195,'#fff1c2');
- const spot=(x,y,r,fn)=>{
-  ring(c,x,y,r,'#ffdc76',5);ring(c,x,y,r+9+5*Math.sin(animTime*4),'#fff4b48a',3);
-  zone(x-r-16,y-r-16,r*2+32,r*2+32,fn)
- };
- const onStep=()=>{king.step++;king.hint=''};
- const choose=(correct,msg)=>()=>correct?kingSolve():kingMiss(msg);
- if(n===0){
-  zoneArt(19,334,481,196,animTime,t);
-  if(!s)spot(334,481,109,onStep);
-  for(let j=0;j<2;j++){
-   const x=708+330*j;
-   panel(c,x-134,351,268,247,28,'#ffdec4','#f4b773',4);
-   pic(c,'tile',x,475,234,159);
-   if(s){
-    panel(c,x-100,373,200,15,7,j===hot?'#f13358':'#5fbdaa','',0);
-    line(j===hot?'需要留意':'正常变化',x,567,23,233,'#673126');
-    zone(x-134,351,268,247,()=>{
-     if(j!==hot)return kingMiss('看上面的红条。正常的组织变化不用处理。');
-     king.mark=j;kingMode('mark')
-    })
-   }
-  }
- }else if(n===1){
-  for(let j=0;j<2;j++){
-   const y=ys[j?3:1],d='M-232 -7 L-146 12 -121 -22 -51 9 15 -18 77 5 165 -27 236 -2';
-   c.save();c.translate(838,y);c.lineJoin='round';c.lineCap='round';
-   royalPath(d,null,j===hot?'#ed3756':'#468797',33);royalPath(d,null,j===hot?'#ffdeb0':'#9cdcd6',11);c.restore();
-   if(j===hot)foePic('flakes',530,y,139);
-   zone(577,y-69,532,138,choose(j===hot,'再看看。带屑颗粒正从红色裂口钻出来。'))
-  }
- }else if(n===2){
-  for(let j=0;j<2;j++){
-   const y=357+j*244,y2=958-y,d='M355 '+y+' C650 '+y+' 704 '+y2+' 1060 '+y2;
-   royalPath(d,null,'#102c40',31);royalPath(d,null,j?'#6fe8dc':'#ffd98c',15);
-   oval(c,350,y,52,52,'#13465a');ring(c,350,y,51,j===hot?'#ffdf65':'#70b4bd',j===hot?12:4);
-   if(j===hot)ring(c,350,y,67+5*Math.sin(animTime*5),'#fff2a3',4);
-   nodeArt('relay',1087,y2,145,animTime,'idle');
-   zone(990,y2-91,192,182,choose(j===hot,'两条线交叉了。顺着亮圈这边的线再看一遍。'))
-  }
- }else if(n===3){
-  for(let j=0;j<3;j++){
-   const x=375+319*j;
-   panel(c,x-116,351,232,250,49,grad(350,244,'#fdab95','#a5557d'),'#ffdcaa',5);
-   if(s&(1<<j))foePic('p',x,477,155);
-   else{
-    for(let l=0;l<3;l++)oval(c,x,473,93-l*23,82-l*19,['#c55978','#763c72','#371c52'][l]);
-    if(t>4&&j===king.pocket)cryptPortrait(16,x,475,74,animTime,10);
-    line('？',x,484,48,93,'#fff3d8');
-    zone(x-116,351,232,250,()=>{
-     if(j===king.pocket){
-      if(kingSpaces().length)kingMode('deploy');else kingSolve();
-      return
-     }
-     king.step|=1<<j;spawn(1+j,'p');kingMiss('这里藏着小病毒！先找出伙伴，开战后再拦住它。')
-    })
-   }
-  }
- }else if(n===4){
-  for(let j=0;j<3;j++)royalPath('M'+(396-j*54)+' 338 q-90 142 0 270',null,'#54ddfc',16);
-  for(let j=0;j<35;j++){
-   const x=462+j*22,h=19+Math.abs(Math.sin(j*.35+t*3))*75;
-   panel(c,x,470-h,12,h*2,6,Math.abs(x-836)<110?'#ffd373':'#599cae','',0)
-  }
-  panel(c,726,351,220,240,24,'#ffd45240','#ffd680',5);
-  oval(c,kingBeatX(),470,24,24,'#fffbd2');ring(c,kingBeatX(),470,25,'#b77533',5);
-  button(652,649,365,80,'释放声波',kingBeat,'gold',29)
- }else if(n===5){
-  kingReport(302,337,0);
-  if(!s)zone(302,337,418,161,onStep);
-  else{
-   zoneArt(20,537,648,157,animTime,t);
-   const x=xs[king.mark?5:3],y=ys[4];
-   royalPath('M686 470 Q'+x+' 469 '+x+' 792',null,'#ffdc86',5);pic(c,'tile',x,y,176,116);spot(x,y,74,kingSolve)
-  }
- }else if(n===6){
-  zoneArt('persist',449,453,219,animTime,t);zoneArt('cluster',975,453,210,animTime,t);
-  if(!s){
-   ring(c,449,423,48,'#f2c0ff',19);panel(c,377,426,144,98,18,'#8441b9','#ffdeff',4);
-   line(king.unlock?'1':'2',449,475,39,70,'#fff8ce');
-   zone(339,340,220,226,()=>king.unlock?onStep():king.unlock=true)
-  }else spot(975,453,113,kingSolve);
-  line('E6  ·  紫锁',449,625,30,327,'#ffe7b6');line('E7  ·  扩展',975,625,30,327,'#ffe7b6');
-  line('高危型 HPV 的 E6、E7 蛋白会干扰细胞的调控机制。这里用两招来表现。',735,710,23,1130,'#e3fffd')
- }else{
-  const l=clamp((t-king.overlayAt)*2);
-  kingReport(254+218*l,334+9*l,0);kingReport(770-278*l,334+28*l,1);
-  if(!s)zone(770,334,418,161,()=>{king.overlayAt=t;onStep()});
-  else if(s===1&&l>=1)spot(843,437,45,onStep);
-  if(s===2){
-   zoneArt(20,697,678,164,animTime,t);spot(697,678,86,kingSolve);
-   ring(c,843,437,45,'#ffcb42',6)
+
+function kingBelt(){
+ const k=king,t=k.t;
+ panel(c,-8,-8,1690,202,9,grad(0,190,'#184f64','#0b293d'),'#072437',4);
+ panel(c,13,10,1274,115,20,'#072131','#4c98a0',4);
+ c.save();c.beginPath();c.roundRect(17,13,1266,110,18);c.clip();
+ for(let i=0;i<24;i++){
+  const x=i*62-(t*70)%62;
+  royalPath('M'+x+' 21 l-24 45 24 45',null,'#205369',13)
+ }
+ for(const card of k.cards){
+  const x=card.x,i=card.i,active=k.selected===card;
+  panel(c,x-64,16,128,104,16,active?'#9affdd':grad(16,104,'#fff8df','#ffcf86'),active?'#16c5ba':'#a56b32',3);
+  portrait(i,x,52,79);
+  line(deck[i][0],x,101,20,119,'#522d24');
+  if(x<1343)zone(x-64,12,Math.min(128,1280-x+64),111,()=>{
+   k.selected=active?null:card;k.remove=false
+  })
+ }
+ c.restore();
+ panel(c,28,125,1239,5,2,'#235067','',0);panel(c,28,125,1239*clamp(1-(k.deal-t)/3.55),5,2,'#8afbe4','',0);
+ button(1304,23,166,82,k.remove?'取消清理':'吞噬清理',()=>{k.remove=!k.remove;k.selected=null},k.remove?'pink':'cream',24);
+ button(1480,23,166,82,'暂停',()=>{kingMicStop();pause(true)},'teal',27);
+ line('HPV 大魔王',119,161,27,201,'#ffe9b1');
+ line('第 '+(k.n+1)+' 幕   '+kingActs[k.n].name,411,161,25,322,'#a6fff2');
+ const ratio=k.hp/kingHP[k.n];
+ panel(c,603,145,622,32,14,'#411e3c','#caa1a8',2);
+ if(ratio>0)panel(c,605,147,618*ratio,28,12,grad(147,28,'#ffad98','#d63064'),'#0000',0);
+ txt(c,k.hp+' / '+kingHP[k.n],914,162,22,'#fff6d7',4);
+ for(let j=0;j<8;j++)panel(c,1253+j*49,147,42,28,7,j<k.n?'#354d62':j===k.n?'#ffdf78':'#f06a94','#091e33',2)
+}
+function kingFloor(){
+ const k=king,t=k.t,n=k.n;
+ bg(grounds[kingActs[n].site]);
+ if(n>=5){
+  const hor=n===5||n===7&&Math.floor(t/16)%2===0;
+  for(let j=0;j<5;j++){
+   c.save();c.beginPath();
+   if(hor)c.rect(0,ys[j]-68,1672,136);else c.rect(xs[j]-98,184,196,680);
+   c.clip();bg(grounds[j]);c.restore()
   }
  }
- if(king.hint)line(king.hint,810,790,28,1260,'#ffe297');
- button(57,841,231,64,'第五章选关',zoneMenu,'navy',22)
+ for(const r of kingRows){
+  const y=ys[r];
+  for(let col=0;col<6;col++)panel(c,xs[col]-91,y-62,182,124,17,k.selected&&!kingAt(col,r)?'#75fff74a':'#fffdf514',k.selected?'#1b817e':'#92574747',2);
+  if(kingRange(r)){
+   panel(c,106,y-63,1160,126,18,'#fffca31c','#f4ab33ad',3);
+   royalPath('M1234 '+(y-18)+' l15 18 -15 18',null,'#fff6a1',7)
+  }
+  if(!k.spent.includes(r))pic(c,'doctor',54,y,99,99,0,0);
+  else if(k.rescue?.r===r&&t-k.rescue.t<1.2)pic(c,'doctor',55+(t-k.rescue.t)*1080,y,107,107,0,1+Math.floor(t*8)%2);
+  else oval(c,54,y,14,14,'#55343e8c')
+ }
+ if(k.siege){
+  const sy=ys[k.siege.r];
+  panel(c,107,sy-61,1140,122,22,'#c400334f','#ed2742',5);
+  for(let x=170;x<1200;x+=126)royalPath('M'+x+' '+(sy-39)+' l-36 39 36 39',null,'#ffdbc59a',10)
+ }
+ if(k.n===0||k.n>=5)panel(c,xs[3+Math.floor(t/7)%3]-5,198,10,649,5,'#78ffe293','#238a8788',2);
+ if(k.airUntil>=t){
+  for(const r of kingRows.filter(kingRange)){
+   const y=ys[r];panel(c,98,y-62,1172,124,18,'#1496ce42','#67eeff',3);
+   for(let j=0;j<5;j++){
+    const d=k.wind||1,x=150+(j*220+(t*220*d%1030)+1030)%1030;
+    royalPath('M'+x+' '+(y+36)+' h'+(d*64)+' l'+(-d*14)+' -12',null,'#ecffffdc',6)
+   }
+  }
+ }
+ for(const v of k.events)if(v.type==='slam'){
+  const y=ys[v.r];panel(c,104,y-63,1160,126,14,'#da1a3959','#fb353c',4);
+  for(let x=150;x<1200;x+=92)royalPath('M'+x+' '+(y-48)+' l-28 48 28 48',null,'#ffaf9699',9)
+ }
+}
+function kingBoss(){
+ const k=king,t=k.t,r=k.row,d=clamp((t-k.jump)/.76),lift=Math.sin(d*PI);
+ const hurt=clamp(1-(t-k.hit)*5),cast=clamp(1-(t-k.stamp)/1.28),summon=clamp(1-(t-k.summon||3)/.88);
+ const y=lerp(ys[k.old],ys[r],d)-68*lift,x=1460-98*lift+14*hurt-26*Math.sin(PI*cast);
+ panel(c,1269,ys[r]-192,386,384,50,grad(ys[r]-190,380,'#231740df','#661653d9','#211832de'),'#ffdb78',6);
+ for(let j=0;j<3;j++)ring(c,1462,ys[r],145+19*j,'#ffafbd47',3);
+ for(let j=0;j<11;j++){
+  const a=j*TAU/11+t*.55;
+  oval(c,1462+177*Math.cos(a),ys[r]+177*Math.sin(a),6,6,'#ffe7ab')
+ }
+ if(k.tag>t)ring(c,1462,ys[r],174,'#ffe86f',6);
+ const raise=Math.max(Math.sin(PI*cast),summon,k.siege ? .78 : 0);
+ if(k.siege){
+  const sy=ys[k.siege.r];
+  const size=20+9*(5-k.siege.until+t);
+  oval(c,1321,sy,size,size,royalLight(1321,sy,size,'#fff594','#ec195c'));
+  txt(c,'抛射打断 '+Math.ceil(k.siege.until-t),1120,sy-38,23,'#fff8af',6)
+ }
+ c.save();c.translate(x,y);c.rotate(.08*lift-.12*raise+.06*hurt);
+ kingArt(0,0,356,t,8-k.n,raise,hurt);c.restore();
+ if(cast||summon){
+  const color=cast?'#ffd482':'#fc99ee';
+  ring(c,x-132,y+15,35+20*raise,color,5);
+  oval(c,x-132,y+15,30,30,royalLight(x-132,y+15,31,'#fff',color));
+  txt(c,cast?kingNames[k.spell]:'召唤',1450,ys[r]+159,26,'#ffedaa',6)
+ }
+ if(k.mode==='hit')burst(c,x,y,k.elapsed/1.2,'#ffd28a',56,315)
+}
+function kingObjects(){
+ const k=king,t=k.t;
+ for(const u of k.units){
+  const x=xs[u.col],y=ys[u.r],a=t-u.last;
+  c.save();if(t-u.moved<.44)c.translate((xs[u.from]-x)*(1-clamp((t-u.moved)/.44)),0);
+  if(u.i>=19)zoneArt(u.i,x,y,124,t,a);
+  else if(u.i===16)cryptPortrait(16,x,y,123,t,a);
+  else if(u.i===7)fieldArt(c,7,x,y,151,t,'battle',0);
+  else actor(c,deck[u.i][2],x,y,t+u.r,a<.72?'act':'idle',a/.72,.87,true,true);
+  if(u.i===1&&u.arc<=t)royalPath('M'+(x+11)+' '+(y-32)+' q28 -41 61 -2 l-15 -5',null,'#d68619',6);
+  panel(c,x-34,y+49,68,8,4,'#37273b','#38273a',2);
+  panel(c,x-34,y+49,68*u.hp/(u.i===7?5:2),8,4,'#62efbb','',0);
+  if(u.mute>t)txt(c,'停火 '+Math.ceil(u.mute-t),x,y,24,'#fff6b9',6);
+  c.restore()
+ }
+ for(const m of k.mobs){
+  const y=ys[m.r];
+  if(m.kind==='p')raw(c,13,m.x,y,105,virusPose(t,t-m.hit<.2));
+  else foePic(m.kind,m.x,y,122);
+  if(m.slow>t)ring(c,m.x,y,47,'#73ffff',3)
+ }
+ for(const s of k.shots){
+  const x=s.x,y=s.y-(s.arc?106*Math.sin(Math.min(1,(t-s.t)*.59)*PI):0);
+  if(s.i===20)zoneArt(20,x,y,64,t,.38);else if(s.i===1)raw(c,0,x,y,s.arc?81:58,0,PI/2);
+  else oval(c,x,y,11,11,'#0fa694')
+ }
+ for(const v of k.events){
+  const x=xs[v.col],y=ys[v.r],type=v.type,left=Math.ceil(v.at-t);
+  const age=clamp((t-v.born)*1.85);
+  if(age<1)oval(c,lerp(1330,x??1220,age),lerp(ys[k.row],y,age)-95*Math.sin(age*PI),23,23,'#fe6baf');
+  if(type==='signal'){
+   ring(c,v.x,y,53,'#fff49a',6);nodeArt('relay',v.x,y,116,t,'idle');continue
+  }
+  if(type==='wind'||type==='slam'){
+   txt(c,(type==='wind'?(v.dir>0?'呼气 →':'← 吸气'):'重击')+' '+left,1130,y-39,26,'#fff3a0',6);continue
+  }
+  if(type==='pot'){
+   for(let i=0;i<4;i++)oval(c,x,y,69-12*i,55-10*i,['#602046','#df799b','#ae416b','#341634'][i]);
+   ring(c,x,y,46,left<=3?'#ff483e':'#ffcb74',4);
+   txt(c,''+left,x,y,36,'#fff6b4',4);continue
+  }
+  if(type==='rift'){
+   royalPath('M'+(x-70)+' '+y+' l38 -24 18 45 30 -42 49 31',null,'#ae224b',19);
+   royalPath('M'+(x-70)+' '+y+' l38 -24 18 45 30 -42 49 31',null,'#ffe2a7',6)
+  }else if(type==='mucus')airArt('plug',x,y,132,t);
+  else if(type==='lock'){
+   ring(c,x,y-19,29,'#ae61ed',13);panel(c,x-47,y-18,94,59,16,'#763eab','#f7dcff',4);
+   txt(c,'×'+v.left,x,y+10,27,'white')
+  }else{ring(c,x,y,51,'#d73652',6);zoneArt(type==='split'?'cluster':'persist',x,y,104,t)}
+  txt(c,kingNames[type]+' '+left,x,y+48,21,'#ffe89a',5)
+ }
+ if(k.beam&&t-k.beam.t<.5)panel(c,102,ys[k.beam.r]-19,1250,38,18,'#fff4ad','#f44b49',9);
+ if(t-k.blast?.t<.7)burst(c,k.blast.x,k.blast.y,(t-k.blast.t)/.7,'#e53943',50,290);
+ if(t-k.pulse<.82){
+  const x=110+1500*(t-k.pulse);
+  royalPath('M'+x+' '+(ys[k.row]-175)+' q165 175 0 350',null,'#81ffff',23)
+ }
+ for(const f of k.fx)txt(c,f.s,f.x,f.y-34-40*(t-f.t),24,f.color,5)
+}
+function kingScene(){
+ const k=king,t=k.t;
+ if(k.mode==='story')return kingStory();
+ if(k.mode==='win')return kingEnd();
+ if(k.mode==='restart'){
+  kingStory();zones=[];shade(.74);plate(385,263,902,408);
+  line('从第一幕重新开始？',836,365,42,800,'#ffdf91');
+  line('这会替换上一次保存的终章进度。',836,440,27,800,'#fefae1');
+  button(475,521,330,77,'保留进度',()=>kingMode('story'),'teal',28);
+  button(864,521,330,77,'重新开始',()=>{
+   king.save=kingStart();try{localStorage.setItem(kingKey,JSON.stringify(king.save))}catch{localOK=false}kingRestore()
+  },'cream',28);return
+ }
+ kingFloor();kingBoss();kingObjects();kingBelt();
+ panel(c,0,860,1672,84,4,'#0a3246','#1b687c',4);
+ const air=k.n===4||k.n===5||k.n===7;
+ const tips={1:'同路直射。点已放置的浆细胞，可越过小怪抛射。',2:'点一只小怪，或直接点右侧的大魔王。',12:'点一个目标，或直接点右侧的大魔王。',19:'扫描相邻三路，标记异常格，让记忆 T 追击。',20:'标记后可越过小怪追击本体。',7:'放在前排挡住重击。',9:'近身攻击相邻三路。放在第六列能打中本体。',16:'近身横扫同路。放在第六列能打中本体。',13:'放在中段，接应附近三路的信使。'};
+ const hint=k.remove?'点一名伙伴将其移除。':t<k.until?k.banner:k.selected?tips[k.selected.i]:t<5?'点传送带上的卡，再点空格。金框内三路可以直接攻击大魔王。':'点浆细胞抛射，越过小怪直击本体。留意右侧金框的三路。';
+ line(hint,air?558:836,903,27,air?1070:1560,'#ffedb9');
+ if(air)button(1118,872,218,54,k.mic?'关闭麦克风':k.pending?'取消授权':'开麦 · 轻哼',kingMicToggle,k.mic?'pink':'cream',22);
+ if(air)button(1354,872,287,54,k.airUntil<t?'等待气流':k.ready<=t?'释放声波  /  空格':'冷却 '+Math.ceil(k.ready-t)+' 秒',kingAir,k.airUntil>=t&&k.ready<=t?'teal':'navy',23);
+ if(k.mode==='fade'){
+  const u=clamp(k.elapsed/.52),[dx,dy]=kingSites[kingActs[k.n].site];
+  const x=320+dx,y=157+dy,r=19+1760*u*u;
+  c.save();c.beginPath();c.rect(0,0,1672,941);c.moveTo(x+r,y);c.arc(x,y,r,0,TAU);c.clip('evenodd');
+  kingStory();c.restore();zones=[];ring(c,x,y,r,'#ffdf8a',8)
+ }
+ if(k.mode==='hit'){zones=[];title(k.n===7?'王冠破碎！':'击破第 '+(k.n+1)+' 段',820,458,64)}
+ if(paused||phase==='lost'){
+  zones=[];shade(.67);plate(419,269,834,425);
+  title(phase==='lost'?'防线被突破了':'战斗暂停',836,353,48);
+  line(phase==='lost'?'第 '+(k.failed+1)+' 路失守了。重试时会保留本幕开局阵容。':'退出后，从这一幕开头继续。',836,430,26,759,'#efffdb');
+  button(505,498,318,80,'第五章选关',zoneMenu,'cream',30);
+  button(852,498,318,80,phase==='lost'?'重试本幕':'继续战斗',phase==='lost'?()=>kingRestore():()=>pause(false),'teal',30);
+  if(paused)button(703,605,266,51,'重打本幕',()=>kingRestore(),'navy',22)
+ }
 }
