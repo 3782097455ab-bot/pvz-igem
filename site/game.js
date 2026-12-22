@@ -2,7 +2,7 @@
 function render(){
  zones=[];
  ({king:kingScene,zone:zoneLevels,echo:()=>echoScene(),voice:voiceLevels,finale:finaleScene,crypt:cryptLevels,home,levels,pick:picker,book,rules,prize,battle,sprint:sprintScene})[page]();
- 
+
  if(page==='battle'&&phase==='plan'&&!paused)button(180,145,152,42,'重新选卡',openPicker,'cream',20);
  world.style.cursor=page==='sprint'&&sprint.state==='run'&&pointer[1]>180?'none':page==='battle'||page==='king'&&king.mode==='field'||zones.some(z=>hit(z.x,z.y,z.w,z.h))?'pointer':'default'
 }
@@ -25,27 +25,28 @@ function clickAt(x,y){
  const z=zones.slice().reverse().find(v=>hit(v.x,v.y,v.w,v.h));
  if(z)z.action();
  else if(page==='sprint')tapSprint(x,y);
- else if((page==='battle'||page==='king'&&king.mode==='field')&&!paused)place(x,y);
+ else if(page==='king')kingTap(x,y);
+ else if(page==='battle'&&!paused)place(x,y);
  render()
 }
-world.onclick=e=>{if(page==='king'&&king.ignore!=null){king.ignore=null;return}if(page==='echo'&&echo.swipe!=null&&echo.swipe===e.pointerId)return;if(readyState)clickAt(...point(e))};
+world.onclick=e=>{if(page==='echo'&&echo.swipe!=null&&echo.swipe===e.pointerId)return;if(readyState)clickAt(...point(e))};
 world.onpointerdown=e=>{
  pressed=true;
- if(page==='king'){king.ignore=null;kingDown(e)}
+
  if(page==='echo'){echo.swipe=null;echoDown(e)}
  if(page==='sprint'&&sprint.state==='run'){
   const [x,y]=point(e);
   if(y>180){world.setPointerCapture?.(e.pointerId);startStroke(x,y,e.pointerId)}
  }
 };
-world.onpointerup=e=>{if(page==='king')king.drag=null;if(page==='echo')echoUp(e);pressed=false;endStroke(e.pointerId,...point(e))};
-world.onpointercancel=e=>{if(page==='king')king.drag=null;if(page==='echo')echoUp(e);pressed=false;if(page==='sprint')sprint.stroke=null};
-world.onpointermove=e=>{pointer=point(e);if(page==='king')kingMove(e);if(page==='echo'&&echo.drag?.id===e.pointerId)[echo.drag.x,echo.drag.y]=pointer};
+world.onpointerup=e=>{if(page==='echo')echoUp(e);pressed=false;endStroke(e.pointerId,...point(e))};
+world.onpointercancel=e=>{if(page==='echo')echoUp(e);pressed=false;if(page==='sprint')sprint.stroke=null};
+world.onpointermove=e=>{pointer=point(e);if(page==='echo'&&echo.drag?.id===e.pointerId)[echo.drag.x,echo.drag.y]=pointer};
 world.onpointerleave=()=>{pointer=[-1,-1];pressed=false};
 document.addEventListener('keydown',e=>{
  if(!readyState||e.repeat)return;
- if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else world.requestFullscreen?.();return}
  if(page==='king')return kingKeyPress(e);
+ if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else world.requestFullscreen?.();return}
  if(page==='echo'){echoKey(e);return}
  if(page==='finale'&&(e.code==='Space'||e.key==='Escape')){e.preventDefault();pauseFinal();render();return}
  if(page==='sprint'&&(e.code==='Space'||e.key==='Escape')){e.preventDefault();pauseSprint();return}
@@ -57,6 +58,7 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{if(page==='echo')echo.keys.delete(e.code)});
 function suspendEcho(){
+ if(page==='king')kingMicStop();
  if(page==='echo'){if(echo.state==='run')pauseEcho();else stopMic()}
 }
 window.addEventListener?.('pagehide',suspendEcho);

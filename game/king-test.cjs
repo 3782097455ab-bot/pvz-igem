@@ -1,54 +1,70 @@
 const {vm,source,scope}=require('./test.cjs');
+scope.runs=Number(process.argv[2])||1;
 vm.runInNewContext(source+`
 ready.then(()=>{
  for(const k in imgs)imgs[k]=imgs[k].im;
- function shot(name){render();if(capture)save(c,'../../5-10-'+name)}
- function step(t){for(let i=0;i<Math.ceil(t*30);i++)tick(1/30)}
- zoneMenu();shot('选关');clickAt(367,843);assert.equal(bookEnemies()[detail],'king');shot('图鉴');clickAt(1435,770);clickAt(943,842);assert.equal(page,'king');
- const tap=(x,y)=>{render();clickAt(x,y)};
- for(let n=0;n<8;n++){
-  if(n===5){
-   const mark=king.mark;zoneMenu();openKing();assert.equal(king.mark,mark);assert.equal(king.n,5);assert(units.some(u=>u.i===16))
+ const shot=name=>{if(capture){render();save(c,'../../终章-'+name)}};
+ function action(){
+  const k=king,t=k.t;
+  if(k.siege){
+   const shooter=k.units.find(u=>u.r===k.siege.r&&u.i===1&&u.mute<=t&&u.arc<=t);
+   if(shooter){k.selected=null;kingTap(xs[shooter.col],ys[shooter.r]);return}
   }
-  assert.equal(king.mode,'story');assert.equal(king.n,n);
-  step(1);shot('分镜'+n);
-  tap(1333,828);step(.7);
-  if(!n)for(const [i,col,row] of openings[4][0])tap(xs[col],ys[row]);
-  shot('布阵'+n);
-  tap(1565,60);assert.equal(phase,'play');
-  tap(1565,60);assert(paused);tap(922,536);assert(!paused);
-  let once=false;
-  for(let j=0;j<100&&phase!=='lost'&&king.mode!=='hit';j++){
-   if(king.mode==='counter'){
-    step(.7);shot('反击'+n);
-    const r=king.route;
-    if(!n){tap(334,481);tap(708+330*r,475);step(1.5)}
-    if(n===1)tap(838,ys[r?3:1]);
-    if(n===2)tap(1087,601-244*r);
-    if(n===3){tap(375+319*king.pocket,477);shot('伙伴');tap(xs[5],ys[2])}
-    if(n===4){while(Math.abs(kingBeatX()-836)>95)step(.05);tap(777,672)}
-    if(n===5){tap(429,383);tap(xs[king.mark?5:3],792)}
-    if(n===6){tap(449,453);tap(449,453);tap(975,453)}
-    if(n===7){tap(810,361);step(.7);shot('合并');tap(843,437);tap(697,678)}
-    assert(king.solved);continue
-   }
-   if(phase==='done'){step(.1);continue}
-   if(!once&&clock>8){shot('战场'+n);once=true}
-   const v=coins.find(v=>!v.fly),target=foes.find(f=>f.k==='t'&&f.res<f.hp);
-   const deploy=(id,col,r)=>{sel=id;place(xs[col],ys[r])};
-   if(target&&cd[12]<=time&&atp>=50)deploy(12,target.col,target.row);
-   else if(v)place(v.x,v.y);
-   else if(atp>=50&&cd[19]<=time&&!units.some(u=>u.i===19&&u.row===1))deploy(19,1,1);
-   else if(atp>=50&&cd[9]<=time&&!units.some(u=>u.i===9&&u.row===3))deploy(9,3,3);
-   else if(atp>=75&&cd[1]<=time){
-    const row=[0,4,1,3].find(r=>!units.some(u=>u.i===1&&u.row===r));
-    if(row!==undefined)deploy(1,0+(row!==0?0:1),row)
-   }
-   step(.73)
+  const v=k.events.find(v=>['pot','lock','rift','split','signal','mark'].includes(v.type));
+  if(v)return kingTap(v.x||xs[v.col],ys[v.r]);
+  if(k.airUntil>=t&&k.ready<=t)return kingAir();
+  const visible=k.cards.filter(v=>v.x<1276);
+  const card=k.selected||visible.find(v=>v.i===1)||visible.find(v=>v.i===20)||visible[0];
+  const hit=()=>{const u=k.units.find(u=>u.i===1&&kingRange(u.r)&&u.arc<=t&&u.mute<=t);if(u)kingTap(xs[u.col],ys[u.r])};
+  if(!card)return hit();
+  const i=card.i;
+  if(i===12||i===2){k.selected=card;kingTap(1410,ys[k.row]);return}
+  if(t%6<1.65&&!k.selected)return hit();
+  const rows=kingRows.slice().sort((a,b)=>{
+   const rank=r=>k.units.filter(u=>u.r===r&&([1,20].includes(i)?[1,20].includes(u.i):i===u.i)).length*4-(kingRange(r)?1:0)-k.mobs.filter(m=>m.r===r).length;
+   return rank(a)-rank(b)
+  });
+  for(const r of rows)for(const col of ([9,7,16].includes(i)?[5,4,3,2]:[0,1,2,3,4,5])){
+   if(kingAt(col,r)||k.events.some(e=>e.r===r&&e.col===col))continue;
+   k.selected=card;kingTap(xs[col],ys[r]);return
   }
-  console.log(n,phase,loss,king.mode,units.length,clock,atp);
-  assert.equal(king.mode,'hit');step(1.5)
+  k.selected=null;hit()
  }
- assert.equal(king.mode,'win');shot('胜利');tap(392,791);assert.equal(page,'home');assert.equal(cervix,null)
-}).catch(e=>{console.error(e);throw e})
-`,scope)
+ openKing();kingMode('field');
+ const hp=king.hp;
+ kingHurt(20,0);assert.equal(king.hp,hp);kingHurt(10,1);assert.equal(king.hp,hp-10);
+ king.units=[];kingCast('pot');
+ const pot=king.events[0];kingUnit(1,pot.col,pot.r);kingResolve(pot,false);
+ assert(king.units[0].hp<=0);
+ kingRestore();kingMode('field');kingCast('wind');const wind=king.events[0];
+ kingResolve(wind,false);assert.equal(king.units[0].col,1);
+ kingUnit(1,0,2);kingCast('wind');kingResolve(king.events[0],false);
+ assert.equal(king.cards.at(-1).i,1);assert(!kingAt(0,2));
+ kingCast('mucus');assert(king.units[0].mute>0);kingAir();assert.equal(king.units[0].mute,0);
+ kingRestore();kingMode('field');kingCast('lock');const lock=king.events[0];
+ kingTap(xs[lock.col],ys[lock.r]);assert.equal(lock.left,1);kingTap(xs[lock.col],ys[lock.r]);assert.equal(king.events.length,0);
+ kingSpawn(4,'p',85);tick(.02);kingSpawn(4,'p',85);tick(.02);assert.equal(phase,'lost');kingRestore();assert.equal(king.hp,hp);
+ kingMode('field');king.hp=1;kingHurt(1,king.row);kingSpawn(2,'p');tick(.04);assert.equal(king.mode,'hit');kingAdvance();openKing();assert.equal(king.n,1);
+ const results=[];
+ for(const gap of (capture?[1.4]:[1.4,2.2,3.2])){
+  let wins=0,counts=0,seconds=0;const sums=kingActs.map(()=>[0,0,0,0]);
+  for(let seed=0;seed<runs;seed++){
+   reseed(seed+1);localStorage.setItem(kingKey,'null');openKing();
+   for(let n=0;n<8;n++){
+    king.elapsed=1;shot('过场'+n);kingMode('field');let when=0,seen=false;
+    const k=king;
+    while(k.t<240&&phase!=='lost'&&k.mode==='field'){
+     if(k.t>=when){action();when+=gap}
+     tick(.08);
+     if(!seen&&k.t>5.85){seen=true;shot('实战'+n)}
+    }
+    const won=k.mode==='hit',row=sums[n];row[0]++;row[1]+=Number(won);row[2]+=k.t;row[3]+=k.count;
+    if(!won)break;
+    assert.equal(k.damage,kingHP[n]);kingAdvance();if(n===7){wins++;assert.equal(king.mode,'win')}
+   }
+  }
+  for(const a of sums){a[2]=+(a[2]/a[0]).toFixed(1);a[3]=+(a[3]/a[0]).toFixed(1);seconds+=a[2];counts+=a[3]}
+  results.push({gap,wins,seconds,counts,sums})
+ }
+ console.log(JSON.stringify(results))
+})`,scope)

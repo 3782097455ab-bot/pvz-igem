@@ -14,31 +14,33 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     if(phone)await p.touchscreen.tap(px,py);else await p.mouse.click(px,py);
     await p.waitForTimeout(130)
    };
-   await p.goto(url+'?v=king12#zone',{timeout:90000,waitUntil:'domcontentloaded'});await wait();
-   await hit(332,840);assert(await p.evaluate(()=>page==='book'&&bookEnemies()[detail]==='king'));
-   await hit(1443,767);await hit(923,839);
-   assert(await p.evaluate(()=>page==='king'&&king.mode==='story'));
-   await hit(1340,824);await p.waitForFunction(()=>king.mode==='field');
-   for(const xy of [[202,254],[780,389],[398,522],[398,656],[970,656]])await hit(...xy);
-   assert.equal(await p.evaluate(()=>units.length),5);
-   await hit(1552,69);await hit(1552,69);assert(await p.evaluate(()=>paused));
-   await hit(955,546);
-   await p.waitForFunction(()=>king.mode==='counter',null,{timeout:20000});
-   await hit(334,481);await hit(708+330*await p.evaluate(()=>king.route),475);
-   await p.waitForFunction(()=>king.solved);
-   await p.evaluate(()=>{for(let j=0;j<1000&&king.n===0;j++)tick(.05);render()});
-   await p.reload();await wait();await hit(923,839);
-   assert(await p.evaluate(()=>king.n===1&&units.length===5));
-   await hit(1340,823);await p.waitForFunction(()=>king.mode==='field');await hit(1549,70);
-   await p.evaluate(()=>{for(let j=0;j<160;j++)tick(.05);render()});
-   const y=await p.evaluate(()=>ys[king.route?3:1]);
-   if(phone)await hit(850,y);
-   else{
-    const b=await p.locator('#world').boundingBox();
-    await p.mouse.move(b.x+b.width*.39,b.y+b.height*y/941);await p.mouse.down();
-    await p.mouse.move(b.x+b.width*.55,b.y+b.height*y/941,{steps:5});await p.mouse.up()
-   }
-   assert(await p.evaluate(()=>king.solved));console.log(phone?'touch':'mouse','OK');await p.close()
+   await p.addInitScript(()=>{
+    Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async()=>{
+     const ctx=new AudioContext(),osc=ctx.createOscillator(),dest=ctx.createMediaStreamDestination();
+     osc.frequency.value=220;osc.connect(dest);osc.start();await ctx.resume();
+     window.fake=dest.stream;return dest.stream
+    }}})
+   });
+   const launch=async hash=>{await p.goto(url+'?v=throne13#'+hash,{timeout:90000,waitUntil:'domcontentloaded'});await wait()};
+   await launch('king');assert.equal(await p.evaluate(()=>page),'king');
+   await hit(967,843);assert(await p.evaluate(()=>bookEnemies()[detail]==='king'));
+   await hit(1430,775);await hit(1330,838);await p.waitForFunction(()=>king.mode==='field');
+   await hit(95,53);await hit(202,522);
+   assert(await p.evaluate(()=>king.units.length===3&&king.cards.length===5));
+   await p.waitForFunction(()=>king.damage>0);
+   await hit(1552,69);assert(await p.evaluate(()=>paused));await hit(955,546);
+   await p.evaluate(()=>{king.hp=1;kingHurt(1,king.row);tick(.05);kingAdvance()});
+   await p.reload({timeout:90000});await wait();
+   assert(await p.evaluate(()=>king.n===1&&king.units.length===3));
+   await p.evaluate(()=>{kingMode('field');kingCast('pot');render()});
+   const [x,y]=await p.evaluate(()=>{const v=king.events[0];return [xs[v.col],ys[v.r]]});
+   await hit(x,y);assert(await p.evaluate(()=>king.events.filter(v=>v.type==='pot').length===2));
+   await p.evaluate(()=>{king.save=kingStart(4);kingRestore();kingMode('field');kingCast('wind');render()});
+   await hit(1208,899);await p.waitForFunction(()=>king.pulse>0,null,{timeout:4000});
+   await hit(1552,69);assert(await p.evaluate(()=>paused&&!king.mic&&window.fake.getTracks()[0].readyState==='ended'));
+   await hit(651,535);assert.equal(await p.evaluate(()=>page),'zone');
+   await hit(918,843);assert(await p.evaluate(()=>page==='king'&&king.n===1));
+   console.log(phone?'touch OK':'mouse OK');await p.close()
   }
   assert.deepEqual(errors,[])
  }finally{await browser.close()}

@@ -12,7 +12,7 @@ function royalLight(x,y,r,a,b){
 function royalPair(draw){
  for(const sign of [1,-1]){c.save();c.scale(sign,1);draw(sign);c.restore()}
 }
-function kingArt(x,y,size,t,life=8){
+function kingArt(x,y,size,t,life=8,raise=0,hurt=0){
  const ink='#351133',gold='#ffd767',p=royalPath,b=Math.sin(t*3.1);
  c.save();c.translate(x,y);c.scale(size/300,size/300);c.lineJoin='round';c.lineCap='round';
  oval(c,0,126,88+4*b,12,'#4113414f');
@@ -39,12 +39,12 @@ function kingArt(x,y,size,t,life=8){
  oval(c,0,17,84,81,royalLight(0,17,88,'#ed63da','#561153'));ring(c,0,17,82,ink,5);
  p('M-74 -15 Q0 -57 74 -15 L64 42 Q0 77 -64 42Z',grad(-35,100,'#861b79','#32143f'),ink,4);
  royalPair(d=>{
-  c.save();c.translate(0,3);c.scale(1,t%4.8>4.62?.14:1);
+  c.save();c.translate(0,3);c.scale(1,t%4.8>4.62?.14:1-.31*hurt);
   p('M8 20 Q38 4 62 -9 Q66 39 32 36 Q17 35 8 20Z','#fff9c5',ink,4);
   oval(c,33,19,9,15,'#f8374e');oval(c,31,19,4,11,ink);oval(c,35,13,4,4,'white');
   p('M6 18 L62 -12 L71 -7 L57 1 L13 26Z',gold,ink,3);c.restore();
   p('M21 44 L53 39 L36 52Z','#da4b9d');
-  c.translate(102,60+10*Math.sin(3*t+d));
+  c.translate(102+raise*23,60+10*Math.sin(3*t+d)-90*raise);
   facet(0,0,23,.3);p('M-18 -11 L0 -25 L18 -12',null,'#ffc350',5)
  });
  p('M-30 54 Q-2 71 31 48 Q5 102 -30 54Z',ink,ink,3);

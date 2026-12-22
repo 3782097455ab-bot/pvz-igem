@@ -22,7 +22,8 @@ ready.then(()=>{
  function review(n){
   if(page==='echo')stopMic();
   openKing();
-  king.save={n,team:n?[[0,0,0],[9,3,1],[9,3,3],[1,1,2],[19,1,1],[19,1,3],[20,4,3]]:[],spent:[],atp:350,mark:1};
+  king.save=kingStart(n);
+  if(n)king.save.team.push([1,0,2],[19,1,1],[20,2,3],[9,4,1],[9,4,3]);
   kingRestore();king.elapsed=1
  }
  kingActs.forEach((a,i)=>choice((i+1)+' '+a.name,()=>review(i)));
@@ -34,7 +35,7 @@ const html=read('index.html').replace(/<link rel="icon"[^>]+>/,'')
  .replace(/<script defer src="([\w-]+\.js)[^"]*"><\/script>/g,(_,file)=>{
   let js=read(file);
   if(file==='motion.js')js='const reviewArt='+JSON.stringify(art)+';\n'+js.replace(/im.src=files\[k\]=(.*?);/,'im.src=files[k]=reviewArt[$1];');
-  js=js.replaceAll('epiwatch.king.v1','review.king.v1').replaceAll('epiwatch.zone.10','review.zone.10');
+  js=js.replaceAll('epiwatch.king.v2','review.king.v2').replaceAll('epiwatch.zone.10','review.zone.10');
   return '<script>'+js+'</script>'
  }).replace('</body>',controls+'</body>');
 fs.writeFileSync(process.argv[2]||'5-10-无声的最后一格.html',html);
