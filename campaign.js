@@ -85,7 +85,7 @@ function victory(){
  awaitCard=award>=0;flashAt=awaitCard?-10:animTime;go('prize')
 }
 function proceed(){
- if(cervix)return cervix.n<9?enterZone(cervix.n+1):zoneMenu();
+ if(cervix)return cervix.n<9?enterZone(cervix.n+1):openKing();
  if(larynx)return larynx.n<9?enterVoice(larynx.n+1):openEcho();
  if(crypt)return crypt.n<9?enterCrypt(crypt.n+1):openFinal(3);
  if(nodeMode()){if(stage<19)enterNode(stage+1,nodePractice);else openFinal(2);return}
