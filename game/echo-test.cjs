@@ -29,7 +29,7 @@ ready.then(()=>{
  function trial(fixed,delay,photo=false,amp=0){
   openEcho();echo.state='run';const e=echo;
   if(amp){
-   signal(220,amp);
+   signal(220,amp);e.mic='麦克风开';
    echoMic={context:{sampleRate:48000,close:()=>Promise.resolve()},stream:{getTracks:()=>[]},an:{getFloatTimeDomainData:data=>data.set(buf)},data:new Float32Array(2048),next:0}
   }
   let next=0,last=0,swaps=0,middle=0,final=0,bonus=0;
@@ -57,7 +57,7 @@ ready.then(()=>{
   console.log(...r);return r
  }
  for(const strategy of [0,1,2,null])for(const delay of [.15,.3,.5])trial(strategy,delay);
- for(const amp of [.02,.1]){console.log('220 Hz, amplitude',amp);trial(null,.3,false,amp)}
+ for(const amp of [.02,.1]){console.log('220 Hz, amplitude',amp);assert.equal(trial(null,.3,false,amp)[2],'won')}
  const r=trial(null,.3,true);
  assert.equal(r[2],'won');assert(r[7]>31&&r[8]-r[7]>=24&&r[9]>84&&r[9]<108);
  assert.equal(localStorage.getItem('epiwatch.voice.10'),'1');
