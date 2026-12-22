@@ -11,6 +11,7 @@ const enemies=Object.keys(threats);
 const toolBook=[['吞噬清理','点工具，再点已部署的单位或碎屑。开战前退还费用并重置该卡，战斗中移除不退。'],['FBH 小医生','每路只有一次机会。移动目标冲到最左侧时，医生自动跑过本路清场，不能阻止感染格超时。'],['ATP','点击掉落的金色能量球，每枚获得 25 ATP。线粒体需要放入战场，才会定时产出 ATP。']];
 const imageFrame=()=>[0,0,1,2,2,0][Math.floor(animTime*2.7)%6];
 function foePic(k,x,y,w,animated=true){
+ if(k==='king')return kingArt(x,y,w,animated?animTime:0);
  if(k==='persist'||k==='cluster')return zoneArt(k,x,y,w,animated?animTime:0);
  if(k==='plug'||k==='pap')return airArt(k,x,y,w,animated?animTime:0);
  if(k==='film')return filmArt(x,y,w,animated?animTime:0);
@@ -40,7 +41,7 @@ function showItem(group,id,x,y,w,motion){
  else toolMotion(id,x,y,w,motion)
 }
 const bookCards=[...order,13,14,15,16,17,18,19,20];
-const bookEnemies=()=>[...enemies,...nodeKeys,'strep','film','plug','pap','persist','cluster'];
+const bookEnemies=()=>[...enemies,...nodeKeys,'strep','film','plug','pap','persist','cluster','king'];
 let pickPage=0;
 const targetRoles={grain:'接收',jet:'接收',shell:'接收',complex:'留存',relay:'接应',apoptotic:'胞葬',rupture:'胞葬',t:'处理',junction:'处理'};
 function book(){
@@ -49,7 +50,7 @@ function book(){
  ['出战卡','敌人与任务','工具'].forEach((s,j)=>button(118+j*223,158,206,62,s,()=>{tab=j;detail=0;entered=animTime},j===tab?'teal':'cream',28));
  const list=[bookCards,bookEnemies(),[0,1,2,3,4]][tab],id=list[detail];
  const name=k=>tab===0?deck[k][0]:tab===1?(nodeTypes[k]||threats[k])[0]:toolBook[k][0];
- const cervical=tab===0?id>=19:tab===1&&['persist','cluster'].includes(id);
+ const cervical=tab===0?id>=19:tab===1&&['persist','cluster','king'].includes(id);
  const airway=tab===0?id>=17&&id<=18:tab===1&&['plug','pap'].includes(id);
  const local=tab===0?id>=15&&id<17:tab===1&&(id==='strep'||id==='film');
  const node=tab===0?id===13||id===14:tab===1&&!!nodeTypes[id];
@@ -77,13 +78,13 @@ function book(){
  const m=cervical?4:airway?3:node?1:local||tab===2&&id>=3?2:tab===1&&species.includes(id)?species.indexOf(id):0;
  c.drawImage(imgs[grounds[m]],920,174,622,350);c.fillStyle='#fff0c73d';c.fillRect(920,174,622,301);
  showItem(tab,id,1231,320,309,true);c.restore();panel(c,920,174,622,301,26,'#0000','#9d562c',5);
- const attr=tab===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':node?'引流淋巴结   ·   '+targetRoles[id]+'任务':tab===1?cervical?'宫颈转化区   ·   固定目标':airway?'喉部声带   ·   '+(id==='pap'?'固定病灶':'气道阻塞'):local?id==='film'?'腭扁桃体隐窝   ·   后排干扰':'腭扁桃体隐窝   ·   细菌':(species.includes(id)?maps[m]+'  ·  '+(targetRoles[id]||'拦截'):(targetRoles[id]||'通用敌人')):id>=3?'第三章试验场   ·   战场工具':'战场工具';
+ const attr=tab===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':node?'引流淋巴结   ·   '+targetRoles[id]+'任务':tab===1?id==='king'?'5-10   ·   无声的最后一格':cervical?'宫颈转化区   ·   固定目标':airway?'喉部声带   ·   '+(id==='pap'?'固定病灶':'气道阻塞'):local?id==='film'?'腭扁桃体隐窝   ·   后排干扰':'腭扁桃体隐窝   ·   细菌':(species.includes(id)?maps[m]+'  ·  '+(targetRoles[id]||'拦截'):(targetRoles[id]||'通用敌人')):id>=3?'第三章试验场   ·   战场工具':'战场工具';
  line(node&&tab===0?'第二章   ·   '+attr:attr,1231,521,28,635,'#964128');
  const note=cervical?zoneNotes[id]:airway?voiceNotes[id]:id==='film'?'扁桃体隐窝可见细菌生物膜，遮路和一击清除是游戏设定。':local?(id===15?'口腔中的黏蛋白能帮助聚集部分微生物。':id===16?'中性粒细胞能吞噬细菌，群攻为游戏演示。':'A 群链球菌能引起咽炎，与 HPV 是不同病原体。'):node?nodeTypes[id]?.[2]||(id===13?'树突状细胞可将抗原信息呈递给 T 细胞。':'滤泡树突与迁移性树突状细胞分工不同。'):tab===0?({2:'中和抗体能阻止游离颗粒进入细胞。',4:'Ⅰ 型干扰素让邻近细胞进入抗病毒状态。',6:'分泌型 IgA 在黏膜表面帮助阻挡病原体。',7:'上皮细胞彼此紧密排列，共同形成屏障。',9:'巨噬细胞还能清理凋亡细胞，称为胞葬。'})[id]:tab===1?({rupture:'胞葬可清理凋亡细胞。直线冲击是游戏想象。',p:'HPV 有蛋白质衣壳，没有脂质包膜。',flakes:'表皮脱屑可伴随病毒颗粒释放。',lobber:'引流淋巴结接收抗原，投球是游戏演出。',fork:'扁桃体隐窝是上皮向内凹陷的结构。',rush:'声带振动帮助发声，病毒不会随节拍冲刺。',junction:'宫颈转化区正常也存在，交界本身无需消灭。'})[id]:null;
  para(tab===0?deck[id][3]:node?nodeTypes[id][1]:tab===1?threats[id][1]:toolBook[id][1],925,577,24,614,'#183e45',1.33);
  if(tab===0&&id===14)line('全称  ·  滤泡树突状细胞',1231,658,21,610,'#0f575b');
  if(note)line('生物学  ·  '+note,1226,706,22,614,'#854222');
- const status=tab===0?cervical?'试验场 5-'+zoneUnlock(id)+' 起可用':airway?'试验场 4-'+voiceUnlock(id)+' 起可用':local?'试验场 3-'+(id===15?3:6)+' 起可用':owned(id)?'主线已解锁':'通过 '+levelNo(prizes.indexOf(id)+1)+' 后解锁':tab===1?'绿签标明任务类型':'点击左页切换';
+ const status=id==='king'?'第五章终章   ·   八幕挑战':tab===0?cervical?'试验场 5-'+zoneUnlock(id)+' 起可用':airway?'试验场 4-'+voiceUnlock(id)+' 起可用':local?'试验场 3-'+(id===15?3:6)+' 起可用':owned(id)?'主线已解锁':'通过 '+levelNo(prizes.indexOf(id)+1)+' 后解锁':tab===1?'绿签标明任务类型':'点击左页切换';
  line(status,1075,782,24,340,'#1d705e');
  button(1319,739,213,71,'返回',()=>go(backPage),'teal')
 }

@@ -80,7 +80,7 @@ function tacticId(){return tactics[biome].findIndex(([,ids])=>ids.length===picks
 function planTip(){const k=tacticId();return k<0?'自选阵容。留意战场预告，波次之间补给 25 ATP。':tactics[biome][k][2]}
 function preset(k){picks=[...tactics[biome][k][1]];hover=-1;pickNote='';describe(picks[0]);tell(planTip())}
 function nextWave(){
- if(wave===waves[biome].length-1){phase='done';return}
+ if(page==='king'||wave===waves[biome].length-1){phase='done';return}
  salvage=true;wave++;script=sequence();next=0;clock=-5;
  atp+=25;bonus+=25;effect(124,104,'pop','+25');
  tell('第 '+(wave+1)+' 波 · '+waves[biome][wave][0]+'，补给 25 ATP，5 秒后继续。')

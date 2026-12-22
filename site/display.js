@@ -43,15 +43,15 @@ function terrainArt(){
 }
 function battle(){
 
- if(larynx)airBackground();else if(nodeMode())paintNodeMap();else c.drawImage(imgs[grounds[biome]],0,0,1672,941);
+ if(page==='king')kingGround();else if(larynx)airBackground();else if(nodeMode())paintNodeMap();else c.drawImage(imgs[grounds[biome]],0,0,1672,941);
  const reveal=isReveal();
  if(reveal)drawPockets();
  else{
  panel(c,-4,-6,1680,143,12,'#10384b');
  panel(c,14,23,201,82,37,'#fff1d2');pic(c,'atp',53,63,56);txt(c,atp+' ATP',145,66,28);
  hand();
- panel(c,1486,21,164,83,30,'#97efce');txt(c,phase==='plan'?'开战':phase!=='play'?'重试':paused?'继续':'暂停',1568,64,31);
- terrainArt();
+ panel(c,1486,21,164,83,30,'#97efce');txt(c,phase==='plan'?'开战':phase!=='play'?(page==='king'?'终章':'重试'):paused?'继续':'暂停',1568,64,31);
+ if(page!=='king'||king.n===0||king.n>=5)terrainArt();
  }
  if(sel===3||sel===8||sel===12)for(const f of foes.filter(f=>f.k==='t')){for(const d of (sel===12?[0]:[-1,0,1])){
    const a=f.col+(sel===3?d:0),r=f.row+(sel===8?d:0);
@@ -76,7 +76,7 @@ function battle(){
  }
  const waiting=phase==='play'&&clock<0;
  const preview=phase==='plan'&&!series||waiting;
- if(!reveal&&phase==='play'){
+ if(!reveal&&phase==='play'&&page!=='king'){
   panel(c,1204,143,431,42,19,waiting?'#236556':'#113147ea','#ffe7bb',2);
   txt(c,waiting?'补阵  '+Math.ceil(-clock)+' 秒    ·    '+waves[biome][wave][0]:'第 '+(wave+1)+' 波    '+waves[biome][wave][0],1420,165,22,'#fff3c6')
  }
@@ -214,6 +214,7 @@ function battle(){
  c.fillText(time<until?info:sel>=0?deck[sel][3]:phase==='plan'&&!series?planTip():waiting?'补给已到账，留意下一波预告。':label()+'   ·   '+waves[biome][wave][0],820,900,871);c.restore();
  txt(c,'医生 '+docs.filter(v=>v.state==='ready').length+' / '+docs.length,1380,900,26,'#ffdf8d');
 
+ if(page==='king')return;
  if(!paused&&phase!=='lost')button(28,145,130,42,'菜单',()=>pause(true),'teal',21);
  if(!paused&&phase==='play'&&wave===waves[biome].length-1&&clock>=-2.5&&clock<.65)lastWaveAlert();
  if(paused||phase==='lost')pauseScreen()

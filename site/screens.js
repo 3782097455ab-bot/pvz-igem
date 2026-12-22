@@ -109,6 +109,6 @@ function prize(){
   if(stage===10)line('疣与某些类型的 HPV 有关。避免抓挠或抠疣，以免扩散到其他部位。',836,602,27,1020,'#155462')
  }
  button(402,768,398,92,'返回主菜单',()=>go('home'),'cream',36);
- button(865,768,398,92,cervix?.n===9?'第五章选关':larynx?.n===9?'进入 4-10':stage===10&&!sprint.demo?'进入第二章':crypt?.n===9?'进入 3-10':stage===19?'进入 2-10':stage===10||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
+ button(865,768,398,92,cervix?.n===9?'进入 5-10':larynx?.n===9?'进入 4-10':stage===10&&!sprint.demo?'进入第二章':crypt?.n===9?'进入 3-10':stage===19?'进入 2-10':stage===10||!stage&&biome===4?'选择关卡':'下一关',proceed,'teal',36);
  if(dt<.5){c.save();c.globalAlpha=.88*clamp(1-dt/.5);c.fillStyle='white';c.fillRect(0,0,1672,941);c.restore()}
 }

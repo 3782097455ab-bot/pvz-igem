@@ -117,7 +117,9 @@ function zoneLevels(){
   line(j<2?deck[k][0]:threats[k][0],x+230,708,25,206,'#fff2cf');
   line(['标记相邻三路','追击金色标记','两格耐久','六秒后扩展'][j],x+230,757,21,200,'#a3ebef')
  }
- line('点角色查看图鉴    ·    独立记录通关进度，可直接挑战任一关',836,844,23,1350,'#d6fff6')
+ let won=false;try{won=localStorage.getItem('epiwatch.zone.10')==='1'}catch{}
+ button(121,815,476,53,'HPV 大魔王   ·   查看图鉴',()=>kingBook(),'teal',23);
+ button(620,815,919,53,'5-10    无声的最后一格'+(won?'   ·   已通过':''),openKing,'gold',26)
 }
 function zoneArt(id,x,y,w,t,age=10){
  const pulse=Math.sin(Math.PI*clamp(age/.72)),wave=Math.sin(t*4+x*.005),ink='#321834';
