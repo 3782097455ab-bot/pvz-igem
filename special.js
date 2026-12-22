@@ -85,8 +85,8 @@ function tapSprint(x,y){
  if(--m.hp===0){s.mobs.splice(s.mobs.indexOf(m),1);s.kills++}
  s.fx.push({x:m.x,y:ys[m.row],t:s.t,msg:m.hp?'再点一下':''})
 }
-function drawCut(h){
- const {x,y,armed}=h,s=sprint;
+function drawCut(h,s=sprint){
+ const {x,y,armed}=h;
  c.save();c.lineCap='round';c.lineJoin='round';
  c.beginPath();c.moveTo(x-116,y);
  for(const [dx,dy] of [[-76,-9],[-42,14],[4,-16],[35,7],[69,-7],[116,0]])c.lineTo(x+dx,y+dy);
