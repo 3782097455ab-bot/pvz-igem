@@ -1,7 +1,7 @@
 'use strict';
 function render(){
  zones=[];
- ({king:kingScene,echo:()=>echoScene(),finale:finaleScene,home,levels,pick:picker,book,rules,prize,battle,sprint:sprintScene,guide:guideScene,tutorial:lessonScene,bio:bioScene})[page]();
+ ({arcade:arcadeScene,arcadeWin:arcadeResult,king:kingScene,echo:()=>echoScene(),finale:finaleScene,home,levels,pick:picker,book,rules,prize,battle,sprint:sprintScene,guide:guideScene,tutorial:lessonScene,bio:bioScene})[page]();
 
  if(page==='battle'&&phase==='plan'&&!paused)button(180,145,152,42,'重新选卡',openPicker,'cream',20);
  drawTurn();
@@ -56,7 +56,8 @@ document.addEventListener('keydown',e=>{
  if(!readyState||e.repeat)return;
  unlockMusic();
  if(settings){if(e.key==='Escape')settings=false;return}
- if(e.key==='Escape'&&['bio','tutorial','guide'].includes(page))return go(page==='bio'?'book':'levels');
+ if(e.key==='Escape'&&['bio','tutorial','guide'].includes(page))return go(page==='bio'?'book':arcadeRun?'arcade':'levels');
+ if(e.key==='Escape'&&page==='arcadeWin')return openArcade();
  if(page==='king')return kingKeyPress(e);
  if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else world.requestFullscreen?.();return}
  if(page==='echo'){echoKey(e);return}

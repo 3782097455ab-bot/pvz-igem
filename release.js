@@ -49,6 +49,7 @@ async function loadClip(url){
 }
 function trackNumber(){
  if(page==='king'||(page==='bio'||page==='book')&&backPage==='king')return 6;
+ if(page==='arcadeWin')return arcadeRun.n;
  if(page==='guide')return guideNo===5?6:guideNo;
  if(page==='echo')return 4;
  if(page==='finale')return extra.n;
@@ -137,11 +138,14 @@ function enterLevel(n){
  else [enterCrypt,enterVoice,enterZone][chapterTab-3](n%10)
 }
 const specials=['指尖封口','信号接力','隐窝翻翻乐','声浪突围','无声的最后一格'];
+function modeButton(){
+ button(147,81,261,72,freePlay?both('畅玩模式  ✓','Free Play  ✓'):both('挑战模式','Challenge'),()=>{freePlay=!freePlay},freePlay?'teal':'navy',28);
+}
 function levels(){
  const ch=chapterTab,base=(ch-1)*10;
  bg(grounds[ch-1]);shade(.46);plate(94,38,1484,850);
  line(both('第'+ '一二三四五'[ch-1]+'章','Chapter '+ch)+'  ·  '+tx(maps[ch-1]),836,117,44,775,'#ffe5a1');
- button(147,81,261,72,freePlay?both('畅玩模式  ✓','Free Play  ✓'):both('挑战模式','Challenge'),()=>{freePlay=!freePlay},freePlay?'teal':'navy',28);
+ modeButton();
  button(1324,81,195,72,'主菜单',()=>go('home'),'cream',26);
  line(freePlay?both('全部关卡和伙伴已开放，挑战进度单独保留。','All stages and allies available. Challenge saves stay separate.'):both('逐关解锁伙伴与地图   ·   点左上角可切换到畅玩模式','Clear stages to unlock allies and maps. Tap Challenge for Free Play.'),836,192,23,1220,'#b2e8e6');
  for(let j=0;j<10;j++){
@@ -162,6 +166,7 @@ function levels(){
 function openRoute(){
  localizePage();
  const hash=window.location?.hash?.slice(1);
+ if(hash==='arcade')return openArcade();
  const n={sprint:10,relay:20,reveal:30,echo:40,king:50}[hash];
  if(n){if(!canEnter(n))freePlay=true;enterLevel(n);return}
  const ch={chapter2:2,crypt:3,voice:4,zone:5}[hash];

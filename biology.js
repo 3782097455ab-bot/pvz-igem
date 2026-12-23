@@ -60,13 +60,9 @@ function bioScene(){
  bg('book');
  const v=bios[bioId],r=reading[v[0]],name=tab===0?deck[bioId][0]:(nodeTypes[bioId]||threats[bioId])[0];
  line(name,444,128,46,628,'#783819');
- if(bioId===16||bioId==='strep'){
-  c.drawImage(imgs['niaid-strep'],306,176,276,282);
-  line(both('黄色链球菌与下方的中性粒细胞  ·  NIAID 电镜图','Strep in yellow on a neutrophil  ·  NIAID / SEM'),444,487,21,644,'#714520')
- }else{
+
   oval(c,444,329,248,136,grad(190,270,'#12737c','#0f3547'));
   c.save();c.beginPath();c.ellipse(444,329,246,135,0,0,TAU);c.clip();showItem(tab,bioId,444,325,263,true);c.restore()
- }
  line(both(v[1],v[2]),444,538,32,638,'#11665f');para(both(v[3],v[4]),140,610,26,603,'#55341e',1.4);
  line(both('在体内发生了什么？','What happens in the body?'),1223,140,38,616,'#783819');
  para(both(v[5],v[6]),933,232,26,595,'#55341e',1.43);

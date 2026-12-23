@@ -56,12 +56,19 @@ const unlockedReward=n=>bookCards.find(i=>rewardAt(i)===n)??-1;
 const legacyWins=new Set();
 try{
  for(let n=31;n<=50;n++)if(localStorage.getItem('epiwatch.'+(n<=40?'voice.':'zone.')+((n-1)%10+1))==='1')legacyWins.add(n);
- const saved=+localStorage.getItem('epiwatch.campaign');
- if(Number.isInteger(saved)&&saved>cleared&&saved<=50)cleared=saved
+ refreshProgress();
 }catch{localOK=false}
+function refreshProgress(){
+ try{
+  const n=Number(localStorage.getItem('epiwatch.campaign'));
+  if(Number.isInteger(n)&&n>cleared&&n<=50)cleared=n
+ }catch{localOK=false}
+}
+window.addEventListener?.('storage',e=>{if(e.key==='epiwatch.campaign')refreshProgress()});
 function recordClear(n){
- if(!n||freePlay||nodePractice||n!==cleared+1)return false;
- cleared=n;while(legacyWins.has(cleared+1))cleared++;
+ if(!n||arcadeRun||freePlay||nodePractice||n!==cleared+1)return false;
+ refreshProgress();if(n<=cleared)return false;
+ cleared=n;while((cleared+1)%10!==0&&legacyWins.has(cleared+1))cleared++;
  try{
   localStorage.setItem('epiwatch.campaign',String(cleared));
   localStorage.setItem(progressKey,String(Math.min(20,cleared)))
