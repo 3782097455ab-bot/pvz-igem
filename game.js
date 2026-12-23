@@ -37,7 +37,7 @@ function clickAt(x,y){
 }
 world.onclick=e=>{if(page==='king'&&king.skip){king.skip=false;return}if(page==='echo'&&echo.swipe!=null&&echo.swipe===e.pointerId)return;if(readyState)clickAt(...point(e))};
 world.onpointerdown=e=>{
- jukebox.unlocked=true;jukebox.blocked=false;
+ unlockMusic();
  if(settings){pointer=point(e);dragVolume=hit(626,366,553,74);if(dragVolume){world.setPointerCapture?.(e.pointerId);setVolume(pointer[0])}return}
  if(page==='king')return kingRiftDown(e);
  pressed=true;
@@ -54,6 +54,7 @@ world.onpointermove=e=>{pointer=point(e);if(dragVolume)setVolume(pointer[0]);if(
 world.onpointerleave=()=>{pointer=[-1,-1];pressed=false};
 document.addEventListener('keydown',e=>{
  if(!readyState||e.repeat)return;
+ unlockMusic();
  if(settings){if(e.key==='Escape')settings=false;return}
  if(e.key==='Escape'&&['bio','tutorial','guide'].includes(page))return go(page==='bio'?'book':'levels');
  if(page==='king')return kingKeyPress(e);
@@ -75,6 +76,7 @@ function suspendEcho(){
 window.addEventListener?.('pagehide',suspendEcho);
 window.addEventListener?.('blur',()=>{if(page==='echo'&&echo.mic!=='等待授权')suspendEcho()});
 document.addEventListener('visibilitychange',()=>{
+ syncMusic();
  if(document.hidden)suspendEcho();
  if(document.hidden&&page==='king'&&king.mode==='field'&&phase==='play')pause(true);
  if(document.hidden&&page==='finale'&&extra.state==='run')pauseFinal();
