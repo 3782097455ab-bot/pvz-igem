@@ -28,11 +28,12 @@ function openFinal(n){
  extra={n,state:'intro',t:0,demo:freePlay};
  go('finale');
  if(n===2){
-  Object.assign(extra,{choice:0,stock:[2,2,2],sent:[],counts:ys.map(()=>0),score:0,wrong:0,
+  Object.assign(extra,{quota:arcadeRun?3+tierFor(2):relayQuota,choice:0,stock:[2,2,2],sent:[],counts:ys.map(()=>0),score:0,wrong:0,
    pulse:ys.map(()=>-9),hint:'先选上方信号，再点右侧入口。沿水道找到左边相同的图案。',msgAt:0})
  }else{
   picks=rewards.slice();reset();phase='play';script=[];sky=Infinity;atp=0;docs=[];chosen=-1;
-  Object.assign(extra,{hand:deck.map(()=>0),left:30,tiles:makePockets()});
+  Object.assign(extra,{lives:pocketLives(),hand:deck.map(()=>0),left:30,tiles:makePockets()});
+  if(tierFor(3)===0)extra.hand[2]=2;
   tell('先点绿色隐窝，拿到浆细胞。点上方卡片，再点左侧空格。')
  }
 }
@@ -49,8 +50,9 @@ function stepFinal(dt){
  e.t=e.n===2?Math.min(relayLimit,e.t+dt):e.t+dt;
  if(e.n===3){
   update(dt);
-  if(phase==='done')recordClear(30);
+  if(phase==='done'&&!arcadeRun)recordClear(30);
   if(phase==='lost'||phase==='done')e.state=phase==='done'?'won':'lost';
+  if(arcadeRun&&e.state==='won')arcadeWin();
   return
  }
  if(Math.floor(e.t/4)>Math.floor(prev/4))e.stock=e.stock.map(v=>Math.min(3,v+1));
@@ -66,9 +68,9 @@ function stepFinal(dt){
   }
  }
  e.sent=e.sent.filter(f=>!f.done);
- if(e.score===relayTotal){
+ if(e.score===e.quota*relayOrder.length){
   e.state='won';
-  recordClear(20);
+  if(arcadeRun)arcadeWin();else recordClear(20);
  }else if(e.t>=relayLimit)e.state='lost'
 }
 function relayTip(msg){extra.hint=msg;extra.msgAt=extra.t}
@@ -90,7 +92,7 @@ function channel(r){return relayRoutes[relayRound()][r]}
 function destination(r){return channel(r).at(-1)}
 function sendSignal(r){
  const e=extra,to=destination(r),id=e.choice;
- if(e.counts[to]===relayQuota)return relayTip('这一路已经完成，找还没亮满四盏灯的伙伴。');
+ if(e.counts[to]===e.quota)return relayTip(both('这一路已经完成，找指示灯还没亮满的伙伴。','This lane is full. Look for an unlit indicator.'));
  if(e.sent.some(f=>f.to===to))return relayTip('信号已经在路上，先送另一路。');
  if(!e.stock[id])return relayTip('这类信号正在补充，可以先发另一种。');
  e.stock[id]--;e.sent.push({path:channel(r),to,id,start:e.t});
@@ -119,8 +121,8 @@ function relayScene(){
  const e=extra,t=e.t;
  bg('m2');shade(.15);
  panel(c,-6,-6,1684,149,16,'#0a3749');
- line('2-10   信号接力',165,48,32,285,'#ffe39b');
- line('已送达  '+e.score+' / '+relayTotal,161,99,26,280,'white');
+ line(arcadeRun?arcadeLabel(2):'2-10   信号接力',165,48,32,285,'#ffe39b');
+ line('已送达  '+e.score+' / '+(e.quota*relayOrder.length),161,99,26,280,'white');
  cargo.forEach(([k,name,id,job,color],i)=>{
   const x=320+i*300,sel=e.choice===i,ready=e.stock[i]>0;
   const over=zone(x,12,282,116,()=>{e.choice=i;relayTip(name+'  →  '+deck[id][0]+' · '+job)});
@@ -136,19 +138,19 @@ function relayScene(){
  const last=relayRound()===relayRoutes.length-1;
  const remaining=relayPeriod-Math.floor(t%relayPeriod);
  const change=last?'最后一轮  ·  五路交叉':remaining+' 秒后水道改变';
- for(const [x,s] of [[281,'接收区   ·   每路 '+relayQuota+' 枚'],[922,change],[1490,'从这里发出']]){
+ for(const [x,s] of [[281,'接收区   ·   每路 '+e.quota+' 枚'],[922,change],[1490,'从这里发出']]){
   const warn=s===change&&!last&&remaining===1;
   panel(c,x-146,149,292,39,20,warn?'#893d25':'#0a3448e8',warn?'#ffcf68':'#74dbc8',2);
   line(s,x,169,23,269,'#fff2c4')
  }
  drawChannels(t);
  ys.forEach((y,r)=>{
-  const [k,name,id,job,col]=cargo[relayOrder[r]],age=t-e.pulse[r],full=e.counts[r]===relayQuota;
+  const [k,name,id,job,col]=cargo[relayOrder[r]],age=t-e.pulse[r],full=e.counts[r]===e.quota;
   panel(c,30,y-57,505,114,47,full?'#155f5a':'#12384ef5',full?'#7bf5c0':col,4);
   nodeArt(k,90,y,98,t+r);
   line(deck[id][0],242,y-23,26,192,col);
-  for(let a=0;a<relayQuota;a++){
-   const x=178+42*a;oval(c,x,y+21,17,17,a<e.counts[r]?'#ffcb43':'#072332');
+  for(let a=0;a<e.quota;a++){
+   const x=241+(a-(e.quota-1)/2)*42;oval(c,x,y+21,17,17,a<e.counts[r]?'#ffcb43':'#072332');
    ring(c,x,y+21,16,'#fff1bd',2);if(a<e.counts[r])oval(c,x-4,y+16,6,5,'white')
   }
   if(id===13){
@@ -159,7 +161,7 @@ function relayScene(){
   if(age<.75)burst(c,452,y,age/.75,col);
   if(age<1.2)txt(c,job+' +1',601,y-24-age*12,27,col,6);
   if(full)txt(c,'✓',508,y+33,34,'#8affde',4);
-  const to=destination(r),done=e.counts[to]===relayQuota,inflight=e.sent.some(f=>f.to===to);
+  const to=destination(r),done=e.counts[to]===e.quota,inflight=e.sent.some(f=>f.to===to);
   button(1290,y-51,348,97,done?'已完成':inflight?'传送中…':'入口  '+(r+1),()=>sendSignal(r),done||inflight?'navy':'teal',30)
  });
  for(const f of e.sent){
@@ -183,11 +185,12 @@ function relayScene(){
 function makePockets(){
  const tiles=[];
  for(let row=0;row<5;row++){
-  const bag=['p','g',...[ [9,2],[7,16],[15,9],[16,2],[9,7] ][row]];
+  const tough=tierFor(3)===2;
+  const bag=[tough&&(row===0||row===4)?'g':'p','g',...[ [9,2],[7,16],[15,9],[16,2],[9,7] ][row]];
   for(let j=bag.length-1;j>0;j--){
    const i=Math.floor(Math.random()*(j+1));[bag[i],bag[j]]=[bag[j],bag[i]]
   }
-  bag.splice(3+Math.floor(Math.random()*2),0,row%2?'strep':'special');
+  bag.splice(3+Math.floor(Math.random()*2),0,row%2||tough&&row===2?'strep':'special');
   [1,...bag].forEach((item,i)=>tiles.push({row,col:i+2,item,opened:null}))
  }
  return tiles
@@ -250,7 +253,7 @@ function pocketArt(v,active=extra.state==='run'&&sel<0){
  c.save();c.translate(x,y+(over?-4:0));c.globalAlpha=1-p;
  oval(c,0,42,70,16,'#46203655');
  oval(c,0,3,74,51,'#48253e');
- ring(c,0,0,48+2*Math.sin(time*3+row+col),light,2);
+ ring(c,0,0,48+2*Math.sin((page==='finale'?time:animTime)*3+row+col),light,2);
  for(const d of [-1,1]){
   c.save();c.scale(d,1);c.translate(38*p,0);c.rotate(.47*p);
   c.beginPath();c.moveTo(-2,-49);c.bezierCurveTo(35,-64,78,-29,75,6);
@@ -264,7 +267,7 @@ function pocketArt(v,active=extra.state==='run'&&sel<0){
   }
   oval(c,32,-34,10,4,'#fff9dc');c.restore()
  }
- const a=1+.04*Math.sin(time*3+row*2+col);
+ const a=1+.04*Math.sin((page==='finale'?time:animTime)*3+row*2+col);
  c.scale(a,a);oval(c,0,0,32,32,main);ring(c,0,0,30,light,4);
  txt(c,safe?'+':gate?(col===5?'转':'回'):'?',0,0,safe?45:gate?29:38,'#fffee0',3);
  c.restore()
@@ -276,7 +279,7 @@ function drawPockets(){
 function revealHud(){
  const e=extra;
  panel(c,-4,-6,1680,143,12,'#10384b');
- line('3-10   隐窝翻翻乐',157,41,28,273,'#ffdf89');
+ line(arcadeRun?arcadeLabel(3):'3-10   隐窝翻翻乐',157,41,28,273,'#ffdf89');
  line('剩余隐窝  '+e.left,153,93,26,263,'#fff4cf');
  rewards.forEach((id,i)=>{
   const x=309+i*191,n=e.hand[id],on=sel===id;
@@ -300,7 +303,7 @@ function revealHud(){
   if(miss)txt(c,'!',52,y,31,'#fff0a8',4)
  }
  panel(c,38,867,1596,62,28,'#10384bf5');
- line('防线  '+Math.max(0,2-miss)+' / 2',152,899,26,204,miss?'#ff968b':'#9affe6');
+ line('防线  '+Math.max(0,e.lives-miss)+' / '+e.lives,152,899,26,204,miss?'#ff968b':'#9affe6');
  line(time<until?info:sel>=0?'已选'+deck[sel][0]+'，再点卡片取消。':!e.left?'消灭剩余敌人！':'翻开隐窝找伙伴。翻开「转」和「回」，就能关闭该格的岔口。',875,899,25,1144,'#fff5d4');
  line('敌人  '+foes.length,1536,899,24,172,'#ffce84')
 }
@@ -310,10 +313,10 @@ function finaleScene(){
  if(e.state==='run')return;
  zones=[];shade(.56);
  const intro=e.state==='intro',won=e.state==='won',pause=e.state==='pause';
- const name=relay?'2-10   信号接力':'3-10   隐窝翻翻乐';
+ const name=arcadeRun?arcadeLabel(e.n):relay?'2-10   信号接力':'3-10   隐窝翻翻乐';
  plate(284,138,1104,653);
  title(intro?name:pause?'已暂停':won?(relay?'接力成功':'隐窝已清空'):(relay?'时间到':'防线被突破'),836,233,60);
- const back=relay?nodeSelect:cryptMenu;
+ const back=arcadeRun?openArcade:relay?nodeSelect:cryptMenu;
  if(intro){
   if(relay){
    cargo.forEach(([k,name,id,job,col],j)=>{
@@ -323,7 +326,7 @@ function finaleScene(){
    });
    line('先选上方信号，点右侧入口，送给左侧图案相同的伙伴。',836,513,28,986,'white');
    line('每 4 秒各补 1 枚。水道每 7 秒变化，已发出的信号路线固定。',836,566,26,988,'#bbffeb');
-   line(relayLimit+' 秒内每路送对 '+relayQuota+' 枚。交叉处沿弧线走，送错损失这一枚。',836,620,27,952,'#ffdf95')
+   line(relayLimit+' 秒内每路送对 '+e.quota+' 枚。交叉处沿弧线走，送错损失这一枚。',836,620,27,952,'#ffdf95')
   }else{
    for(let i=0;i<4;i++){
     c.save();c.translate(522+i*212-xs[i+2],357-ys[0]);pocketArt(e.tiles[i]);c.restore()
@@ -335,11 +338,11 @@ function finaleScene(){
  }else{
   if(relay)nodeArt('relay',836,387,176,animTime);
   else cryptPortrait(16,836,387,176,animTime);
-  line(relay?'送达 '+e.score+' / '+relayTotal+'    ·    错送 '+e.wrong+' 枚    ·    用时 '+Math.ceil(e.t)+' 秒':'已翻开 '+(30-e.left)+' / 30    ·    剩余防线 '+Math.max(0,2-miss)+' / 2',836,522,33,988,'#ffedc1');
+  line(relay?'送达 '+e.score+' / '+(e.quota*relayOrder.length)+'    ·    错送 '+e.wrong+' 枚    ·    用时 '+Math.ceil(e.t)+' 秒':'已翻开 '+(30-e.left)+' / 30    ·    剩余防线 '+Math.max(0,e.lives-miss)+' / '+e.lives,836,522,33,988,'#ffedc1');
   line(pause?name:won?(relay?'信号全部送达。下一站是腭扁桃体隐窝。':'隐窝已清空。下一站是喉部声带。'):relay?'从左边还缺信号的伙伴出发，沿着弧线反向找到右侧入口。':'先搭好后排再翻右侧。点浆细胞可以向远端抛射。',836,599,26,996,'#baffe8')
  }
- button(365,666,277,78,'返回选关',back,'cream',28);
- if(pause||won)button(685,666,302,78,'重新挑战',()=>openFinal(e.n),'teal',28);
+ button(365,666,277,78,arcadeRun?arcadeTitle():'返回选关',back,'cream',28);
+ if(pause||won)button(685,666,302,78,'重新挑战',arcadeRun?guideStart:()=>openFinal(e.n),'teal',28);
  const start=()=>{e.state='run'};
  button(intro||(!pause&&!won)?748:1028,666,intro||(!pause&&!won)?552:277,78,intro?(relay?'开始递送':'开始翻找'):pause?'继续':won?(relay?'第三章':'第四章'):'再试一次',intro||pause?start:won?(relay?cryptMenu:voiceMenu):()=>{openFinal(e.n);extra.state='run'},'gold',30)
 }

@@ -7,9 +7,9 @@ const sprintPlan=[
  {name:'密集来袭',start:37,count:22,step:.78,speed:225,trios:[1,5,10,13,18,21],cuts:[[2,3,4],[5,1,3],[9,2,4],[12,4,3],[13,0,4]]}
 ];
 function sprintSchedule(){
- const events=[];
+ const events=[],tier=tierFor(1),pace=[1,1.13,1.26][tier];
  sprintPlan.forEach(({start,count,step,speed,trios,cuts},i)=>{
-  for(let j=0;j<count;j++)events.push({t:start+1+j*step,row:(j*3+i+2+Math.floor(j/5))%5,k:trios.includes(j)?'g':'p',speed:speed+j%3*13});
+  for(let j=0;j<count;j++)events.push({t:start+1+j*step,row:(j*3+i+2+Math.floor(j/5))%5,k:trios.includes(j)||tier>0&&(j%6===2||tier===2&&j%6===4)?'g':'p',speed:(speed+j%3*13)*pace});
   for(const [sec,row,col] of cuts)events.push({t:start+sec,row,col,k:'cut',speed})
  });
  return events.sort((a,b)=>a.t-b.t)
@@ -29,7 +29,7 @@ function stepSprint(dt){
  s.t+=dt;
  while(s.queue.length&&s.queue[0].t<=s.t){
   const e=s.queue.shift();
-  if(e.k==='cut')s.cuts.push({...e,x:xs[e.col],y:ys[e.row],until:s.t+4,armed:0});
+  if(e.k==='cut')s.cuts.push({...e,x:xs[e.col],y:ys[e.row],until:s.t+sprintSeconds(),armed:0});
   else s.mobs.push({...e,x:1582,hp:e.k==='g'?2:1})
  }
  s.cuts=s.cuts.filter(h=>{
@@ -46,7 +46,7 @@ function stepSprint(dt){
  if(!s.lives)s.state='lost';
  else if(!s.queue.length&&!s.cuts.length&&!s.mobs.length){
   s.state='win';
-  if(!s.demo)victory();
+  if(arcadeRun)arcadeWin();else if(!s.demo)victory();
   else{award=-1;awaitCard=false;flashAt=animTime;go('prize')}
  }
 }
@@ -110,7 +110,7 @@ function sprintScene(){
  bg(grounds[0]);
  const i=s.t>=37?2:s.t>=18?1:0;
  panel(c,-6,-10,1684,164,18,grad(0,152,'#1e6273','#0d344b'),'#f8cd78',5);
- txt(c,'1-10   指尖封口',200,58,38,'#ffe8ab');
+ line(arcadeRun?arcadeLabel(1):'1-10   指尖封口',200,58,38,363,'#ffe8ab');
  txt(c,'第 '+(i+1)+' / 3 波    '+sprintPlan[i].name,820,54,32,'#fff4cb');
  panel(c,461,95,718,18,9,'#08283a','#5d999d',2);
  panel(c,461,95,Math.max(2,718*clamp(s.t/54.38)),18,9,'#ffcd60','',0);
@@ -148,9 +148,9 @@ function sprintScene(){
  txt(c,intro?'指尖封口':lost?'防线失守':'已暂停',836,236,65,'#ffdf8b');
  txt(c,intro?'手指表皮   ·   特别关':('已拦截 '+s.kills+' 组     已修补 '+s.seals+' 处'),836,307,28,'#aff5df');
  packArt(523,426,157,1,animTime);packArt(827,425,159,3,animTime);
- drawCut({x:1145,y:426,until:s.t+4,armed:0});
- for(const [x,l] of [[523,'点一下'],[827,'点两下'],[1145,'4 秒内连两端']])txt(c,l,x,527,27,'#fff9db');
+ drawCut({x:1145,y:426,until:s.t+sprintSeconds(),armed:0});
+ for(const [x,l] of [[523,'点一下'],[827,'点两下'],[1145,both(sprintSeconds()+' 秒内连两端','Seal within '+sprintSeconds()+'s')]])txt(c,l,x,527,27,'#fff9db');
  txt(c,'不消耗 ATP。裂口超时会多出两颗，放过三组就会失守。',836,596,28,'#fff0ca');
- button(452,662,333,81,'选择关卡',()=>go('levels'),'cream',30);
+ button(452,662,333,81,arcadeRun?arcadeTitle():'选择关卡',arcadeRun?openArcade:()=>go('levels'),'cream',30);
  button(835,662,385,81,intro?'开始防守':lost?'再试一次':'继续游戏',()=>{if(lost)beginSprint(s.demo);sprint.state='run'},'gold',32)
 }

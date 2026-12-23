@@ -89,9 +89,9 @@ function guideStart(){
  else openKing()
 }
 function guideScene(){
- const n=guideNo,list=guidePages[n-1],v=list[spread],last=spread===list.length-1;
+ const n=guideNo,list=guidePages[n-1],v=spread?list[spread]:arcadeGuide(n,list[spread]),last=spread===list.length-1;
  bg(grounds[n-1]);shade(.57);plate(172,70,1328,803);
- line(n+'-10    '+tx(specials[n-1])+'      ·      '+(spread+1)+' / '+list.length,836,141,29,910,'#91efdd');
+ line(n+'-10    '+(arcadeRun?arcadeLabel(n):tx(specials[n-1]))+'      ·      '+(spread+1)+' / '+list.length,836,141,29,910,'#91efdd');
  line(both(v[0],v[1]),836,219,49,1200,'#ffde95');
  panel(c,259,278,1154,230,31,grad(278,230,'#0b3346','#176069'),'#549b98',3);
  const row=(items)=>items.forEach((k,i)=>{
@@ -114,7 +114,7 @@ function guideScene(){
  else row([[1,7,'king'],['cut','relay','strep'],[3,'t',8],['p',19,20]][spread]);
  para(both(v[2],v[3]),287,561,26,1094,'#fff9e7',1.3);
  para(both(v[4],v[5]),287,661,25,1094,'#b6fff1',1.3);
- button(266,764,240,70,'返回选关',()=>go('levels'),'cream',26);
+ button(266,764,240,70,arcadeRun?arcadeTitle():'返回选关',arcadeRun?openArcade:()=>go('levels'),'cream',26);
  if(spread)button(708,764,246,70,'上一页',()=>flipPage(()=>spread--,-1),'navy',26);
  button(1048,764,356,70,last?both('准备出发','Get ready'):(spread===list.length-2?both('了解原理','The science'):'下一页'),last?guideStart:()=>flipPage(()=>spread++),'gold',27)
 }

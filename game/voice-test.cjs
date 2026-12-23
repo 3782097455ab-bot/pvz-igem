@@ -96,7 +96,7 @@ ready.then(async()=>{
   await clip(frames,'第四章-角色动作.gif')
  }
  for(const n of [1,3]){
-  cleared=29+n;init(n);phase='done';victory();assert.equal(award,n===1?17:18);render();clickAt(823,381);sim(.8);render();
+  cleared=29+n;localStorage.setItem('epiwatch.campaign',String(cleared));init(n);phase='done';victory();assert.equal(award,n===1?17:18);render();clickAt(823,381);sim(.8);render();
   clickAt(1055,809);assert.equal(larynx.n,n+1);assert.equal(ys.length,5)
  }
  const data=[];

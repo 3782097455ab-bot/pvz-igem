@@ -7,7 +7,7 @@ ready.then(()=>{
  c.fillText=(s,...v)=>{if(english&&/[一-鿿]/.test(s)&&s!=='简体中文')leaks.add(s);return orig(s,...v)};
  const check=(where)=>{try{render()}catch(e){console.log(where,page);throw e}};
  for(const lang of [true,false]){
-  english=lang;freePlay=false;cleared=0;go('home');check(0);settings=true;check(0);settings=false;
+  delete localStorage['epiwatch.campaign'];english=lang;freePlay=false;cleared=0;go('home');check(0);settings=true;check(0);settings=false;
   go('rules');for(spread=0;spread<3;spread++)check(spread);
   showBook('home');
   for(tab=0;tab<3;tab++){

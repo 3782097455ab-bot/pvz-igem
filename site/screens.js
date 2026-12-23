@@ -1,6 +1,6 @@
 'use strict';
 let page='home',entered=0,zones=[],pointer=[-1,-1],pressed=false,detail=0,tab=0,backPage='home',viewKind=null;
-function go(p){if(page==='echo'&&p!=='echo')stopMic();if(p==='home'&&cervix)closeZone();if(p==='home'&&larynx)closeVoice();if(p==='home'&&crypt)closeCrypt();page=p;entered=animTime;pointer=[-1,-1];zones=[]}
+function go(p){if(p==='home'||p==='levels'||p==='arcade')arcadeRun=null;if(page==='echo'&&p!=='echo')stopMic();if(p==='home'&&cervix)closeZone();if(p==='home'&&larynx)closeVoice();if(p==='home'&&crypt)closeCrypt();page=p;entered=animTime;pointer=[-1,-1];zones=[]}
 function hit(x,y,w,h){return pointer[0]>=x&&pointer[1]>=y&&pointer[0]<x+w&&pointer[1]<y+h}
 function zone(x,y,w,h,action){zones.push({x,y,w,h,action});return hit(x,y,w,h)}
 function grad(y,h,...colors){const g=c.createLinearGradient(0,y,0,y+h);colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g}
@@ -25,7 +25,11 @@ function button(x,y,w,h,label,action,color='gold',size=29,icon=''){
   c.beginPath();c.moveTo(x+58,y+h*.26);c.lineTo(x+58,y+h*.71);c.lineTo(x+94,y+h*.485);c.closePath();c.fillStyle='#fffbe0';c.fill();c.lineJoin='round';c.strokeStyle='#733817';c.lineWidth=5;c.stroke()
  }else if(icon){
   const a=x+60,b=y+h/2;c.save();c.translate(a,b);c.rotate(-.13);
-  if(icon==='book'){panel(c,-23,-18,46,39,6,'#fff6ca','#164551',4);panel(c,-17,-26,40,39,6,'#ff9265','#164551',4);panel(c,-6,-18,20,9,3,'#ffed9c','#713728',2)}
+  if(icon==='pad'){
+   panel(c,-33,-18,66,39,16,'#fff4ce','#60213b',4);
+   panel(c,-24,-2,20,7,3,'#064959');panel(c,-17,-9,7,21,3,'#064959');
+   oval(c,11,6,5,5,'#ed584e');oval(c,21,-5,5,5,'#13b8ac')
+  }else if(icon==='book'){panel(c,-23,-18,46,39,6,'#fff6ca','#164551',4);panel(c,-17,-26,40,39,6,'#ff9265','#164551',4);panel(c,-6,-18,20,9,3,'#ffed9c','#713728',2)}
   else{oval(c,0,0,24,24,'#135868');txt(c,'?',0,1,37,'#fffcdb')}
   c.restore()
  }
@@ -53,9 +57,14 @@ function home(){
  }c.restore();
  panel(c,629,318+lift,414,57,27,'#0a4156','#ffdc80',4);txt(c,'HPV  ·  微观防线',836,346+lift,31,'#fff0bc');
  button(594,424,484,108,'开始游戏',()=>selectChapter(Math.min(5,Math.floor(cleared/10)+1)),'gold',48,'play');
- button(646,568,380,83,'图  鉴',()=>showBook('home'),'teal',36,'book');
- button(646,682,380,83,'游戏规则',()=>{spread=0;go('rules')},'cream',35,'help');
- if(!localOK||cleared)txt(c,!localOK?both('进度仅在本次游戏保留','Progress is saved for this session only'):both('挑战进度  ','Campaign  ')+cleared+' / 50',836,819,24,'#fff8da',6);
+ button(646,550,380,83,'图  鉴',()=>showBook('home'),'teal',36,'book');
+ button(646,657,380,83,'游戏规则',()=>{spread=0;go('rules')},'cream',35,'help');
+ button(646,764,380,83,arcadeTitle(),openArcade,'pink',35,'pad');
+ if(!localOK||cleared){
+  const next=cleared===50?both('全部通关','Complete'):both('下一关 ','Next ')+levelCode(cleared+1);
+  const status=!localOK?both('进度仅在本次游戏保留','Progress is saved for this session only'):both('挑战进度  ','Campaign  ')+cleared+' / 50    ·    '+next;
+  panel(c,538,866,596,52,24,'#082f44dd');line(status,836,892,25,548,'#fff8da')
+ }
  settingsButton();
 }
 function pauseScreen(){

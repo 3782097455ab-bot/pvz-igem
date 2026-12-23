@@ -21,7 +21,7 @@ async function build(){
    const strip=await sharp(path.join(source,'assets','doctor.png')).resize(960,320).webp({quality:88}).toBuffer();
    body=body.replace('<title>','<meta name="description" content="上皮守望 · HPV 微观防线。五章五十关，和免疫伙伴一起探索人体防线。Epithelial Guard · A bilingual HPV education game."><link rel="icon" href="assets/shield.svg"><title>')
     .replace('src="assets/doctor.webp"','src="data:image/webp;base64,'+strip.toString('base64')+'"')
-    .replaceAll('.js"','.js?v=score17"');
+    .replaceAll('.js"','.js?v=arcade18"');
   }
   await fs.writeFile(path.join(out,file),body)
  }

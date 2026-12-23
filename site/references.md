@@ -20,7 +20,3 @@
 - [NCI — HPV and Cancer](https://www.cancer.gov/about-cancer/causes-prevention/risk/infectious-agents/hpv-and-cancer) 感染、型别、疫苗、筛查和不同组织的风险。
 - [NCI — Transformation zone](https://www.cancer.gov/publications/dictionaries/cancer-terms/def/transformation-zone) 宫颈转化区。
 - [NCI — HPV and Pap Test Results](https://www.cancer.gov/types/cervical/screening/abnormal-hpv-pap-test-results) 检测结果与后续检查。
-
-## 图像
-
-[Streptococcus pyogenese Bacteria.jpg](https://commons.wikimedia.org/wiki/File:Streptococcus_pyogenese_Bacteria.jpg) 由美国国立过敏和传染病研究所 NIAID / NIH 提供，来源页标注为美国公共领域。文件 `assets/niaid-strep.jpg` 是着色扫描电镜图，显示链球菌附着在人中性粒细胞上。图鉴的两个对应条目共用此图，便于从双方的角度观察同一场景。

@@ -330,7 +330,7 @@ function update(dt){
  }
  coins=coins.filter(v=>!v.gone);fx=fx.filter(v=>time-v.t<.78);
  if(isReveal()){
-  if(miss>=2)phase='lost';
+  if(miss>=extra.lives)phase='lost';
   else if(!extra.left&&!foes.length)phase='done'
  }else if(miss>0)phase='lost';
  else if(phase==='play'&&next===script.length&&!foes.length&&!hazards.length&&(!nodeMode()||!nodeState.jobs.length)&&!docs.some(v=>v.state==='running'))nextWave();

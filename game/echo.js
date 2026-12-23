@@ -5,7 +5,7 @@ const echoRows=[202,320,438,556,674,792];
 const echoActors=[1,16,18],echoStyles=['直射 · 单体','散射 · 多路','穿透 · 成群'];
 function openEcho(){
  stopMic();closeVoice();closeCrypt();closeZone();switchLanes();
- echo={state:'intro',t:0,x:245,y:438,keys:new Set(),role:0,hp:6,atp:75,next:0,stage:0,offset:0,elapsed:0,wind:0,sticky:0,gust:0,gate:null,shot:0,
+ echo={state:'intro',t:0,x:245,y:438,keys:new Set(),role:0,hp:voiceLives(),maxHP:voiceLives(),atp:75,next:0,stage:0,offset:0,elapsed:0,wind:0,sticky:0,gust:0,gate:null,shot:0,
   foes:[],bolts:[],sparks:[],drops:[],rings:[],orbs:[],kills:0,charge:0,boost:0,rest:0,
   immune:0,boss:null,mic:'麦克风关',pitch:0,volume:0,msg:'移动对准目标，注意下一队的蓝色预警。',until:5};
  go('echo')
@@ -142,7 +142,7 @@ function echoDirector(e,dt){
     e.orbs.push({x:b.x-72,y:b.y,vx:320*Math.cos(a),vy:320*Math.sin(a),curve:i%2?96:-96,born:e.t})
    }
   }
-  b.next=s+(b.late?1.78:2.25);b.pattern++
+  b.next=s+(b.late?1.78:2.25)*volleyDelay();b.pattern++
  }
  if(e.gate&&e.t>=e.gate.at){
   for(let j=0;j<6;j++)if(j!==e.gate.gap){
@@ -154,7 +154,7 @@ function echoDirector(e,dt){
   const i=b.summons||0;
   const role=b.late?[2,1,0][i % 3]:2;
   formation(e,role,[1,4,2][i%3],true);
-  b.call=s+(b.late?5.6:9);b.summons=i+1;
+  b.call=s+(b.late?5.6:9)*volleyDelay();b.summons=i+1;
   e.drops.push({x:1290,y:b.y,t:e.t});
   echoMessage(['换路重敌，跟随目标直射','三路各两只，切换散射','同路四连，切换穿透'][role])
  }
@@ -245,7 +245,7 @@ function echoStep(dt){
  }
  if(e.hp<=0||e.boss&&e.boss.hp<=0){
   e.state=e.hp>0?'won':'lost';stopMic();
-  if(e.state==='won')recordClear(40);
+  if(e.state==='won'){if(arcadeRun)arcadeWin();else recordClear(40)}
  }
 }
 
@@ -354,8 +354,8 @@ function echoScene(){
  if(e.role===2)airArt(18,x,y,144,t,age);c.restore();
  for(const a of e.sparks)burst(c,a.x,a.y,(t-a.t)/.6,a.color);
  panel(c,0,0,1672,128,2,'#09273e','#528192',3);
- line('4-10   声浪突围',148,38,31,275,'#ffe394');
- for(let i=0;i<6;i++)panel(c,29+i*41,75,33,19,8,i<e.hp?'#ff8783':'#213f50','#e7b599',2);
+ line(arcadeRun?arcadeLabel(4):'4-10   声浪突围',148,38,31,275,'#ffe394');
+ for(let i=0;i<e.maxHP;i++)panel(c,29+i*246/e.maxHP,75,246/e.maxHP-8,19,8,i<e.hp?'#ff8783':'#213f50','#e7b599',2);
  for(const [i,k] of echoActors.entries()){
   const a=299+i*277,on=e.role===i,over=zone(a,15,263,96,()=>echoSwitch(i));
   panel(c,a,15,263,96,21,on?'#fff0bd':over?'#236d7e':'#113e54',on?'#ffa952':'#52afa9',3);
@@ -386,13 +386,13 @@ function echoScene(){
  zones=[];shade(.62);
  const intro=e.state==='intro',pause=e.state==='pause',win=e.state==='won';
  plate(297,187,1078,569);
- title(intro?'4-10   声浪突围':pause?'已暂停':win?'声浪突围成功！':'声道失守',836,269,53);
+ title(intro?(arcadeRun?arcadeLabel(4):'4-10   声浪突围'):pause?'已暂停':win?'声浪突围成功！':'声道失守',836,269,53);
  const info=intro?['方向键或拖动移动，自动射击。按 1 / 2 / 3 或点头像切换，花 25 ATP。','单体用直射，三路用散射，纵队用穿透。吸气向左推，咳嗽向右推。',echoMic?'粉色声控已开启，仅靠声音蓄力。轻哼即可，无需喊叫。':'推荐开启麦克风体验声控。按键模式可长按空格或右下角蓄力。','音高和响度共同影响蓄力，声音仅在本机分析，暂停即关闭。']:
  pause?['浆细胞集中打首领，中性粒细胞散射，纤毛细胞穿透敌群。','冲击波清弹并造成 28 点伤害，随后 2.6 秒攻击变宽、伤害翻倍。','麦克风已关闭，继续游戏后可重新开启。']:
  ['击破 '+e.kills+' 个目标    ·    用时 '+Math.floor(t)+' 秒    ·    剩余 '+e.hp+' 体力',win?'已守住六条声道，下一站是宫颈转化区。':'跟住敌人的高度，留意吸气时的加速。','HPV 6、11 型可引起喉乳头状瘤，通常为良性，可复发。'];
  if(intro&&e.mic==='点击重试')info[3]='麦克风不可用，长按空格或右下角也可触发共鸣。';
  info.forEach((msg,i)=>line(msg,836,358+i*61,27,990,i===2?'#ffe594':'#d8fff4'));
- button(350,614,264,79,'第四章',voiceMenu,'cream',29);
+ button(350,614,264,79,arcadeRun?arcadeTitle():'第四章',arcadeRun?openArcade:voiceMenu,'cream',29);
  if(intro)button(646,614,380,79,e.mic==='麦克风关'?'开启麦克风（推荐）':echoMic?'改用按键':e.mic,toggleMic,echoMic?'pink':'teal',29);
  else if(pause||win)button(646,614,380,79,'重新挑战',openEcho,'teal',30);
  else button(646,614,380,79,'查看玩法',openEcho,'teal',30);

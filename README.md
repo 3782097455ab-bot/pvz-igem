@@ -1,6 +1,6 @@
 # 上皮守望 · HPV 微观防线 | Epithelial Guard
 
-[在线游玩 · Play](https://3782097455ab-bot.github.io/pvz-igem/?v=score17) · [图鉴资料来源 · References](game/references.md)
+[在线游玩 · Play](https://3782097455ab-bot.github.io/pvz-igem/?v=arcade18) · [图鉴资料来源 · References](game/references.md)
 
 这是一款中英双语的 iGEM 科普游戏。收集 ATP，在五个部位部署免疫伙伴，体验从屏障防御、抗原呈递到长期随访的不同视角。
 
@@ -10,7 +10,8 @@ Choose English under ⚙ on the title screen. Start in Challenge to unlock all 5
 
 - **挑战模式**从 1-1 的收集、部署练习开始。点推荐阵容可快速选卡，点虚线位置自动布阵，点开战开始防守。图鉴角标为获得关卡，初始伙伴标记 1-1。
 - **畅玩模式**从选关左上角切换。开放所有关卡与普通关的全部伙伴。特殊关保留专用操作和卡组。切回挑战可继续原来的进度。
-- **存档**保存在当前浏览器的本站数据中。终章按幕保存，保留已用医生。不同设备、浏览器及本地离线副本之间不会自动同步。
+- **[小游戏](https://3782097455ab-bot.github.io/pvz-igem/?v=arcade18#arcade)** 在挑战模式通过 1-10、2-10、3-10、4-10 后分别解锁。每款都有简单、中等、困难三档，带「主线」标记的难度沿用原关。左上角切换畅玩可直接体验全部 12 种组合。小游戏不推进主线，挑战模式下的小游戏胜利会在对应难度打勾。
+- **存档**在每次挑战通关后自动保存在当前浏览器的本站数据中。再次打开时，主菜单显示下一关。清除网站数据、关闭隐私窗口可能会移除进度。终章按幕保存，保留已用医生。不同设备、浏览器及本地离线副本之间不会自动同步。
 - **设置**在主菜单、暂停页右上角。可切换语言、调整音量和选择本地音乐。内置七首 30 秒循环配乐，首次点击或按键后播放。暂停、切到后台或启用声控时音乐暂停。也可按主菜单、第一至第五章、终章的顺序选入最多七首获授权的本地音乐，空位沿用第一首。本地曲目仅在当前会话可用。
 - **声控**完全可选。4-10 可以按住空格或屏幕按钮。5-10 可以点击声波或按空格。麦克风只用于本机分析，关闭后停止采集。
 
@@ -34,4 +35,4 @@ Choose English under ⚙ on the title screen. Start in Challenge to unlock all 5
 
 运行 `python pack-offline.py 上皮守望-正式版.zip` 可打包带配乐的离线版。线上按场景加载 MP3，离线包将同一组音频放入本地脚本，供浏览器解码循环。
 
-在 game 下运行 `node release-test.cjs` 检查中英文、挑战与畅玩、各关入口、推荐阵容、首通与图鉴，需 @napi-rs/canvas。运行 `node release-browser.cjs` 检查发布版的实际鼠标和触屏操作，需 Playwright 与 Edge，加 `--online` 检查 Pages。分章脚本用于战斗推演。历史设计稿、预览 HTML 和模拟数据仅在源码目录中保留。
+在 game 下运行 `node release-test.cjs` 检查中英文、挑战与畅玩、各关入口、推荐阵容、首通与图鉴，需 @napi-rs/canvas。运行 `node release-browser.cjs` 检查发布版的实际鼠标和触屏操作，需 Playwright 与 Edge，加 `--online` 检查 Pages。运行 `node arcade-test.cjs` 检查小游戏各档难度，`node arcade-browser.cjs` 使用临时浏览器配置检验重启后的进度。分章脚本用于战斗推演。历史设计稿、预览 HTML 和模拟数据仅在源码目录中保留。
