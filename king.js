@@ -2,7 +2,7 @@
 threats.king=['HPV 大魔王','右侧金框内的三路能打中本体。传送带免费供卡。点浆细胞抛射，点隐窝拆除倒计时。击破八段生命值即可获胜。'];
 targetRoles.king='首领';
 zoneNotes.king='不同部位取自独立情境。魔王招式是游戏设定。';
-const kingKey='epiwatch.king.v2', kingHP=[1550,3100,4690,4350,4780,5120,5570,6250];
+const kingKey='epiwatch.king.v2', kingHP=[1240,2480,3752,3480,3824,4096,4456,5000];
 const kingActs=[
  [4,'无声入场','宫颈筛查 · 初次检查','我最近挺好的，没觉得哪儿不舒服。','这次筛查查出了高危型 HPV。很多人感染后没有明显不适。先把这次的结果留好。','带上前四章练就的本领，守住五路，击碎魔王的王冠！'],
  [0,'裂口佯攻','皮肤科 · 手指','我手指上长了个小疙瘩，摸着有点糙。','有些类型的 HPV 会引起寻常疣。手指上长了疣，尽量别去抠它。','依次点裂口两端的圆圈。带屑颗粒走过的格子要清理。'],
@@ -27,7 +27,15 @@ const kingEnemies=[
  ['flakes','lobber','fork','strep','rush','plug','complex'],['g','lobber','f','shell','rush','strep'],
  ['fork','strep','lobber','plug','rush','film','flakes','g','jet','f','complex','shell']
 ];
-const kingOffers=[[3,8,4,12],[9,7,6,10],[13,11,14,9],[16,15,6,16],[17,18,6,18],[9,16,13,15],[3,8,4,12],[18,13,15,16]];
+// Share the opening layout across acts. Keep the two local counters together.
+const kingBelts=[
+ [3,8,4,12],[9,6,10,7],[13,11,14,9],[16,15,6,16],
+ [17,18,6,18],[9,16,13,15],[3,8,4,12],[18,13,15,16]
+].map(([a,b,c,d])=>({
+ opening:[1,1,1,7,a,b,19,20],
+ // Only regular deliveries advance this loop. One plasma cell per three cards.
+ cycle:[1,9,c, 1,7,20, 1,a,2, 1,19,b, 1,d,11, 1,12,10]
+}));
 let king;
 function kingBook(from='zone'){showBook(from);tab=1;detail=bookEnemies().indexOf('king')}
 function kingStart(n=0){
@@ -63,7 +71,7 @@ function kingRestore(auto=false){
  for(const r of [1,3])if(!king.units.some(u=>u.i===1&&u.r===r)){
   const col=[0,1,2,3,4,5].find(j=>!kingAt(j,r));if(col!=null)kingUnit(1,col,r)
  }
- for(const i of [1,19,20,1,7,...kingOffers[n].slice(0,2)])kingDeal(i,true)
+ for(const i of kingBelts[n].opening)kingDeal(i,true)
 }
 function kingAdvance(){
  const k=king;
@@ -86,12 +94,15 @@ function kingFx(x,y,s,color='#ffe88a'){king.fx.push({x,y,s,color,t:king.t})}
 function kingDeal(i,initial=false){
  const k=king;
  if(i==null){
-  const [a,b,c,d]=kingOffers[k.n];
-  const pool=[1,a,20,7,b,1,9,19,c,2,1,d,11,12,1,10];
+  const pool=kingBelts[k.n].cycle;
   i=pool[k.draw++%pool.length]
  }
  if(k.cards.length>=9){
-  const gone=k.cards.findIndex(v=>v!==k.selected);k.cards.splice(gone,1)
+  // Retire a duplicate before a unique counter. Never push out a selected card
+  // or the last plasma cell. Signal penalties still sample the entire hand.
+  const gone=k.cards.findIndex(v=>v!==k.selected&&
+   (v.i===i||k.cards.some(other=>other!==v&&other.i===v.i)));
+  k.cards.splice(gone>=0?gone:k.cards.findIndex(v=>v!==k.selected&&v.i!==1),1)
  }
  k.cards.push({i,x:initial?92+k.cards.length*140:Math.max(1410,(k.cards.at(-1)?.x||0)+140)})
 }
