@@ -14,7 +14,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
     if(phone)await p.touchscreen.tap(px,py);else await p.mouse.click(px,py);
     await p.waitForTimeout(130)
    };
-   const open=async(h='')=>{await p.goto('about:blank');await p.goto(url+'?v=guard16'+h);await wait()};
+   const open=async(h='')=>{await p.goto('about:blank');await p.goto(url+'?v=score17'+h);await wait()};
    const see=async(expr)=>{if(!await p.evaluate(expr))throw Error(expr+' '+JSON.stringify([await p.evaluate('page'),errors]))};
    const snap=async name=>{if(!phone&&!online)await p.locator('#world').screenshot({path:'../../check-'+name+'.png'})};
    await open();

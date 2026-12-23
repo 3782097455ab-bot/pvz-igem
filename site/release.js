@@ -14,7 +14,39 @@ function localizePage(){
  if(document.documentElement)document.documentElement.lang=english?'en':'zh-CN';
  world.setAttribute?.('aria-label',both('上皮守望，点击操作','Epithelial Guard. Tap or click to play.'))
 }
-const jukebox={tracks:[],track:-1,player:null,unlocked:false};
+const soundtrack=['00-menu','01-skin','02-lymph','03-crypt','04-voice','05-junction','06-boss'];
+const jukebox={tracks:[],track:-1,player:null,unlocked:false,ctx:null,gain:null,clip:null};
+function unlockMusic(){
+ const j=jukebox;
+ j.unlocked=true;j.blocked=false;
+ if(musicOn&&!j.ctx&&window.AudioContext&&(location.protocol!=='file:'||window.offlineMusic)){
+  try{
+   j.ctx=new AudioContext();j.gain=j.ctx.createGain();j.gain.connect(j.ctx.destination);
+  }catch{j.ctx=null}
+ }
+ if(j.ctx&&j.ctx.state!=='running')j.ctx.resume().catch(()=>{});
+ syncMusic()
+}
+function pauseClip(){
+ const j=jukebox,b=j.clip;
+ if(!b?.source)return;
+ b.offset=(j.ctx.currentTime-b.start)%b.buffer.duration;
+ b.source.stop();b.source.disconnect();b.source=null
+}
+async function loadClip(url){
+ const j=jukebox,b=j.clip={offset:0};
+ try{
+  const res=await fetch(url);
+  if(!res.ok)throw Error('Unavailable track');
+  const buffer=await j.ctx.decodeAudioData(await res.arrayBuffer());
+  if(j.clip!==b)return;
+  b.buffer=buffer
+ }catch{
+  if(j.clip!==b)return;
+  j.player=new Audio(url);j.player.loop=true
+ }
+ syncMusic()
+}
 function trackNumber(){
  if(page==='king'||(page==='bio'||page==='book')&&backPage==='king')return 6;
  if(page==='guide')return guideNo===5?6:guideNo;
@@ -30,17 +62,30 @@ function isPaused(){
 }
 function syncMusic(){
  const j=jukebox,n=trackNumber();
+ if(!j.unlocked)return;
  if(j.track!==n){
-  j.blocked=false;
-  j.player?.pause();j.track=n;
-  const url=j.tracks[n]||j.tracks[0];
-  j.player=url?new Audio(url):null;
-  if(j.player)j.player.loop=true
+  pauseClip();j.clip=null;j.player?.pause();j.player=null;j.track=n;j.blocked=false
  }
- const a=j.player;if(!a)return;
- a.volume=volume;
- if(!musicOn||document.hidden||isPaused()||echoMic||page==='king'&&king.mic){a.pause();return}
- if(j.unlocked&&a.paused&&!j.blocked)a.play().catch(()=>{if(j.player===a)j.blocked=true})
+ if(!musicOn||document.hidden||isPaused()||echoMic||page==='king'&&king.mic){
+  pauseClip();if(j.player&&!j.player.paused)j.player.pause();return
+ }
+ if(!j.player&&!j.clip){
+  const file=soundtrack[n]+'.mp3',url=window.offlineMusic?.[file]||'assets/'+file;
+  if(!j.tracks.length&&j.ctx)return void loadClip(url);
+  j.player=new Audio(j.tracks[n]||j.tracks[0]||url);j.player.loop=true
+ }
+ if(j.player){
+  const a=j.player;
+  if(a.volume!==volume)a.volume=volume;
+  if(a.paused&&!j.blocked)a.play().catch(e=>{if(j.player===a&&e.name!=='AbortError')j.blocked=true});
+  return
+ }
+ const b=j.clip;
+ if(!b.buffer)return;
+ if(j.gain.gain.value!==volume)j.gain.gain.value=volume;
+ if(b.source)return;
+ b.source=j.ctx.createBufferSource();b.source.buffer=b.buffer;b.source.loop=true;
+ b.source.connect(j.gain);b.start=j.ctx.currentTime-b.offset;b.source.start(0,b.offset)
 }
 function chooseTracks(){
  const input=document.createElement('input');input.type='file';input.accept='audio/*';input.multiple=true;
@@ -49,7 +94,7 @@ function chooseTracks(){
   const j=jukebox;
   j.player?.pause();j.tracks.forEach(url=>URL.revokeObjectURL(url));
   j.tracks=Array.from(input.files).slice(0,7).map(f=>URL.createObjectURL(f));j.track=-1;j.blocked=false;
-  musicOn=true;savePrefs();syncMusic()
+  musicOn=true;savePrefs();unlockMusic()
  };
  input.click()
 }
@@ -65,14 +110,14 @@ function preferences(){
  zones=[];shade(.69);plate(336,123,1000,695);
  title(both('游戏设置','Settings'),836,214,53);
  line(both('背景音乐','Music'),424,316,32,360,'#ffedbe','left');
- button(983,283,254,69,musicOn?both('已开启','On'):both('已关闭','Off'),()=>{musicOn=!musicOn;savePrefs();syncMusic()},musicOn?'teal':'navy',27);
+ button(983,283,254,69,musicOn?both('已开启','On'):both('已关闭','Off'),()=>{musicOn=!musicOn;savePrefs();unlockMusic()},musicOn?'teal':'navy',27);
  line(both('音量','Volume'),424,403,28,211,'#dafdff','left');
  panel(c,650,395,509,16,8,'#062534','#57979a',2);
  if(volume)panel(c,652,397,505*volume,12,6,'#53ebd9','',0);
  oval(c,652+505*volume,403,19,19,'#ffdf87');line(Math.round(volume*100)+'%',1216,403,25,100,'#ffedbe');
  zone(626,366,553,74,()=>setVolume(pointer[0]));
  button(423,464,280,61,both('选择本地音乐','Choose music'),chooseTracks,'cream',23);
- para(jukebox.tracks.length?both('本次游戏已加载 '+jukebox.tracks.length+' 首。未指定的场景沿用第一首。','Loaded '+jukebox.tracks.length+' tracks for this session. Empty slots play the first track.'):both('可选 1 至 7 首，依次用于主菜单、五章和最终战。音乐只在本机播放。','Choose 1–7 files for the menu, five maps and boss, in order. Playback stays on this device.'),733,477,21,509,'#c6f7eb',1.25);
+ para(jukebox.tracks.length?both('本次游戏已加载 '+jukebox.tracks.length+' 首。未指定的场景沿用第一首。','Loaded '+jukebox.tracks.length+' tracks for this session. Empty slots play the first track.'):both('内置 7 首配乐，随场景切换。可按主菜单、五章和最终战的顺序选入本地音乐。','7 built-in tracks. To replace them, choose files in order for the menu, five chapters and final boss.'),733,477,21,509,'#c6f7eb',1.25);
  line(both('语言','Language'),424,619,30,270,'#ffedbe','left');
  for(const [i,label] of ['简体中文','English'].entries())button(720+i*270,582,246,72,label,()=>{english=!!i;localizePage();savePrefs()},english===!!i?'teal':'navy',26);
  button(670,705,332,71,both('完成','Done'),()=>{settings=false},'gold',30)
