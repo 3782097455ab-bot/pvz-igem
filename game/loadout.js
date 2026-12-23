@@ -23,7 +23,7 @@ function hand(){
   else if(i===5)txt(c,'免费',mid+w*.23,50,20,'#13564a');
   if(rest>0){
    panel(c,x,8,w,116,16,'#112c3abc','',0);
-   txt(c,Math.ceil(rest)+'s',mid+w*.18,46,30,'#fff5cc');txt(c,name,mid,92,21,'#fff7e7');
+   txt(c,Math.ceil(rest)+'s',mid+w*.18,46,30,'#fff5cc');line(name,mid,92,21,w-8,'#fff7e7');
    panel(c,x+9,111,(w-18)*clamp(1-rest/applied[i]),6,3,'#63f9d5','',0)
   }
  })

@@ -1,5 +1,5 @@
 'use strict';
-// 与普通关共用五条皮纹、图像和结算。计时只在 run 推进。
+
 let sprint;
 const sprintPlan=[
  {name:'找到裂口',start:0,count:10,step:1.42,speed:164,trios:[],cuts:[[4,1,3],[10,3,4]]},
@@ -146,7 +146,7 @@ function sprintScene(){
  const intro=s.state==='intro',lost=s.state==='lost';
  shade(.49);plate(298,145,1076,650);
  txt(c,intro?'指尖封口':lost?'防线失守':'已暂停',836,236,65,'#ffdf8b');
- txt(c,intro?'手指表皮   ·   特别关'+(s.demo?'   /   提前体验':''):('已拦截 '+s.kills+' 组     已修补 '+s.seals+' 处'),836,307,28,'#aff5df');
+ txt(c,intro?'手指表皮   ·   特别关':('已拦截 '+s.kills+' 组     已修补 '+s.seals+' 处'),836,307,28,'#aff5df');
  packArt(523,426,157,1,animTime);packArt(827,425,159,3,animTime);
  drawCut({x:1145,y:426,until:s.t+4,armed:0});
  for(const [x,l] of [[523,'点一下'],[827,'点两下'],[1145,'4 秒内连两端']])txt(c,l,x,527,27,'#fff9db');

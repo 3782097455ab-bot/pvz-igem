@@ -1,5 +1,5 @@
 'use strict';
-// Four full PNG portraits. All timing is in seconds, independent of display frame rate.
+
 const buddies={2:'goldy',4:'pulse',6:'twiny',7:'dome'};
 function badge(g,i,x,y,w,angle=0){
  const ratio=({2:.88,4:1,6:.94,7:.98})[i];
@@ -25,7 +25,7 @@ function fieldArt(g,i,x,y,w,t,mode='gallery',life=0){
  g.save();g.translate(x,y);g.scale(w/250,w/250);
  if(demo)oval(g,0,i===4?80:i===7?83:102,75+4*bob,9,'#42264040');
  if(i===2){
-  // Lock onto one free particle, then release with a short trail.
+
   const dx=-59+98*cast,dy=-4+9*bob-17*cast;
   if(demo){
    const q=ease((cycle-.02)/.13)*(1-ease((cycle-.48)/.13));
@@ -36,7 +36,7 @@ function fieldArt(g,i,x,y,w,t,mode='gallery',life=0){
   badge(g,i,demo?dx:0,dy,218,.15*bob+1.31*cast);
   if(demo&&cycle>=.37&&cycle<.57)burst(g,116,dy,(cycle-.37)/.2,'#fff27c',13,63)
  }else if(i===4){
-  // Signal arcs travel beyond the two fixed emitter lobes.
+
   const dy=7*bob;
   for(let j=0;j<3;j++){
    const p=(cycle*2+j/3)%1;g.save();g.globalAlpha=Math.sin(PI*p)*.86;
@@ -45,7 +45,7 @@ function fieldArt(g,i,x,y,w,t,mode='gallery',life=0){
   }
   badge(g,i,0,dy,241);glint(g,-21,-41+dy,6+5*bob)
  }else if(i===6){
-  // Draw a net behind the two linked Y shapes.
+
   const stretch=demo?cast:.75;
   for(const side of [-1,1]){
    const edge=side*(104+stretch*81);

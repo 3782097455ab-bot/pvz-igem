@@ -19,8 +19,8 @@ ready.then(async()=>{
   }
   start()
  }
- voiceMenu();shot('选关');clickAt(275,710);assert.equal(detail,16);shot('杯状细胞');clickAt(1433,775);
- clickAt(1350,717);assert.equal(detail,19);shot('病灶图鉴');clickAt(1420,774);
+ cleared=38;voiceMenu();shot('选关');showBook('levels');detail=bookCards.indexOf(17);render();assert.equal(detail,16);shot('杯状细胞');clickAt(1433,775);
+ showBook('levels');tab=1;detail=bookEnemies().indexOf('pap');render();assert.equal(detail,19);shot('病灶图鉴');clickAt(1420,774);
  clickAt(1210,552);assert.equal(larynx.n,9);shot('选卡');
  init(6);script=[[90,0,'p']];spawn(2,'plug');const plug=foes[0];sim(.9);
  assert(fieldHit(plug));const before=plug.hp;const sweeper=units.find(u=>u.i===18);
@@ -30,7 +30,7 @@ ready.then(async()=>{
  init(9);script=[[90,0,'p']];spawn(4,'pap',4);spawn(2,'plug');spawn(3,'special');spawn(0,'g');spawn(1,'p');spawn(5,'f');
  units.push(newUnit(18,2,3));sim(.95);place(xs[1],ys[2]);sim(.22);shot('双路强扫');
  for(let r=0;r<6;r++){place(xs[7],ys[r]);assert.equal(chosen,r)}
- phase='done';victory();shot('结算');proceed();assert.equal(page,'echo');voiceMenu();
+ phase='done';victory();shot('结算');proceed();assert.equal(page,'guide');guideStart();assert.equal(page,'echo');voiceMenu();
  go('home');assert(!larynx&&ys.length===5&&waves[3]===voiceBase[0]);
  function play(n,delay,mode,photo){
   init(n,mode);
@@ -96,7 +96,7 @@ ready.then(async()=>{
   await clip(frames,'第四章-角色动作.gif')
  }
  for(const n of [1,3]){
-  init(n);phase='done';victory();assert.equal(award,n===1?17:18);render();clickAt(823,381);sim(.8);render();
+  cleared=29+n;init(n);phase='done';victory();assert.equal(award,n===1?17:18);render();clickAt(823,381);sim(.8);render();
   clickAt(1055,809);assert.equal(larynx.n,n+1);assert.equal(ys.length,5)
  }
  const data=[];

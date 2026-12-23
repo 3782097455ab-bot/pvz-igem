@@ -1,5 +1,5 @@
 'use strict';
-// Boss encounter adapters for the chapter combat, terrain and unit rules.
+
 function kingLaser(r){
  const row=king.units.filter(u=>u.r===r&&u.hp>0);
  const wall=row.filter(u=>u.i===7).sort((a,b)=>b.col-a.col)[0];
@@ -27,7 +27,7 @@ function kingSignal(v,ok){
 function kingMark(){
  const k=king,vertical=k.vertical,at=k.t+9,id=vertical?8:3;
  k.vertical=!vertical;
- // Do not layer two independent timed objectives on the same cell.
+
  const centers=[];
  for(const r of kingRows)for(let col=2;col<=(vertical?5:4);col++){
   if(vertical&&(r===0||r===4))continue;

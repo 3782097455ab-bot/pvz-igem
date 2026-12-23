@@ -21,8 +21,8 @@ ready.then(()=>{
   }
   return [extra.state,extra.score,extra.t.toFixed(1)]
  }
- nodeSelect();render();clickAt(1250,812);assert.equal(page,'finale');
- snap('特别关-接力规则');clickAt(917,700);
+ freePlay=true;nodeSelect();render();clickAt(850,638);assert.equal(page,'guide');
+ snap('特别关-接力规则');guideStart();render();
  clickAt(1500,254);assert.equal(extra.sent.length,1);
  clickAt(1560,64);sim(2);assert.equal(extra.t,0);clickAt(1172,708);
  sim(2.6);assert.equal(extra.score,1);
@@ -76,9 +76,9 @@ ready.then(()=>{
  }
  for(const gap of [1,2,3,3.5,4])console.log('relay gap',gap,relayRun(gap));
  assert.equal(cleared,0);assert.equal(relayRun(2)[0],'won');assert.equal(cleared,0);
- cleared=19;assert.equal(relayRun(2)[0],'won');assert.equal(localStorage[progressKey],'20');
- render();clickAt(1165,705);assert.equal(page,'crypt');clickAt(1203,829);
- snap('特别关-翻找规则');clickAt(912,703);
+ freePlay=false;cleared=19;assert.equal(relayRun(2)[0],'won');assert.equal(localStorage[progressKey],'20');
+ render();clickAt(1165,705);assert.equal(page,'levels');assert.equal(chapterTab,3);freePlay=true;clickAt(253,118);assert(!freePlay);clickAt(253,118);clickAt(815,638);
+ snap('特别关-翻找规则');guideStart();render();
  clickAt(594,254);assert.equal(extra.hand[1],1);
  clickAt(400,65);clickAt(780,254);assert.equal(extra.left,29);assert.equal(extra.hand[1],1);
  clickAt(202,254);assert.equal(extra.hand[1],0);assert.equal(units.length,1);assert.equal(atp,0);
@@ -86,7 +86,7 @@ ready.then(()=>{
  clickAt(594,389);clickAt(400,65);clickAt(202,254);assert.equal(extra.hand[1],1);
  clickAt(202,389);assert.equal(units.length,2);
  clickAt(1550,522);sim(.6);snap('特别关-隐窝翻翻乐');
- clickAt(1551,68);const t=time;sim(3);assert.equal(time,t);clickAt(503,706);assert.equal(page,'crypt');
+ clickAt(1551,68);const t=time;sim(3);assert.equal(time,t);clickAt(503,706);assert.equal(page,'levels');assert.equal(chapterTab,3);
  openFinal(3);extra.state='run';spawn(0,'special');
  const f=foes[0];f.turn=2;sim(5.3);assert.equal(f.row,2);
  sim(4.7);assert.equal(f.row,0);
@@ -135,7 +135,7 @@ ready.then(()=>{
  spawn(0,'g');revealTap(xs[7],ys[0]);assert.equal(extra.hand[2],1);
  sel=2;revealTap(xs[7],ys[0]);assert.equal(extra.hand[2],0);assert.equal(shots.length,2);
  sim(1);assert.equal(foes[0].hp,5);
- enterCrypt(9);proceed();assert.equal(extra.n,3);assert.equal(crypt,null);
+ enterCrypt(9);proceed();assert.equal(page,'guide');guideStart();assert.equal(extra.n,3);assert.equal(crypt,null);
  cryptMenu();enterCrypt(1);preset(0);confirmDeck();
  assert.equal(cardPrice(1),75);assert.equal(docs.length,5);assert(sky<Infinity);
  console.log('finale checks passed')

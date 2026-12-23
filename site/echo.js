@@ -1,5 +1,5 @@
 'use strict';
-// 4-10：可选麦克风只连接本地分析节点，不回放、不录音、不上传。
+
 let echo,echoMic=null,micToken=0;
 const echoRows=[202,320,438,556,674,792];
 const echoActors=[1,16,18],echoStyles=['直射 · 单体','散射 · 多路','穿透 · 成群'];
@@ -80,7 +80,7 @@ function echoKey(ev){
  else if(ev.code.startsWith('Digit'))echoSwitch(+ev.code.at(-1)-1);
  else if(echo.state==='run'&&!(echoMic&&ev.code==='Space')){echo.keys.add(ev.code);if(ev.code!=='Space')echo.drag=null}
 }
-// Each tuple is [time, preferred role, centre lane]. A defeated focus starts a fresh interval.
+
 const echoSets=[
  [[1,0,2],[6,2,4],[11,1,2],[16,2,1],[20,0,5],[25,1,3]],
  [[1,1,3],[5,2,0],[10,0,3],[13,2,5],[17,1,1],[21,2,3]]
@@ -92,7 +92,7 @@ function echoEnergy(pitch,volume){
  return .21+.24*clamp((pitch-90)/360)+.25*volume
 }
 function formation(e,role,row,reinforcement=false){
- // Narrow volleys, a four-target train or two enemies per lane across three lanes.
+
  const n=[1,6,4][role];
  for(let j=0;j<n;j++){
   const lane=row+(role===1?j%3-1:0);
@@ -132,7 +132,7 @@ function echoDirector(e,dt){
   const kind=b.late?b.pattern%3:0;
   if(kind===0)aimFan(e,b,b.late?7:5);
   if(kind===1){
-   // Show the safe lane before the two offset curtains leave the right side.
+
    e.gate={gap:(b.pattern*3+2)%6,at:e.t+.95};
    e.gust=e.t+2.7;echoMessage('气流变强！沿亮绿色通道穿过弹墙。')
   }
@@ -171,7 +171,7 @@ function echoMotion(e,beat,dt){
  e.x=Math.min(1140,Math.max(88,e.x+dx*scale+e.wind*dt));e.y=Math.min(806,Math.max(190,e.y+dy*scale))
 }
 function echoTick(dt){
- // Keep high speed plasma bolts inside the collision window on slower phones.
+
  const steps=Math.ceil(dt*30);
  for(let i=0;i<steps;i++)echoStep(dt/steps)
 }
@@ -245,11 +245,10 @@ function echoStep(dt){
  }
  if(e.hp<=0||e.boss&&e.boss.hp<=0){
   e.state=e.hp>0?'won':'lost';stopMic();
-  if(e.state==='won')try{localStorage.setItem('epiwatch.voice.10','1')}catch{localOK=false}
+  if(e.state==='won')recordClear(40);
  }
 }
 
-// Cartoon focus anchored to the edge of the laryngeal wall.
 function echoFocus(b,t){
  const size=b.late?304:262;
  const pulse=1+.04*Math.sin(t*5);
@@ -389,7 +388,7 @@ function echoScene(){
  title(intro?'4-10   声浪突围':pause?'已暂停':win?'声浪突围成功！':'声道失守',836,269,53);
  const info=intro?['方向键或拖动移动，自动射击。按 1 / 2 / 3 或点头像切换，花 25 ATP。','单体用直射，三路用散射，纵队用穿透。吸气向左推，咳嗽向右推。',echoMic?'粉色声控已开启，仅靠声音蓄力。轻哼即可，无需喊叫。':'推荐开启麦克风体验声控。按键模式可长按空格或右下角蓄力。','音高和响度共同影响蓄力，声音仅在本机分析，暂停即关闭。']:
  pause?['浆细胞集中打首领，中性粒细胞散射，纤毛细胞穿透敌群。','冲击波清弹并造成 28 点伤害，随后 2.6 秒攻击变宽、伤害翻倍。','麦克风已关闭，继续游戏后可重新开启。']:
- ['击破 '+e.kills+' 个目标    ·    用时 '+Math.floor(t)+' 秒    ·    剩余 '+e.hp+' 体力',win?'已守住六条声道，下一站是宫颈转化区。':'跟住敌人的高度，留意吸气时的加速。','HPV 6、11 型可引起喉乳头状瘤，通常为良性，可复发。弹幕为游戏设定。'];
+ ['击破 '+e.kills+' 个目标    ·    用时 '+Math.floor(t)+' 秒    ·    剩余 '+e.hp+' 体力',win?'已守住六条声道，下一站是宫颈转化区。':'跟住敌人的高度，留意吸气时的加速。','HPV 6、11 型可引起喉乳头状瘤，通常为良性，可复发。'];
  if(intro&&e.mic==='点击重试')info[3]='麦克风不可用，长按空格或右下角也可触发共鸣。';
  info.forEach((msg,i)=>line(msg,836,358+i*61,27,990,i===2?'#ffe594':'#d8fff4'));
  button(350,614,264,79,'第四章',voiceMenu,'cream',29);

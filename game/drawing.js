@@ -16,6 +16,7 @@ function panel(c,x,y,w,h,r,fill,stroke='#102a39',line=4){
  if(line){c.strokeStyle=stroke;c.lineWidth=line;c.stroke()}
 }
 function txt(c,s,x,y,size,color='#3b1925',outline=0){
+ s=tx(s);
  c.font='900 '+size+'px "Microsoft YaHei",sans-serif';c.textBaseline='middle';c.textAlign='center';
  if(outline){c.lineJoin='round';c.strokeStyle='#113047';c.lineWidth=outline;c.strokeText(s,x,y)}
  c.fillStyle=color;c.fillText(s,x,y);

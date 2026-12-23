@@ -56,7 +56,7 @@ function book(){
  const node=tab===0?id===13||id===14:tab===1&&!!nodeTypes[id];
  const pages=Math.ceil(list.length/12),sheet=Math.floor(detail/12),start=sheet*12;
  if(list.length>12){
-  const turn=step=>()=>{detail=((sheet+step+pages)%pages)*12;entered=animTime};
+  const turn=step=>()=>flipPage(()=>{detail=((sheet+step+pages)%pages)*12;entered=animTime},step);
   button(122,742,208,63,'上一页',turn(-1),'cream',24);
   line((sheet+1)+' / '+pages,445,773,27,166,'#723415');
   button(556,742,208,63,'下一页',turn(1),'teal',24)
@@ -69,50 +69,33 @@ function book(){
   const colors=selected?['#b8ffe8','#71ddc4']:role?['#f3fcf8','#c6e8db']:['#fff9db','#fed899'];
   panel(c,x,y,cw,139,17,grad(y,139,...colors),over?'#ff7534':selected?'#127568':role?'#3e9285':'#aa6834',selected?6:3);
   showItem(tab,k,x+cw/2,y+49,tab===0&&buddies[k]?92:103,false);
-  txt(c,name(k),x+cw/2,y+110,Math.min(22,Math.floor((cw-9)/name(k).length)),tone);
-  if(role){panel(c,x+3,y+4,47,24,9,'#116b6a');txt(c,role,x+26,y+16,16,'#fff9ce')}
-  if(tab===0&&!owned(k)){panel(c,x+4,y+4,47,24,9,'#734334');txt(c,levelNo(prizes.indexOf(k)+1),x+27,y+16,16,'#fff9ce')}
+  line(name(k),x+cw/2,y+110,21,144,tone);
+  if(role){panel(c,x+3,y+4,47,24,9,'#116b6a');line(role,x+26,y+16,16,44,'#fff9ce')}
+  if(tab===0){panel(c,x+4,y+4,47,24,9,'#734334');txt(c,levelCode(rewardAt(k)||1),x+27,y+16,16,'#fff9ce')}
  });
- txt(c,name(id),1240,116,45,'#723415');
+ line(name(id),1240,116,45,620,'#723415');
  c.save();c.beginPath();c.roundRect(920,174,622,301,26);c.clip();
  const m=cervical?4:airway?3:node?1:local||tab===2&&id>=3?2:tab===1&&species.includes(id)?species.indexOf(id):0;
  c.drawImage(imgs[grounds[m]],920,174,622,350);c.fillStyle='#fff0c73d';c.fillRect(920,174,622,301);
  showItem(tab,id,1231,320,309,true);c.restore();panel(c,920,174,622,301,26,'#0000','#9d562c',5);
- const attr=tab===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':node?'引流淋巴结   ·   '+targetRoles[id]+'任务':tab===1?id==='king'?'5-10   ·   无声的最后一格':cervical?'宫颈转化区   ·   固定目标':airway?'喉部声带   ·   '+(id==='pap'?'固定病灶':'气道阻塞'):local?id==='film'?'腭扁桃体隐窝   ·   后排干扰':'腭扁桃体隐窝   ·   细菌':(species.includes(id)?maps[m]+'  ·  '+(targetRoles[id]||'拦截'):(targetRoles[id]||'通用敌人')):id>=3?'第三章试验场   ·   战场工具':'战场工具';
+ const attr=tab===0?roles[id]+'   ·   '+deck[id][1]+' ATP   ·   冷却 '+cooldown[id]+' 秒':node?'引流淋巴结   ·   '+targetRoles[id]+'任务':tab===1?id==='king'?'5-10   ·   无声的最后一格':cervical?'宫颈转化区   ·   固定目标':airway?'喉部声带   ·   '+(id==='pap'?'固定病灶':'气道阻塞'):local?id==='film'?'腭扁桃体隐窝   ·   后排干扰':'腭扁桃体隐窝   ·   细菌':(species.includes(id)?maps[m]+'  ·  '+(targetRoles[id]||'拦截'):(targetRoles[id]||'通用敌人')):id>=3?'第三章   ·   战场工具':'战场工具';
  line(node&&tab===0?'第二章   ·   '+attr:attr,1231,521,28,635,'#964128');
- const note=cervical?zoneNotes[id]:airway?voiceNotes[id]:id==='film'?'扁桃体隐窝可见细菌生物膜，遮路和一击清除是游戏设定。':local?(id===15?'口腔中的黏蛋白能帮助聚集部分微生物。':id===16?'中性粒细胞能吞噬细菌，群攻为游戏演示。':'A 群链球菌能引起咽炎，与 HPV 是不同病原体。'):node?nodeTypes[id]?.[2]||(id===13?'树突状细胞可将抗原信息呈递给 T 细胞。':'滤泡树突与迁移性树突状细胞分工不同。'):tab===0?({2:'中和抗体能阻止游离颗粒进入细胞。',4:'Ⅰ 型干扰素让邻近细胞进入抗病毒状态。',6:'分泌型 IgA 在黏膜表面帮助阻挡病原体。',7:'上皮细胞彼此紧密排列，共同形成屏障。',9:'巨噬细胞还能清理凋亡细胞，称为胞葬。'})[id]:tab===1?({rupture:'胞葬可清理凋亡细胞。直线冲击是游戏想象。',p:'HPV 有蛋白质衣壳，没有脂质包膜。',flakes:'表皮脱屑可伴随病毒颗粒释放。',lobber:'引流淋巴结接收抗原，投球是游戏演出。',fork:'扁桃体隐窝是上皮向内凹陷的结构。',rush:'声带振动帮助发声，病毒不会随节拍冲刺。',junction:'宫颈转化区正常也存在，交界本身无需消灭。'})[id]:null;
+
  para(tab===0?deck[id][3]:node?nodeTypes[id][1]:tab===1?threats[id][1]:toolBook[id][1],925,577,24,614,'#183e45',1.33);
- if(tab===0&&id===14)line('全称  ·  滤泡树突状细胞',1231,658,21,610,'#0f575b');
- if(note)line('生物学  ·  '+note,1226,706,22,614,'#854222');
- const status=id==='king'?'第五章终章   ·   八幕挑战':tab===0?cervical?'试验场 5-'+zoneUnlock(id)+' 起可用':airway?'试验场 4-'+voiceUnlock(id)+' 起可用':local?'试验场 3-'+(id===15?3:6)+' 起可用':owned(id)?'主线已解锁':'通过 '+levelNo(prizes.indexOf(id)+1)+' 后解锁':tab===1?'绿签标明任务类型':'点击左页切换';
- line(status,1075,782,24,340,'#1d705e');
+
+
+
+ if(tab!==2)button(929,735,352,70,both('生物学意义','Biology'),()=>openBio(id),'cream',26);
  button(1319,739,213,71,'返回',()=>go(backPage),'teal')
 }
-function rules(){
- bg('book');
- const sections=[
- ['部署与能量',[
- ['01   选好出战卡','从左边选卡，翻页保留阵容。点顶部卡槽可移出。右侧展示敌人与任务，点头像查看对策，也可以直接选推荐阵容。'],
- ['02   先布阵再开战','点卡后点空格。虚线框可直接部署，照常消耗 ATP。开战前每张卡只能放一次，吞噬清理可退回费用。'],
- ['03   补充 ATP','点击金色小球，每枚补充 25 ATP。线粒体占一格，每 9 秒生产一枚。卡牌数字归零后才能再次使用。']]],
- ['守住防线',[
- ['04   认准目标','浆细胞直射 10 点，点击抛射 20 点。小病毒耐久 20，三颗团 45。出现红条感染格时，让效应 T 守住同路，或让驻留 T 守同列。'],
- ['05   留意左侧和红条','每路的 FBH 小医生只能自动救场一次。该路再次被突破，或感染格倒计时结束，本关失败。'],
- ['06   清场与奖励','波间补给 25 ATP，留 5 秒补阵。末波横幅出现后，旗手先到，小病毒随后从多路进场。首通自动保存进度。']]]
- ];
- sections.forEach(([h,list],i)=>{
-  const x=128+i*790;txt(c,h,x+308,119,44,'#783514');
-  list.forEach(([k,v],j)=>{line(k,x,210+j*178,29,610,'#157568','left');para(v,x,259+j*178,24,603,'#4f3425',1.43)})
- });
- line('角色能力和组织场景均为游戏化演示，不代表真实治疗效果。',447,788,21,650,'#7a4723');
- button(975,739,258,71,'返回主菜单',()=>go('home'),'cream');button(1264,739,258,71,'开始游戏',()=>cleared>=10?nodeSelect():launchStage(cleared+1),'teal')
-}
-function deckKey(){if(cervix)return 'epiwatch.draft5.'+cervix.n;if(larynx)return 'epiwatch.draft4.'+larynx.n;if(crypt)return 'epiwatch.draft3.'+crypt.n;return 'epiwatch.08.'+(stage?'stage'+stage:'map'+biome)}
+const availableRoster=()=>freePlay?bookCards:cervix?zoneDeck:larynx?voiceDeck:crypt?cryptRoster:nodeMode()?nodeDeck:order;
+function deckKey(){return (freePlay?'free.':'')+normalKey()}
+function normalKey(){if(cervix)return 'epiwatch.draft5.'+cervix.n;if(larynx)return 'epiwatch.draft4.'+larynx.n;if(crypt)return 'epiwatch.draft3.'+crypt.n;return 'epiwatch.08.'+(stage?'stage'+stage:'map'+biome)}
 function openPicker(){
  pickPage=0;
  let saved;
  try{saved=JSON.parse(localStorage.getItem(deckKey()))}catch{}
- picks=Array.isArray(saved)&&saved.length===slots()&&new Set(saved).size===slots()&&saved.every(i=>(cervix?zoneDeck:larynx?voiceDeck:crypt?cryptRoster:nodeMode()?nodeDeck:order).includes(i)&&usable(i))?saved:stage?[]:[...tactics[biome][0][1]];
+ picks=Array.isArray(saved)&&saved.length===slots()&&new Set(saved).size===slots()&&saved.every(i=>availableRoster().includes(i)&&usable(i))?saved:stage?[]:[...tactics[biome][0][1]];
  pickNote='';hover=-1;viewKind=null;go('pick')
 }
 function confirmDeck(){
@@ -128,7 +111,7 @@ function confirmDeck(){
 }
 function toggle(i){
  hover=i;pickNote='';viewKind=null;
- if(!usable(i)){pickNote=cervix?'第五章 5-'+zoneUnlock(i)+' 起可用。':larynx?'第四章 4-'+voiceUnlock(i)+' 起可用。':crypt?'试验场 3-'+(i===15?3:6)+' 起可用。':'通过 '+levelNo(prizes.indexOf(i)+1)+' 后解锁。';return}
+  if(!usable(i)){pickNote='通过 '+levelCode(rewardAt(i))+' 后解锁。';return}
  if(picks.includes(i))picks=picks.filter(v=>v!==i);
  else if(picks.length>=slots())pickNote='卡槽已满，点击上方卡牌先移出一张。';
  else picks.push(i)
@@ -137,17 +120,17 @@ function picker(){
  bg(grounds[biome]);shade(.16);
  plate(16,12,1640,159);
  pic(c,'atp',97,60,65);txt(c,String(startingATP()),97,122,36,'#ffedb9');
- const step=Math.min(168,(stage>cleared&&prizes[stage-1]!=null?706:1068)/slots());
+ const step=Math.min(168,(!freePlay&&currentNumber()>cleared&&unlockedReward(currentNumber())>=0?706:1068)/slots());
  for(let j=0;j<slots();j++){
   const i=picks[j],x=186+step*j,m=x+(step-11)/2;
   const over=i!=null&&zone(x,29,step-11,126,()=>toggle(i));
   panel(c,x,29,step-11,126,16,i==null?'#092c40':over?'#ffc795':'#ffedc2',over?'#ff7844':'#0a2e3b',4);
   if(i==null){txt(c,'+',m,93,40,'#528999');continue}
   const size=Math.min(98,step-15),name=deck[i][0];
-  portrait(i,m,71,size);txt(c,name,m,131,Math.min(22,Math.floor((step-15)/name.length)),'#143e46')
+  portrait(i,m,71,size);line(name,m,131,21,step-15,'#143e46')
  }
- if(stage>cleared&&prizes[stage-1]!=null){
-  const id=prizes[stage-1];panel(c,907,34,326,113,25,'#0a394b','#417d82',3);
+ if(!freePlay&&currentNumber()>cleared&&unlockedReward(currentNumber())>=0){
+  const id=unlockedReward(currentNumber());panel(c,907,34,326,113,25,'#0a394b','#417d82',3);
   portrait(id,973,89,109,imageFrame());line(nodePractice?'伙伴预览':'首通解锁',1124,69,21,174,'#90e6d2');line(deck[id][0],1124,108,26,176,'#ffde86');
   zone(907,34,326,113,()=>{showBook('pick');detail=bookCards.indexOf(id)})
  }
@@ -157,13 +140,13 @@ function picker(){
  txt(c,'选择出战卡    '+picks.length+' / '+slots(),243,242,34,'#ffefce');
  button(539,214,170,52,'清空',()=>{picks=[];pickNote='';hover=-1},'navy',22);
  button(736,214,210,52,'查看图鉴',()=>showBook('pick'),'cream',23);
- if(nodeMode()){
+ if(nodeMode()&&!freePlay){
   panel(c,281,620,657,143,19,'#093b4b','#79d4c3',3);
-  line(nodeConfig[stage-11][1]+' 路  ·  '+(nodePractice?'练习':'主线')+'  ·  病毒为演练，绿签标明任务',313,649,24,607,'#ffdf8b','left');
+  line(nodeConfig[stage-11][1]+' 路  ·  引流淋巴结',313,649,24,607,'#ffdf8b','left');
   para(chapters[stage-1][3],312,691,22,595,'#d5fff3',1.35)
  }
  let mouse=-1;
- const roster=cervix?zoneDeck:larynx?voiceDeck:crypt?cryptRoster:nodeMode()?nodeDeck:order;
+ const roster=availableRoster();
  if(roster.length>12)button(281,803,206,69,pickPage?'上一页  2/2':'下一页  1/2',()=>{pickPage=1-pickPage;hover=-1;pickNote='';viewKind=null},'cream',22);
  roster.slice(pickPage*12,pickPage*12+12).forEach((i,j)=>{
   const cols=4,x=46+j%cols*229,y=290+Math.floor(j/cols)*159,on=picks.includes(i),free=usable(i);
@@ -175,10 +158,10 @@ function picker(){
   portrait(i,x+110,y+46,i===2?87:buddies[i]?95:102);c.globalAlpha=1;
   if(free){pic(c,'atp',x+20,y+23,26);txt(c,''+deck[i][1],x+46,y+24,20,'#4a3426')}
   if(on){oval(c,x+188,y+24,17,17,'#0a7966');txt(c,''+(picks.indexOf(i)+1),x+188,y+25,20,'white')}
-  txt(c,deck[i][0],x+107,y+101,24,free?'#163c45':'#deebef');
-  txt(c,free?(nodeMode()?({9:'近战 / 胞葬',11:'接应 / 加速'}[i]||roles[i]):roles[i])+' · '+cooldown[i]+'s':cervix?'5-'+zoneUnlock(i)+' 起可用':larynx?'4-'+voiceUnlock(i)+' 起可用':crypt?'3-'+(i===15?3:6)+' 起可用':'通过 '+levelNo(prizes.indexOf(i)+1)+' 解锁',x+107,y+130,18,free?'#594132':'#ffefcc');c.restore()
+  line(deck[i][0],x+107,y+101,24,200,free?'#163c45':'#deebef');
+  line(free?(nodeMode()?({9:'近战 / 胞葬',11:'接应 / 加速'}[i]||roles[i]):roles[i])+' · '+cooldown[i]+'s':'通过 '+levelCode(rewardAt(i))+' 解锁',x+107,y+130,18,200,free?'#594132':'#ffefcc');c.restore()
  });
- if(crypt&&pickPage){
+ if(crypt&&pickPage&&!freePlay){
   panel(c,777,613,172,142,18,'#0e3e50','#79d4c3',3);
   line(crypt.n<4?'单岔口':'双岔口',863,643,23,153,'#ffdb88');
   line(crypt.n<4?'第 4 列换路':crypt.n<8?'6 列转 · 4 列回':'波间换位',863,685,21,163,'#cffff0');

@@ -10,9 +10,9 @@ const maps=['手指表皮','引流淋巴结','腭扁桃体隐窝','喉部声带'
 const grounds=['bg','m2','m3','m4','m5'];
 const imgs={},files={},vectors=['atp','marker','impact','basal','shield','alert'];
 let loadedImages=0;
-const imageKeys=[...keys,...grounds,'doctor','tile','flakes','fork','rush','junction','lobber','engulf','barrier','iga','home','prize','book','goldy','pulse','twiny','dome',...vectors];
+const imageKeys=['niaid-strep',...keys,...grounds,'doctor','tile','flakes','fork','rush','junction','lobber','engulf','barrier','iga','home','prize','book','goldy','pulse','twiny','dome',...vectors];
 const ready=Promise.all(imageKeys.map(async k=>{
-  const im=imgs[k]=new Image();im.src=files[k]='assets/'+k+(vectors.includes(k)?'.svg':'.png');await im.decode();
+  const im=imgs[k]=new Image();im.src=files[k]='assets/'+k+(k==='niaid-strep'?'.jpg':vectors.includes(k)?'.svg':'.png');await im.decode();
   window.gameLoader?.progress(++loadedImages/imageKeys.length);
 }));
 function raw(c,id,x,y,w,frame=0,rot=0){

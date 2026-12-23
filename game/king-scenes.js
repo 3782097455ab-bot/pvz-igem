@@ -268,7 +268,7 @@ function kingScene(){
   line('这会替换上一次保存的终章进度。',836,440,27,800,'#fefae1');
   button(475,521,330,77,'保留进度',()=>kingMode('story'),'teal',28);
   button(864,521,330,77,'重新开始',()=>{
-   king.save=kingStart();try{localStorage.setItem(kingKey,JSON.stringify(king.save))}catch{localOK=false}kingRestore()
+   king.save=kingStart();try{localStorage.setItem(kingSlot(),JSON.stringify(king.save))}catch{localOK=false}kingRestore()
   },'cream',28);return
  }
  kingFloor();kingBoss();kingObjects();kingBelt();

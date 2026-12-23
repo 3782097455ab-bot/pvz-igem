@@ -6,8 +6,8 @@ ready.then(async()=>{
  for(const k in imgs)imgs[k]=imgs[k].im;
  const shot=name=>{render();if(capture)save(c,'第五章-'+name)};
  const sim=sec=>{for(let i=0;i<Math.round(sec*30);i++)tick(1/30)};
- zoneMenu();shot('选关');clickAt(267,706);assert.equal(detail,18);shot('图鉴');
- clickAt(250,775);assert.equal(detail,0);clickAt(674,774);assert.equal(detail,12);
+ cleared=48;zoneMenu();shot('选关');showBook('levels');detail=bookCards.indexOf(19);render();assert.equal(detail,18);shot('图鉴');
+ clickAt(250,775);assert.equal(detail,0);sim(.6);render();clickAt(674,774);assert.equal(detail,12);sim(.6);render();
  clickAt(1430,765);clickAt(1244,551);assert.equal(cervix.n,9);shot('选卡');
  const held=picks.slice();clickAt(363,840);assert.equal(pickPage,1);shot('选卡翻页');
  assert.deepEqual(held,picks);clickAt(363,840);assert.equal(pickPage,0);
@@ -44,7 +44,7 @@ ready.then(async()=>{
  assert(foes.some(f=>f.mark));shot('标记');sim(1.1);assert(!foes.some(f=>f.kind==='persist'));
  sim(4.67);assert(foes.some(f=>f.kind==='t'&&f.row===3));
  for(const n of [1,3]){
-  setup(n);phase='done';victory();assert.equal(award,n===1?19:20);render();clickAt(811,382);sim(.9);render();clickAt(1055,811);assert.equal(cervix.n,n+1)
+  cleared=39+n;setup(n);phase='done';victory();assert.equal(award,n===1?19:20);render();clickAt(811,382);sim(.9);render();clickAt(1055,811);assert.equal(cervix.n,n+1)
  }
  go('home');assert(!cervix&&waves[4]===zoneBase[0]);
  function play(n,gap,mode,snap){

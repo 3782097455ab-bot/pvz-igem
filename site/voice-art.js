@@ -10,31 +10,6 @@ const voiceFacts=[
  '喉乳头状瘤通常是良性病变，可能干扰声带振动，引起声音嘶哑。',
  '声音嘶哑有多种原因。医生可以通过喉镜观察声带。'
 ];
-function voiceLevels(){
- bg('m4');shade(.57);plate(74,42,1524,850);
- button(118,83,195,60,'第三章',cryptMenu,'cream',24);
- button(1354,83,193,60,'主菜单',()=>go('home'),'cream',24);
- title('第四章  ·  喉部声带',836,114,49);
- line('第 3 路是声门，4-5 起扩展至第 3、4 路。吸气时留意中间，发声时盯住两侧。',836,186,25,1350,'#bffff4');
- for(const d of voicePlan){
-  const i=d.n-1,x=123+i%3*482,y=228+Math.floor(i/3)*140;
-  let done=false;try{done=localStorage.getItem('epiwatch.voice.'+d.n)==='1'}catch{}
-  button(x,y,454,79,'4-'+d.n+'    '+d.name,()=>enterVoice(d.n),done?'teal':d.n===1||d.n===5?'gold':'cream',31);
-  line((done?'已通过  ·  ':'')+d.lanes+' 路    /    '+['气流节拍','新卡 · 杯状细胞','黏液栓','新卡 · 纤毛细胞','双路加速','乳头状瘤灶','黏液持续缩短','双侧防守','综合挑战'][i],x+227,y+106,23,434,'#ffecbf')
- }
- for(const [j,k] of [17,18,'plug','pap'].entries()){
-  const x=119+j*361,over=zone(x,666,348,132,()=>{showBook('voice');tab=j<2?0:1;detail=j<2?bookCards.indexOf(k):enemies.length+nodeKeys.length+j});
-  panel(c,x,666,348,132,24,over?'#215974':'#0a3042',j<2?'#74e3d7':'#f8ae89',3);
-  airArt(k,x+71,729,126,animTime,(animTime+j)%3);
-  line(j<2?deck[k][0]:threats[k][0],x+230,708,27,204,'#fff2cf');
-  line(['跨路抛黏液','点按整路强扫','吸气时推进','红条交给 T 细胞'][j],x+230,757,21,200,'#a3ebef')
- }
- let echoWon=false;try{echoWon=localStorage.getItem('epiwatch.voice.10')==='1'}catch{}
- button(133,811,425,57,'4-10   声浪突围'+(echoWon?'  · 已通过':''),openEcho,echoWon?'teal':'gold',25);
- line('点角色查看图鉴   ·   可直接挑战',836,843,22,507,'#d6fff6');
- button(1114,811,425,57,'第五章  ·  宫颈转化区',zoneMenu,'teal',24)
-}
-// 手绘轮廓与局部动作共用同一个图鉴和战场时钟接口。
 function airArt(k,x,y,w,t,age=10){
  const s=Math.sin(t*4+x*.002),hit=Math.sin(PI*clamp(age/.55)),blink=t%3.15>3.01;
  c.save();c.translate(x,y);c.scale(w/140,w/140);c.lineCap='round';c.lineJoin='round';
@@ -96,7 +71,7 @@ function airArt(k,x,y,w,t,age=10){
 function airBackground(){
  const im=imgs.m4;
  if(ys.length===5){bg('m4');return}
- // 将原画两侧的组织带分别对准两路，中间留给双通道。
+
  for(const [sy,sh,y,h] of [[0,456,0,415],[456,124,415,220],[580,361,635,306]]){
   c.drawImage(im,0,sy*im.height/941,im.width,sh*im.height/941,0,y,1672,h)
  }

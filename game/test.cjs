@@ -3,7 +3,7 @@ const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const txtFile=f=>fs.readFileSync(f,'utf8');
 const source=Array.from(txtFile('index.html').matchAll(/<script defer src="([\w-]+\.js)"/g),m=>txtFile(m[1])).join('\n');
 const els={};function el(id){return {textContent:'',style:{},classList:{toggle(){},remove(){},add(){}},append(){},firstChild:{getContext:()=>createCanvas(440,254).getContext('2d')},getContext:()=>createCanvas(id==='#world'?1672:960,id==='#world'?941:540).getContext('2d')}}
-let seed=Number(process.argv.find(a=>a.startsWith('--seed='))?.slice(7)||77);const rng=Object.create(Math);rng.random=()=>((seed=seed*16807%2147483647)/2147483647);const scope={Path2D:require('@napi-rs/canvas').Path2D,clip:async (frames,name='第三章-图鉴动效.gif')=>require('sharp')(frames,{join:{animated:true}}).gif({delay:80,loop:0,effort:3}).toFile(name),buf:g=>g.canvas.toBuffer('image/png'),write:(f,b)=>fs.writeFileSync(f,b),trial:process.argv.includes('--crypt'),sweep:process.argv.includes("--sweep"),reseed:n=>{seed=n},Math:rng,capture:process.argv.includes('--capture'),elCanvas:(w,h)=>createCanvas(w,h).getContext("2d"),localStorage:{getItem(k){return this[k]||null},setItem(k,v){this[k]=v}},document:{addEventListener(){},querySelector:s=>els[s]??=el(s),createElement:s=>el(s),querySelectorAll:()=>[]},Image:class{async decode(){const m=await loadImage(this.src);this.im=m}},requestAnimationFrame:()=>{},window:{},console,save:(c,f)=>fs.writeFileSync(f+'.png',c.canvas.toBuffer('image/png')),assert,atlas:{}};
+let seed=Number(process.argv.find(a=>a.startsWith('--seed='))?.slice(7)||77);const rng=Object.create(Math);rng.random=()=>((seed=seed*16807%2147483647)/2147483647);const scope={Path2D:require('@napi-rs/canvas').Path2D,clip:async (frames,name='第三章-图鉴动效.gif')=>require('sharp')(frames,{join:{animated:true}}).gif({delay:80,loop:0,effort:3}).toFile(name),buf:g=>g.canvas.toBuffer('image/png'),write:(f,b)=>fs.writeFileSync(f,b),trial:process.argv.includes('--crypt'),sweep:process.argv.includes("--sweep"),reseed:n=>{seed=n},Math:rng,capture:process.argv.includes('--capture'),elCanvas:(w,h)=>createCanvas(w,h).getContext("2d"),localStorage:{getItem(k){return this[k]||null},setItem(k,v){this[k]=v}},document:{addEventListener(){},querySelector:s=>els[s]??=el(s),createElement:s=>s==='canvas'?createCanvas(1,1):el(s),querySelectorAll:()=>[]},Image:class{async decode(){const m=await loadImage(this.src);this.im=m}},requestAnimationFrame:()=>{},window:{},console,save:(c,f)=>fs.writeFileSync(f+'.png',c.canvas.toBuffer('image/png')),assert,atlas:{}};
 module.exports={vm,source,scope};
 if(require.main===module)vm.runInNewContext(source+`
 ready.then(async()=>{
@@ -18,11 +18,11 @@ for(const id of [2,4,6,7]){
   if(step===4)shot('图鉴-'+deck[id][0])
  }
 }
-clickAt(1410,770);clickAt(778,734);assert.equal(page,'rules');shot('游戏规则');clickAt(1100,770);clickAt(840,473);assert.equal(page,'pick');shot('第一关选卡');assert.equal(picks.length,0);clickAt(231,829);clickAt(230,65);assert.equal(picks.length,2);clickAt(738,844);assert.equal(page,'pick');clickAt(126,336);assert.equal(picks.length,3);clickAt(231,829);assert.equal(tacticId(),0);
+clickAt(1410,770);clickAt(778,734);assert.equal(page,'rules');shot('游戏规则');clickAt(1100,770);clickAt(837,470);clickAt(324,276);clickAt(1410,124);tick(.8);render();assert.equal(page,'pick');shot('第一关选卡');assert.equal(picks.length,0);clickAt(231,829);clickAt(230,65);assert.equal(picks.length,2);clickAt(738,844);assert.equal(page,'pick');clickAt(126,336);assert.equal(picks.length,3);clickAt(231,829);assert.equal(tacticId(),0);
 clickAt(1170,467);assert.equal(viewKind,'p');clickAt(801,243);assert.equal(page,'book');clickAt(364,183);assert.equal(tab,1);
 for(let j=0;j<(capture?enemies.length:1);j++){detail=j;render()}
 clickAt(610,180);assert.equal(tab,2);for(let j=0;j<3;j++){detail=j;render()}
-clickAt(1394,771);assert.equal(page,'pick');clickAt(1360,91);assert.equal(page,'levels');shot('选关');clickAt(274,736);shot('挑战选卡');clickAt(732,826);shot('布阵');console.log('screens OK');
+clickAt(1394,771);assert.equal(page,'pick');clickAt(1360,91);assert.equal(page,'levels');shot('选关');clickAt(355,282);clickAt(1410,124);tick(.8);render();preset(0);shot('挑战选卡');clickAt(732,826);shot('布阵');console.log('screens OK');
 const sim=s=>{for(let i=0;i<Math.round(s*30);i++)tick(1/30)};
 const handClick=i=>place(214+stepWidth()*(i===5?picks.length:picks.indexOf(i))+.5*stepWidth(),55);
 function put(i,x,y){if(sel!==i)handClick(i);if(sel===i)place(xs[x],ys[y])}
@@ -143,7 +143,7 @@ if(trial){
  tab=0;detail=15;shot('第三章-出战图鉴');
  tab=2;for(const id of [2,3,4]){detail=id;render();animTime+=.4;render()}
  go(savedPage);
- cryptMenu();shot('第三章-试验场');clickAt(367,550);assert.equal(crypt.n,7);
+ cryptMenu();freePlay=true;shot('第三章');clickAt(367,550);assert.equal(crypt.n,7);
  render();clickAt(781,840);assert.equal(phase,'plan');start();render();
  script=[[60,0,'p']];spawn(1,'special',3);const runner=foes[0];runner.x=1163;
  sim(.2);assert.equal(runner.row,3);assert.equal(runner.turn,1);assert.match(forkTag(runner),/回 2/);
@@ -245,16 +245,16 @@ function race(demo){
 }
 beginSprint(true);render();clickAt(1064,704);sim(16);assert.equal(sprint.state,'lost');render();clickAt(1064,704);assert.equal(sprint.lives,3);
 beginSprint(true);render();race(true);assert.equal(cleared,0);
-go('home');render();clickAt(807,473);
+go('home');render();clickAt(807,473);clickAt(332,278);clickAt(1411,110);sim(.9);render();
 for(let n=1;n<=9;n++){
  assert.equal(stage,n);play(0,0);assert.equal(cleared,n);assert.equal(Number(localStorage[progressKey]),n);
  if(n===1)shot('领取新卡');
  if(n<9){assert.equal(award,prizes[n-1]);clickAt(828,435);assert(!awaitCard)}
  sim(.78);if(n===1)shot('新卡介绍');if(n===9)shot('通关');
- if(n===2){clickAt(548,800);assert.equal(page,'home');clickAt(823,465)}
+ if(n===2){clickAt(548,800);assert.equal(page,'home');clickAt(823,465);clickAt(1230,282)}
  else clickAt(1088,813)
 }
-race(false);assert.equal(Number(localStorage[progressKey]),10);shot('第一章选关');launchStage(1);render();play(0,0);assert.equal(award,-1);assert.equal(cleared,10);
+assert.equal(page,'guide');guideStart();render();race(false);assert.equal(Number(localStorage[progressKey]),10);shot('第一章选关');launchStage(1);render();play(0,0);assert.equal(award,-1);assert.equal(cleared,10);
 launchStage(0,0);for(let m=0;m<5;m++)for(let k=0;k<2;k++)play(m,k);
 
 launchStage(1);preset(0);confirmDeck();start();sim(150);

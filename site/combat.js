@@ -21,7 +21,7 @@ function updateHazards(dt){
   h.x=left;return left>95
  })
 }
-// 0 为睁眼，1 为眨眼，2 只在命中后播放。
+
 function virusPose(t,hurt=false){return hurt?2:t%2.7>2.54?1:0}
 function packArt(x,y,w,n,t,hurt=false){
  const offsets = n===1?[[0,0]]:n===2?[[-.18,0],[.18,0]]:[[-.2,.08],[.2,.09],[0,-.2]];

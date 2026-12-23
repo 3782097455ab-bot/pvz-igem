@@ -56,31 +56,12 @@ function switchLanes(count=5){
  const rows=count===5?originalLanes:Array.from({length:count},(_,j)=>525+(j-(count-1)/2)*(count===6?110:count===4?145:165));
  ys.splice(0,ys.length,...rows)
 }
-function nodeSelect(){
- chapterTab=2;go('levels')
-}
+function nodeSelect(){selectChapter(2)}
 function enterNode(n,practiceMode){
  nodePractice=practiceMode;stage=n;chapterTab=2;biome=1;
  switchLanes(nodeConfig[n-11][1]);
  const [,ids,spots,tip,w]=chapters[n-1];
  waves[1]=w;tactics[1]=[['推荐阵容',ids,tip]];openings[1]=[spots];openPicker()
-}
-function nodeLevels(){
- bg('m2');shade(.54);plate(105,50,1462,830);
- button(149,91,209,65,'第一章',()=>chapterTab=1,'teal',25);
- button(1314,91,205,65,'主菜单',()=>go('home'),'cream',25);
- txt(c,'第二章   ·   引流淋巴结',837,125,46,'#ffdf8e');
- txt(c,'窦口接收抗原     /     滤泡清理残骸     /     T 区接应信使',836,206,26,'#b7f9e3');
- nodeConfig.forEach(([name,n],i)=>{
-  const x=169+i%3*453,y=263+Math.floor(i/3)*147,k=i+11,done=cleared>=k,legal=k<=cleared+1;
-  button(x,y,425,88,levelNo(k)+'   '+name,()=>enterNode(k,!legal),done?'teal':legal?'gold':'cream',30);
-  const award=prizes[k-1];
-  txt(c,n+' 路   ·   '+(done?'已通关':legal?'主线':'练习')+(award?'    /    解锁 '+deck[award][0]:''),x+212,y+116,21,award?'#ffdf80':'#cdf2f1')
- });
- line('主线从 1-10 之后继续。可以提前练习任意关，练习不改存档。',836,741,25,1280,'#fff0cf');
- button(169,775,425,70,'第三章试验场',cryptMenu,'cream',26);
- button(1075,775,425,70,'2-10  信号接力  ·  '+(cleared>=20?'已通关':cleared===19?'主线':'练习'),()=>openFinal(2),cleared>=20?'teal':'gold',26);
- button(622,775,425,70,'查看本章目标',()=>{showBook('levels');tab=1;detail=enemies.length},'teal',27)
 }
 function nodeSequence(template,random){
  return template.map(([s,r,k,a])=>[k==='grain'||k==='jet'?Math.max(1,s+(random()-.5)*.9):s,r,k,a]).sort((a,b)=>a[0]-b[0])

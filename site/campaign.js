@@ -37,7 +37,7 @@ chapters.forEach((a,i)=>finale(a[4],5,i<3?3:4));
 chapters.push(['指尖封口',[],[],'',[]]);
 const budgets=[250,125,125,175,175,175,175,175,175,200];
 function startingATP(){return cervix?.atp??larynx?.atp??crypt?.atp??budgets[stage]??0}
-// 只提示付得起的站位，开战后可以自行补齐。
+
 for(let i=0;i<9;i++){
  const entry=chapters[i];let pool=budgets[i+1];
  entry[2]=entry[2].filter(([id])=>{if(pool<deck[id][1])return false;pool-=deck[id][1];return true})
@@ -46,13 +46,33 @@ const prizes=[9,7,8,11,6,10,4,12];
 let stage=0,cleared=0,localOK=true,award=-1,awaitCard=false,flashAt=-10;
 const progressKey='epiwatch.story.v1';
 try{const n=Number(localStorage.getItem(progressKey));if(Number.isInteger(n)&&n>=0&&n<=20)cleared=n}catch{localOK=false}
-const owned=i=>!prizes.includes(i)||prizes.indexOf(i)<cleared;
-const usable=i=>cervix?zoneDeck.includes(i)&&cervix.n>=zoneUnlock(i):larynx?voiceDeck.includes(i)&&larynx.n>=voiceUnlock(i):crypt?cryptRoster.includes(i)&&crypt.n>=(i===15?3:i===16?6:1):nodeMode()?nodeDeck.includes(i)&&(i<13||(nodePractice?prizes.indexOf(i)<stage-1:owned(i))):i<13&&(!stage||owned(i));
+let freePlay=false;
+const rewardAt=i=>({15:22,16:25,17:31,18:33,19:41,20:43})[i]??prizes.indexOf(i)+1;
+const levelCode=n=>(1+Math.floor((n-1)/10))+'-'+(1+(n-1)%10);
+const currentNumber=()=>cervix?40+cervix.n:larynx?30+larynx.n:crypt?20+crypt.n:stage;
+const owned=i=>freePlay||rewardAt(i)<=cleared;
+const usable=i=>freePlay?bookCards.includes(i):cervix?zoneDeck.includes(i)&&cervix.n>=zoneUnlock(i):larynx?voiceDeck.includes(i)&&larynx.n>=voiceUnlock(i):crypt?cryptRoster.includes(i)&&crypt.n>=(i===15?3:i===16?6:1):nodeMode()?nodeDeck.includes(i)&&(i<13||(nodePractice?prizes.indexOf(i)<stage-1:owned(i))):i<13&&(!stage||owned(i));
+const unlockedReward=n=>bookCards.find(i=>rewardAt(i)===n)??-1;
+const legacyWins=new Set();
+try{
+ for(let n=31;n<=50;n++)if(localStorage.getItem('epiwatch.'+(n<=40?'voice.':'zone.')+((n-1)%10+1))==='1')legacyWins.add(n);
+ const saved=+localStorage.getItem('epiwatch.campaign');
+ if(Number.isInteger(saved)&&saved>cleared&&saved<=50)cleared=saved
+}catch{localOK=false}
+function recordClear(n){
+ if(!n||freePlay||nodePractice||n!==cleared+1)return false;
+ cleared=n;while(legacyWins.has(cleared+1))cleared++;
+ try{
+  localStorage.setItem('epiwatch.campaign',String(cleared));
+  localStorage.setItem(progressKey,String(Math.min(20,cleared)))
+ }catch{localOK=false}
+ return true
+}
 const needT=()=>waves[biome].some(([,list])=>list.some(e=>['t','pap','persist','cluster'].includes(e[2])||biome===4&&e[2]==='special'));
 const slots=()=>cervix?cervix.ids.length:larynx?larynx.ids.length:crypt?crypt.ids.length:stage?chapters[stage-1][1].length:capacity[biome];
-const label=()=>cervix?'5-'+cervix.n+'  '+cervix.name:larynx?'4-'+larynx.n+'  '+larynx.name:crypt?'试验 3-'+crypt.n+'  '+crypt.title:stage?(nodeMode()&&nodePractice?'练习 ':'')+levelNo(stage)+'  '+chapters[stage-1][0]:maps[biome]+'  ·  自由挑战';
+const label=()=>cervix?'5-'+cervix.n+'  '+cervix.name:larynx?'4-'+larynx.n+'  '+larynx.name:crypt?'3-'+crypt.n+'  '+crypt.title:stage?(nodeMode()&&nodePractice?'练习 ':'')+levelNo(stage)+'  '+chapters[stage-1][0]:maps[biome]+'  ·  自由挑战';
 function launchStage(n,m=0){
- if(n>Math.min(19,cleared+1))return;
+ if(!freePlay&&n>Math.min(19,cleared+1))return;
  if(n>10)return enterNode(n,false);
  switchLanes();chapterTab=1;nodePractice=false;[waves[1],tactics[1],openings[1]]=baseNode;
  stage=n;biome=n?0:m;
@@ -64,33 +84,12 @@ function launchStage(n,m=0){
  openPicker()
 }
 function victory(){
- award=-1;
- if(cervix){
-  const key='epiwatch.zone.'+cervix.n;
-  let first=true;
-  try{first=localStorage.getItem(key)!=='1';localStorage.setItem(key,'1')}catch{localOK=false}
-  if(first)award=cervix.n===1?19:cervix.n===3?20:-1
- }
- if(larynx){
-  const key='epiwatch.voice.'+larynx.n;
-  let first=true;
-  try{first=localStorage.getItem(key)!=='1';localStorage.setItem(key,'1')}catch{localOK=false}
-  if(first)award=larynx.n===1?17:larynx.n===3?18:-1
- }
- if(nodeMode()&&nodePractice){award=prizes[stage-1]??-1}
- else if(stage&&stage>cleared){
-  cleared=stage;award=prizes[stage-1]??-1;
-  try{localStorage.setItem(progressKey,String(cleared))}catch{localOK=false}
- }
+ const n=currentNumber();
+ award=recordClear(n)?unlockedReward(n):-1;
  awaitCard=award>=0;flashAt=awaitCard?-10:animTime;go('prize')
 }
 function proceed(){
- if(cervix)return cervix.n<9?enterZone(cervix.n+1):openKing();
- if(larynx)return larynx.n<9?enterVoice(larynx.n+1):openEcho();
- if(crypt)return crypt.n<9?enterCrypt(crypt.n+1):openFinal(3);
- if(nodeMode()){if(stage<19)enterNode(stage+1,nodePractice);else openFinal(2);return}
- if(stage===10&&!sprint.demo){nodeSelect();return}
- if(stage&&stage<10)launchStage(stage+1);
- else if(!stage&&biome<4)launchStage(0,biome+1);
- else go('levels')
+ const n=currentNumber();
+ if(!n||n%10===0)return selectChapter(n?Math.min(5,n/10+1):biome+1);
+ enterLevel(n+1)
 }

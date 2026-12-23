@@ -106,7 +106,7 @@ function tell(s){info=s;until=time+3.4}
 function pause(v){paused=v}
 function cardPrice(i){return isReveal()?0:nodeMode()&&i===10&&nodeState.free?0:deck[i][1]}
 function reset(){
- if(larynx){airDrops=[];airSweeps=[]}
+ airDrops=[];airSweeps=[]
  nodeState=newNodeState();gear={pick:-1,ready:[0,0],row:-1,until:0,used:[0,0]};
  salvage=true;wave=0;links=0;bonus=0;practice=false;time=0;units=[];foes=[];shots=[];coins=[];fields=[];fx=[];hazards=[];atp=startingATP();miss=0;sel=-1;chosen=nodeMode()?0:biome===3?1:2;next=0;series=0;sky=stage?4:6;clock=0;earned=0;phase='plan';pause(false);docs=makeDocs();blocks=[];focus=null;loss='';script=sequence();
  cd=deck.map(()=>0);applied=cooldown.slice();carrier=null;
@@ -243,7 +243,7 @@ function update(dt){
  }
  if(time>=sky){makeCoin(xs[(series*3+1)%8],ys[series%ys.length],true);sky+=nodeMode()&&stage>=15?9:stage?7:8;series++}
  blocks=blocks.filter(v=>v.end>time);fields=fields.filter(v=>time<v.until);
- updateHazards(dt);if(larynx)advanceAir();if(cervix)zoneSpread();if(nodeMode())nodeAdvance();
+ updateHazards(dt);if(larynx||airDrops.length||airSweeps.length)advanceAir();if(cervix)zoneSpread();if(nodeMode())nodeAdvance();
  units=units.filter(u=>!u.breakAt||time<u.breakAt);
  for(const u of units){
   if(u.due>time||u.mute>time||!period[u.i])continue;
@@ -314,7 +314,7 @@ function update(dt){
    miss++;loss='第 '+(f.row+1)+' 路'+(f.pap?'乳头状瘤灶超时':f.k==='t'?'感染格超时':'防线被突破');effect(f.x,ys[f.row],'pop',loss,'#ff8569');f.hp=0
   }
  }
- // 菌膜没有进攻能力，漏带定点卡也可以清完其余目标过关。
+
  if(crypt&&next===script.length&&!hazards.length&&!foes.some(f=>f.hp&&f.k!=='film')){
   for(const f of foes)if(f.k==='film')f.hp=0
  }

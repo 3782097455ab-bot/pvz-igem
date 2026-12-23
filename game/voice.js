@@ -59,7 +59,7 @@ function closeVoice(){
  if(!larynx)return;
  [waves[3],tactics[3],openings[3]]=voiceBase;larynx=null;switchLanes()
 }
-function voiceMenu(){closeZone();closeCrypt();closeVoice();go('voice')}
+function voiceMenu(){selectChapter(4)}
 function enterVoice(n){
  closeCrypt();closeVoice();stage=0;biome=3;nodePractice=false;larynx=voicePlan[n-1];
  const {lanes,rounds,ids,spots,tip}=larynx;switchLanes(lanes);

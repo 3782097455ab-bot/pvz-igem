@@ -1,5 +1,4 @@
 'use strict';
-// 第三章独立试验。复用战斗结算，关序与推荐阵容不写入主线。
 const cryptPlan=[
  ['第一道弯','第 4 列有褶皱。看箭头预判出口，点浆细胞抛射，或开探灯让直射越过弯道。',
   '单弯 2D3 6P2 10P4 14D3','两翼 1D2 5P4 9D4 13P2'],
@@ -41,34 +40,12 @@ const cryptBase=[waves[2],tactics[2],openings[2]];
 function closeCrypt(){
  if(crypt){[waves[2],tactics[2],openings[2]]=cryptBase;crypt=null}
 }
-function cryptMenu(){
- closeCrypt();go('crypt')
-}
+function cryptMenu(){selectChapter(3)}
 function enterCrypt(n){
  closeCrypt();switchLanes();stage=0;biome=2;nodePractice=false;
  crypt=cryptPlan[n-1];waves[2]=crypt.rounds;tactics[2]=[['推荐阵容',crypt.ids,crypt.tip]];openings[2]=[crypt.spots];openPicker()
 }
-function cryptLevels(){
- bg('m3');shade(.5);plate(104,52,1464,828);
- button(1321,90,195,64,'主菜单',()=>go('home'),'cream',25);
- button(154,90,208,64,'第四章',voiceMenu,'teal',26);
- txt(c,'第三章试验场   ·   腭扁桃体隐窝',836,122,43,'#ffe4a6');
- line('前三关守单岔口，3-4 起金色岔口绕行、青色岔口返回原路。',836,194,26,1350,'#c3fff3');
- cryptPlan.forEach(({n,title,rounds},j)=>{
-  const x=163+j%3*457,y=252+Math.floor(j/3)*137;
-  button(x,y,427,78,'3-'+n+'   '+title,()=>enterCrypt(n),n===1||n===4?'gold':'teal',29);
-  line(rounds.length+' 波   ·   '+(['隐窝探灯','抛射追踪','新卡 · 黏液网','双岔口与球囊','A 群链球菌','新卡 · 中性粒细胞','红格与折返','隐窝菌膜','双岔口变位'][j]),x+214,y+105,22,407,'#fff0cb')
- });
- for(let j=0;j<2;j++){
-  const x=162+j*690;panel(c,x,675,659,109,22,'#0b3246','#45888b',3);
-  cryptIcon(j,x+62,730,85);line(toolBook[3+j][0]+'   ·   '+(j?'25 ATP，冷却 20 秒':'免费，冷却 16 秒'),x+124,708,25,512,'#ffda82','left');
-  line(j?'将一路移动目标推回约一格，保留换路记录。':'照亮一路 7 秒，让直射穿过弯口。',x+124,751,22,520,'#d0fff7','left')
- }
- button(172,802,268,54,'第二章',nodeSelect,'cream',23);
- line('独立试玩  ·  不写主线进度',740,832,24,560,'#bde8e6');
- button(1069,799,435,59,'3-10   隐窝翻翻乐',()=>openFinal(3),'gold',27)
-}
-toolBook.push(['隐窝探灯','第三章试验场 3-1 起可用。开战后点探灯，再点一路，让本路直射越过第 4 列褶皱，持续 7 秒。免费，冷却 16 秒。'],['回流球囊','第三章试验场 3-4 起可用。点球囊再点一路，花 25 ATP 将本路移动敌人推回约一格。不会重复拐弯，对固定目标无效。冷却 20 秒。']);
+toolBook.push(['隐窝探灯','3-1 起可用。开战后点探灯，再点一路，让本路直射越过第 4 列褶皱，持续 7 秒。免费，冷却 16 秒。'],['回流球囊','3-4 起可用。点球囊再点一路，花 25 ATP 将本路移动敌人推回约一格。不会重复拐弯，对固定目标无效。冷却 20 秒。']);
 function cryptIcon(i,x,y,w){
  c.save();c.translate(x,y);c.scale(w/104,w/104);c.rotate(-.57);
  if(i===0){

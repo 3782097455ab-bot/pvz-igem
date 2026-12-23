@@ -2,11 +2,11 @@
 threats.king=['HPV 大魔王','右侧金框内的三路能打中本体。传送带免费供卡。点浆细胞抛射，点隐窝拆除倒计时。击破八段生命值即可获胜。'];
 targetRoles.king='首领';
 zoneNotes.king='不同部位取自独立情境。魔王招式是游戏设定。';
-const kingKey='epiwatch.king.v2', kingHP=[1240,2480,3752,3480,3824,4096,4456,5000];
+const kingKey='epiwatch.king.v2',kingSlot=()=>freePlay?'epiwatch.free.king':kingKey, kingHP=[1240,2480,3752,3480,3824,4096,4456,5000];
 const kingActs=[
  [4,'无声入场','宫颈筛查 · 初次检查','我最近挺好的，没觉得哪儿不舒服。','这次筛查查出了高危型 HPV。很多人感染后没有明显不适。先把这次的结果留好。','带上前四章练就的本领，守住五路，击碎魔王的王冠！'],
  [0,'裂口佯攻','皮肤科 · 手指','我手指上长了个小疙瘩，摸着有点糙。','有些类型的 HPV 会引起寻常疣。手指上长了疣，尽量别去抠它。','依次点裂口两端的圆圈。带屑颗粒走过的格子要清理。'],
- [1,'淋巴回流','查体 · 颈部淋巴结','医生，您刚才摸我脖子，是在看什么呀？','我在检查淋巴结。附近组织里的抗原会随淋巴液到这里，免疫细胞在这儿识别它们。','接齐三枚信号，漏一枚会丢一半卡。巨噬细胞负责胞葬。'],
+ [1,'淋巴回流','查体 · 颈部淋巴结','前几天嗓子疼，今天这儿按着还有点儿疼。','我摸一下颈部的淋巴结。附近有炎症时，淋巴结有时会肿起来，按着会疼。','接齐三枚信号，漏一枚会丢一半卡。巨噬细胞负责胞葬。'],
  [2,'隐窝伏击','耳鼻喉科 · 口咽','这几天咽口水的时候，嗓子有点疼。','扁桃体表面有些小凹陷，叫隐窝。部分口咽癌与 HPV 有关，但嗓子疼有很多原因，光凭这一点判断不了。','点开隐窝，留意转、回两道岔口。中性粒细胞能挡一次冲撞。'],
  [3,'声带逆流','耳鼻喉科 · 喉部','今天早上打电话，说着说着，嗓子就哑了。','声音嘶哑有很多原因。这个病例里，喉乳头状瘤影响了声带振动。这类病变常和 HPV 6 型或 11 型有关。','注意风向，点声波震散黏液，帮伙伴稳住阵脚。'],
  [4,'旧址再现','宫颈筛查 · 后来复查','上次的报告我也带来了。跟这次比，有变化吗？','这次又查出了同一种高危型 HPV。我们把两次的结果放在一起看，再决定接下来怎么检查。','五路各有机关。看预告安排防线，记忆 T 会追击金色标记。'],
@@ -37,13 +37,13 @@ const kingBelts=[
  cycle:[1,9,c, 1,7,20, 1,a,2, 1,19,b, 1,d,11, 1,12,10]
 }));
 let king;
-function kingBook(from='zone'){showBook(from);tab=1;detail=bookEnemies().indexOf('king')}
+function kingBook(from='levels'){showBook(from);tab=1;detail=bookEnemies().indexOf('king')}
 function kingStart(n=0){
  return {n,team:[[1,0,1],[1,0,3]],spent:[]}
 }
 function kingLoad(){
  try{
-  const v=JSON.parse(localStorage.getItem(kingKey)||localStorage.getItem('epiwatch.king.v1'));
+  const v=JSON.parse(localStorage.getItem(kingSlot())||(!freePlay&&localStorage.getItem('epiwatch.king.v1')));
   if(v&&Number.isInteger(v.n)&&v.n>0&&v.n<8&&Array.isArray(v.spent)&&Array.isArray(v.team)){
    const team=v.team.filter(([i,col,r])=>kingSlots.includes(i)&&Number.isInteger(col)&&col>=0&&col<6&&kingRows.includes(r));
    return {n:v.n,team,spent:v.spent.filter(r=>kingRows.includes(r))}
@@ -76,11 +76,12 @@ function kingRestore(auto=false){
 function kingAdvance(){
  const k=king;
  if(k.n===7){
-  try{localStorage.setItem('epiwatch.zone.10','1');localStorage.setItem(kingKey,JSON.stringify(kingStart()));localStorage.setItem('epiwatch.king.v1','null')}catch{localOK=false}
+  recordClear(50);
+  try{localStorage.setItem(kingSlot(),JSON.stringify(kingStart()))}catch{localOK=false}
   kingMode('win');return
  }
  k.save={n:k.n+1,team:k.units.filter(u=>u.hp>0).map(u=>[u.i,u.col,u.r]),spent:k.spent.slice()};
- try{localStorage.setItem(kingKey,JSON.stringify(k.save))}catch{localOK=false}
+ try{localStorage.setItem(kingSlot(),JSON.stringify(k.save))}catch{localOK=false}
  kingRestore(true)
 }
 const kingAt=(col,r)=>king.units.find(u=>u.col===col&&u.r===r&&u.hp>0);

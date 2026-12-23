@@ -1,5 +1,5 @@
 'use strict';
-// 第四章仅在试验场中覆盖自由地图。P 小病毒，G 三颗团，R 冲刺，M 黏液栓，L 乳头状瘤灶。
+
 let larynx=null,airDrops=[],airSweeps=[];
 const voiceBase=[waves[3],tactics[3],openings[3]];
 const voiceDeck=[0,1,17,18,2,9,7,6,8,3,12,11,4,10,16];
@@ -59,7 +59,7 @@ function closeVoice(){
  if(!larynx)return;
  [waves[3],tactics[3],openings[3]]=voiceBase;larynx=null;switchLanes()
 }
-function voiceMenu(){closeZone();closeCrypt();closeVoice();go('voice')}
+function voiceMenu(){selectChapter(4)}
 function enterVoice(n){
  closeCrypt();closeVoice();stage=0;biome=3;nodePractice=false;larynx=voicePlan[n-1];
  const {lanes,rounds,ids,spots,tip}=larynx;switchLanes(lanes);

@@ -1,5 +1,5 @@
 'use strict';
-// All artwork uses the same logical coordinates as the field and the atlas.
+
 function royalPath(d,fill,stroke,w=2){
  const p=new Path2D(d);
  if(fill){c.fillStyle=fill;c.fill(p)}
@@ -17,7 +17,7 @@ function kingArt(x,y,size,t,life=8,raise=0,hurt=0){
  c.save();c.translate(x,y);c.scale(size/300,size/300);c.lineJoin='round';c.lineCap='round';
  oval(c,0,126,88+4*b,12,'#4113414f');
  c.translate(0,11+b*6);c.rotate(.034*Math.sin(2*t));
- // Mantle and articulated pauldrons
+
  royalPair(d=>{
   c.rotate(.04*Math.sin(t*4+d));
   p('M34 9 Q100 -12 108 48 Q110 85 138 97 Q112 113 92 97 L98 118 Q43 105 33 77Z',grad(5,104,'#9c378e','#30154c'),ink,6);
@@ -65,7 +65,7 @@ function kingArt(x,y,size,t,life=8,raise=0,hurt=0){
  }else{facet(0,-56,21,t*.2);p('M-67 -33 L-23 -15 L0 -25 L24 -14 L68 -35',null,'#ffc875',5)}
  c.restore()
 }
-// Five independent locations. No travelling tracer between cases.
+
 const kingSites=[[-150,350],[-26,110],[0,73],[0,99],[0,321]];
 function kingBody(x,y,site,t){
  const p=royalPath,edge='#9bf5eb';

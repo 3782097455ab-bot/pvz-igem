@@ -65,8 +65,8 @@ ready.then(()=>{
  }
  for(const strategy of [0,1,2,null])for(const delay of [.15,.3,.5])trial(strategy,delay);
  for(const amp of [.02,.1]){console.log('220 Hz, amplitude',amp);assert.equal(trial(null,.3,false,amp)[2],'won')}
- const r=trial(null,.3,true);
+ cleared=39;const r=trial(null,.3,true);
  assert.equal(r[2],'won');assert(r[7]>31&&r[8]-r[7]>=24&&r[9]>84&&r[9]<108);
- assert.equal(localStorage.getItem('epiwatch.voice.10'),'1');
- render();clickAt(1180,648);assert.equal(page,'zone')
+ assert.equal(localStorage.getItem('epiwatch.campaign'),'40');
+ render();clickAt(1180,648);assert.equal(page,'levels');assert.equal(chapterTab,5)
 })`,scope)

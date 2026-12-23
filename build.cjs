@@ -4,6 +4,7 @@ async function build(){
  const source='game',out='site';
  await fs.mkdir(path.join(out,'assets'),{recursive:true});
  await fs.writeFile(path.join(out,'.nojekyll'),'');
+ await fs.copyFile(path.join(source,'references.md'),path.join(out,'references.md'));
  let inSize=0,outSize=0;
  for(const file of await fs.readdir(path.join(source,'assets'))){
    const src=path.join(source,'assets',file),dst=path.join(out,'assets',file.replace(/\.png$/,'.webp'));
@@ -12,14 +13,15 @@ async function build(){
    inSize+=(await fs.stat(src)).size;outSize+=(await fs.stat(dst)).size
  }
  for(const file of await fs.readdir(source)){
-  if(!/\.(html|js)$/.test(file))continue;
+  if(file!=='index.html'&&!file.endsWith('.js'))continue;
   let body=(await fs.readFile(path.join(source,file),'utf8')).replaceAll('.png','.webp');
+  if(file.endsWith('.js'))body=body.replace(/^\s*\/\/.*$/gm,'').replace(/\n{3,}/g,'\n\n');
   if(file==='index.html'){
    // Small startup strip is available before the other art or game scripts arrive.
    const strip=await sharp(path.join(source,'assets','doctor.png')).resize(960,320).webp({quality:88}).toBuffer();
-   body=body.replace('<title>','<meta name="description" content="上皮守望 · HPV 微观防线。选择伙伴，收集 ATP，守住手指表皮，在引流淋巴结接应信使。"><link rel="icon" href="assets/shield.svg"><title>')
+   body=body.replace('<title>','<meta name="description" content="上皮守望 · HPV 微观防线。五章五十关，和免疫伙伴一起探索人体防线。Epithelial Guard · A bilingual HPV education game."><link rel="icon" href="assets/shield.svg"><title>')
     .replace('src="assets/doctor.webp"','src="data:image/webp;base64,'+strip.toString('base64')+'"')
-    .replaceAll('.js"','.js?v=relief15"');
+    .replaceAll('.js"','.js?v=guard16"');
   }
   await fs.writeFile(path.join(out,file),body)
  }

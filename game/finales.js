@@ -25,7 +25,7 @@ const relayLimit=relayRoutes.length*relayPeriod;
 const rewards=[1,9,16,15,7,2];
 function openFinal(n){
  closeCrypt();switchLanes();stage=0;nodePractice=false;biome=n-1;
- extra={n,state:'intro',t:0,demo:n===3||cleared<19};
+ extra={n,state:'intro',t:0,demo:freePlay};
  go('finale');
  if(n===2){
   Object.assign(extra,{choice:0,stock:[2,2,2],sent:[],counts:ys.map(()=>0),score:0,wrong:0,
@@ -49,6 +49,7 @@ function stepFinal(dt){
  e.t=e.n===2?Math.min(relayLimit,e.t+dt):e.t+dt;
  if(e.n===3){
   update(dt);
+  if(phase==='done')recordClear(30);
   if(phase==='lost'||phase==='done')e.state=phase==='done'?'won':'lost';
   return
  }
@@ -67,9 +68,7 @@ function stepFinal(dt){
  e.sent=e.sent.filter(f=>!f.done);
  if(e.score===relayTotal){
   e.state='won';
-  if(!e.demo&&cleared===19){
-   cleared=20;try{localStorage.setItem(progressKey,'20')}catch{localOK=false}
-  }
+  recordClear(20);
  }else if(e.t>=relayLimit)e.state='lost'
 }
 function relayTip(msg){extra.hint=msg;extra.msgAt=extra.t}
@@ -339,10 +338,10 @@ function finaleScene(){
   if(relay)nodeArt('relay',836,387,176,animTime);
   else cryptPortrait(16,836,387,176,animTime);
   line(relay?'送达 '+e.score+' / '+relayTotal+'    ·    错送 '+e.wrong+' 枚    ·    用时 '+Math.ceil(e.t)+' 秒':'已翻开 '+(30-e.left)+' / 30    ·    剩余防线 '+Math.max(0,2-miss)+' / 2',836,522,33,988,'#ffedc1');
-  line(pause?name:won?(relay?(e.demo?'练习完成，主线进度保持不变。':localOK?'第二章通关，进度已保存在当前浏览器。':'第二章通关，本次进度仅在当前页面保留。'):'特别关挑战成功！第三章试验场独立于主线进度。'):relay?'从左边还缺信号的伙伴出发，沿着弧线反向找到右侧入口。':'先搭好后排再翻右侧。点浆细胞可以向远端抛射。',836,599,26,996,'#baffe8')
+  line(pause?name:won?(relay?'信号全部送达。下一站是腭扁桃体隐窝。':'隐窝已清空。下一站是喉部声带。'):relay?'从左边还缺信号的伙伴出发，沿着弧线反向找到右侧入口。':'先搭好后排再翻右侧。点浆细胞可以向远端抛射。',836,599,26,996,'#baffe8')
  }
  button(365,666,277,78,'返回选关',back,'cream',28);
  if(pause||won)button(685,666,302,78,'重新挑战',()=>openFinal(e.n),'teal',28);
  const start=()=>{e.state='run'};
- button(intro||(!pause&&!won)?748:1028,666,intro||(!pause&&!won)?552:277,78,intro?(relay?(e.demo?'开始练习':'开始递送'):'开始翻找'):pause?'继续':won?(relay?'第三章试验场':'第四章试验场'):'再试一次',intro||pause?start:won?(relay?cryptMenu:voiceMenu):()=>{openFinal(e.n);extra.state='run'},'gold',30)
+ button(intro||(!pause&&!won)?748:1028,666,intro||(!pause&&!won)?552:277,78,intro?(relay?'开始递送':'开始翻找'):pause?'继续':won?(relay?'第三章':'第四章'):'再试一次',intro||pause?start:won?(relay?cryptMenu:voiceMenu):()=>{openFinal(e.n);extra.state='run'},'gold',30)
 }

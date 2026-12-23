@@ -61,12 +61,12 @@ function play(n,delay,mode='normal',fps=30){
  }
  return {win:phase==='done',seconds:Math.round(time),docs:docs.filter(d=>d.state==='ready').length,atp,decisions,missed:nodeState.missed,received:nodeState.delivered,stored:nodeState.stored,eaten:nodeState.eaten,loss}
 }
-nodeSelect();shot('第二章-选关');clickAt(772,584);assert(nodePractice);assert.equal(stage,18);shot('第二章-选卡');
+freePlay=true;nodeSelect();shot('第二章-选关');clickAt(772,534);assert(freePlay);assert.equal(stage,18);shot('第二章-选卡');
 showBook('pick');tab=0;for(let i=0;i<bookCards.length;i++){detail=i;render();if(i===12)shot('全章-出战卡')}
 tab=1;for(let i=0;i<enemies.length+nodeKeys.length;i++){detail=i;render();if(listKey(i)==='relay')shot('第二章-图鉴')}
 function listKey(i){return [...enemies,...nodeKeys][i]}
 assert.equal(cleared,0);play(11,.5);assert.equal(cleared,0);
-cleared=10;nodeSelect();render();clickAt(288,304);assert.equal(stage,11);assert(!nodePractice);
+freePlay=false;cleared=10;nodeSelect();render();clickAt(288,304);assert.equal(stage,11);assert(!nodePractice);
 for(let n=11;n<20;n++){
  if(n===16)shot('第二章-复合物选卡');
  const result=play(n,.5,'story');console.log(n,result.win,result.seconds,result.docs,result.missed,result.received,result.stored,result.eaten,result.loss);
@@ -74,7 +74,7 @@ for(let n=11;n<20;n++){
  assert.equal(cleared,n);assert.equal(+localStorage[progressKey],n);assert.equal(page,'prize');assert.equal(award,prizes[n-1]??-1);
  render();if(awaitCard){clickAt(820,440);sim(.8);shot('第二章-'+deck[award][0])}
  sim(.7);clickAt(1080,801);
- if(n<19)assert.equal(stage,n+1);else {assert.equal(page,'finale');assert.equal(extra.n,2);nodeSelect()}
+ if(n<19)assert.equal(stage,n+1);else {assert.equal(page,'guide');guideStart();assert.equal(page,'finale');assert.equal(extra.n,2);nodeSelect()}
 }
 launchStage(1);assert.equal(ys.length,5);launchStage(0,1);assert.equal(waves[1],baseNode[0]);
 enterNode(16,true);preset(0);confirmDeck();start();script=[[60,1,'grain',7]];

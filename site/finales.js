@@ -1,5 +1,5 @@
 'use strict';
-// 两个特别关共享暂停与结算。主线进度只在正式完成 2-10 时推进。
+
 let extra;
 const isReveal=()=>page==='finale'&&extra.n===3;
 const cargo=[
@@ -9,7 +9,7 @@ const cargo=[
 ];
 const relayOrder=[0,1,2,0,1],relayQuota=4,relayPeriod=7,travel=2.4;
 const relayTotal=relayQuota*relayOrder.length;
-// 每行是从右侧入口到左侧终点的映射。相邻两轮分别改动 3、4、5、4、5、5、5、5 路。
+
 const relayRoutes=[
  [0,1,2,3,4],
  [1,2,0,3,4],
@@ -25,7 +25,7 @@ const relayLimit=relayRoutes.length*relayPeriod;
 const rewards=[1,9,16,15,7,2];
 function openFinal(n){
  closeCrypt();switchLanes();stage=0;nodePractice=false;biome=n-1;
- extra={n,state:'intro',t:0,demo:n===3||cleared<19};
+ extra={n,state:'intro',t:0,demo:freePlay};
  go('finale');
  if(n===2){
   Object.assign(extra,{choice:0,stock:[2,2,2],sent:[],counts:ys.map(()=>0),score:0,wrong:0,
@@ -49,6 +49,7 @@ function stepFinal(dt){
  e.t=e.n===2?Math.min(relayLimit,e.t+dt):e.t+dt;
  if(e.n===3){
   update(dt);
+  if(phase==='done')recordClear(30);
   if(phase==='lost'||phase==='done')e.state=phase==='done'?'won':'lost';
   return
  }
@@ -67,14 +68,11 @@ function stepFinal(dt){
  e.sent=e.sent.filter(f=>!f.done);
  if(e.score===relayTotal){
   e.state='won';
-  if(!e.demo&&cleared===19){
-   cleared=20;try{localStorage.setItem(progressKey,'20')}catch{localOK=false}
-  }
+  recordClear(20);
  }else if(e.t>=relayLimit)e.state='lost'
 }
 function relayTip(msg){extra.hint=msg;extra.msgAt=extra.t}
-// 将排列拆为相邻水道的两两交叉，避免多条线在同一点重合。
-// 图形、终点和在途信号共用同一条路径，换道只影响新出发的信号。
+
 function weaveChannels(exits){
  const lanes=exits.map((_,i)=>i),paths=lanes.map(i=>[i]);
  for(let step=0;step<lanes.length;step++){
@@ -168,7 +166,7 @@ function relayScene(){
   const u=clamp((t-f.start)/travel);
   const p=u+Math.sign(f.path[0]-f.to)*.08*Math.sin(PI*u);
   const x=channelX(p)-58*clamp((p-.92)/.08),y=channelY(f.path,p);
-  // 换道后只给仍在途的信号保留一条细光轨，抵达后立即消失。
+
   if(f.path!==channel(f.path[0])&&p<.92){
    c.save();c.beginPath();c.moveTo(x,y);
    for(let h=p;h<=1;h+=.01)c.lineTo(channelX(h),channelY(f.path,h));
@@ -182,7 +180,6 @@ function relayScene(){
  line(t-e.msgAt<3?e.hint:'从左侧图案沿水道找入口。交叉处顺着弧线走，不拐进另一条水道。',836,898,26,1385,'#ffefc5')
 }
 
-// 3-10。每行各有三张一次性卡、三个敌人。开局五张浆细胞保证可布防。
 function makePockets(){
  const tiles=[];
  for(let row=0;row<5;row++){
@@ -242,7 +239,7 @@ function revealTap(x,y){
   tell(id===16?'小盾可挡一次菌链冲撞，挡住后仍能近身群攻。':id===1?'点场上的浆细胞可抛射，优先打最远的目标。':deck[id][0]+'已使用，剩余 '+extra.hand[id]+' 次。')
  }
 }
-// 褶皱由两片组织合拢。打开时各自向外卷开，暴露可部署的格子。
+
 function pocketArt(v,active=extra.state==='run'&&sel<0){
  const {row,col,opened}=v,x=xs[col],y=ys[row],safe=col===2,gate=col===5||col===3;
  const p=opened===null?0:clamp((time-opened)/.4);
@@ -339,10 +336,10 @@ function finaleScene(){
   if(relay)nodeArt('relay',836,387,176,animTime);
   else cryptPortrait(16,836,387,176,animTime);
   line(relay?'送达 '+e.score+' / '+relayTotal+'    ·    错送 '+e.wrong+' 枚    ·    用时 '+Math.ceil(e.t)+' 秒':'已翻开 '+(30-e.left)+' / 30    ·    剩余防线 '+Math.max(0,2-miss)+' / 2',836,522,33,988,'#ffedc1');
-  line(pause?name:won?(relay?(e.demo?'练习完成，主线进度保持不变。':localOK?'第二章通关，进度已保存在当前浏览器。':'第二章通关，本次进度仅在当前页面保留。'):'特别关挑战成功！第三章试验场独立于主线进度。'):relay?'从左边还缺信号的伙伴出发，沿着弧线反向找到右侧入口。':'先搭好后排再翻右侧。点浆细胞可以向远端抛射。',836,599,26,996,'#baffe8')
+  line(pause?name:won?(relay?'信号全部送达。下一站是腭扁桃体隐窝。':'隐窝已清空。下一站是喉部声带。'):relay?'从左边还缺信号的伙伴出发，沿着弧线反向找到右侧入口。':'先搭好后排再翻右侧。点浆细胞可以向远端抛射。',836,599,26,996,'#baffe8')
  }
  button(365,666,277,78,'返回选关',back,'cream',28);
  if(pause||won)button(685,666,302,78,'重新挑战',()=>openFinal(e.n),'teal',28);
  const start=()=>{e.state='run'};
- button(intro||(!pause&&!won)?748:1028,666,intro||(!pause&&!won)?552:277,78,intro?(relay?(e.demo?'开始练习':'开始递送'):'开始翻找'):pause?'继续':won?(relay?'第三章试验场':'第四章试验场'):'再试一次',intro||pause?start:won?(relay?cryptMenu:voiceMenu):()=>{openFinal(e.n);extra.state='run'},'gold',30)
+ button(intro||(!pause&&!won)?748:1028,666,intro||(!pause&&!won)?552:277,78,intro?(relay?'开始递送':'开始翻找'):pause?'继续':won?(relay?'第三章':'第四章'):'再试一次',intro||pause?start:won?(relay?cryptMenu:voiceMenu):()=>{openFinal(e.n);extra.state='run'},'gold',30)
 }

@@ -1,5 +1,5 @@
 'use strict';
-// 每行是一个波次。事件使用 [相对秒数, 从 0 开始的路, 类型, 可选列]。
+
 const waves=[
  [
   ['裂口初现',[[1,2,'special'],[4,1,'p'],[7,3,'t',4],[10,3,'special']]],
@@ -23,7 +23,7 @@ const waves=[
   ['多点告急',[[1,2,'f'],[2,1,'special'],[3,3,'special'],[5,4,'p'],[7,0,'g'],[8,0,'special'],[9,4,'special'],[12,2,'g'],[15,2,'special'],[16,1,'special']]]
  ]
 ];
-// 编排时只处理末波。旗手先入场，随后邻路交错增援，原有教学事件仍按原顺序发生。
+
 function finale(rounds,lanes,escort=4){
  const last=rounds.at(-1),old=last[1];
  const flag=old.find(e=>e[2]==='f')?.[1]??Math.floor((lanes-1)/2);
@@ -55,8 +55,7 @@ const tactics=[
 ];
 let wave=0,links=0,bonus=0,practice=false;
 function waveTime(){return phase==='play'?Math.max(0,clock):time}
-// Keep compulsory lessons, special abilities, infected tiles and flag times.
-// Optional movement pressure costs 1 (single) or 3 (cluster). Never raise the budget.
+
 function sequence(random=Math.random){
  const template=waves[biome][wave][1];
  if(nodeMode())return nodeSequence(template,random);
@@ -67,7 +66,7 @@ function sequence(random=Math.random){
  for(const e of template){
   const [sec,row,kind]=e;
   if(e===flex&&random()<.42){
-   // A lighter staggered pair occupies a little less budget than one compact trio.
+
    result.push([sec,row,'p'],[sec+2.25,row,'p']);
   }else if(kind==='p'){
    const shifted=sec+(random()<.5?-.55:.55);
@@ -95,7 +94,6 @@ function blocking(f){
 function tripletCatch(f){return f.k==='g'&&f.hp-f.res>20&&(fieldHit(f)||blocking(f))}
 function projectedCol(sec){return 3+Math.floor(sec/7)%3}
 
-// 推荐站位沿用普通点卡的费用、冷却和占格检查。
 const openings=[
  [[[9,3,2],[8,4,2]],[[0,0,0],[1,1,2],[3,4,3]]],
  [[[1,1,2],[11,1,1],[0,0,0],[8,4,2]],[[9,6,2],[3,4,1]]],
