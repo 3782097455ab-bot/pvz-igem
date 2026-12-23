@@ -44,6 +44,26 @@ ready.then(()=>{
   k.selected=null;hit()
  }
  openKing();kingMode('field');
+ const oldHp=[1550,3100,4690,4350,4780,5120,5570,6250];
+ const offered=new Set();
+ for(let n=0;n<8;n++){
+  king.save=kingStart(n);kingRestore();
+  assert.equal(king.hp,oldHp[n]*4/5);
+  assert.equal(king.cards.length,8);
+  assert.deepEqual(king.cards.slice(0,3).map(v=>v.i),[1,1,1]);
+  for(const v of king.cards)offered.add(v.i);
+  const chosen=king.selected=king.cards[3];
+  for(let j=0;j<36;j++){
+   if(j===4)kingDeal(9);
+   kingDeal();
+   assert.equal(king.cards.length,9);assert(king.cards.includes(chosen));
+   assert.equal(king.cards.at(-1).i===1,j%3===0);
+   assert(king.cards.some(v=>v.i===1));
+   offered.add(king.cards.at(-1).i)
+  }
+ }
+ assert(kingSlots.every(i=>offered.has(i)));
+ king.save=kingStart();kingRestore();kingMode('field');
  const hp=king.hp;
  kingHurt(20,0);assert.equal(king.hp,hp);kingHurt(10,1);assert.equal(king.hp,hp-10);
  units.length=0;kingCast('pot');
@@ -62,7 +82,7 @@ ready.then(()=>{
  kingLaser(1);assert.equal(wall.hp,2);kingLaser(1);assert.equal(wall.hp,0);assert.equal(back.hp,2);
  kingLaser(1);assert.equal(back.hp,1);assert.equal(units[0].hp,1);assert.equal(units[1].hp,2);
  reset();kingCast('signal');const batch=king.events.slice();
- kingResolve(batch[0],true);kingResolve(batch[1],false);kingResolve(batch[2],false);assert.equal(king.cards.length,3);
+ kingResolve(batch[0],true);kingResolve(batch[1],false);kingResolve(batch[2],false);assert.equal(king.cards.length,4);
  reset();kingMark();const center=king.events[1];kingTap(xs[center.col],ys[center.r]);assert.equal(king.events.length,3);
  assert.equal(center.kind,'cluster');king.t=time=15;kingEventTick(.01);assert.equal(king.events.length,4);
  reset();king.vertical=true;kingMark();const middle=king.events[1];king.t=time=10;
@@ -73,7 +93,7 @@ ready.then(()=>{
  reset();const lob=kingSpawn(1,'lobber');kingMoveMob(lob,.02);king.t=time=4.2;kingMoveMob(lob,.02);assert.equal(units[0].mute,10.2);
  reset();kingUnit(11,1,1);const covered=kingSpawn(1,'lobber');kingMoveMob(covered,.02);king.t=time=4.2;kingMoveMob(covered,.02);assert.equal(units[0].mute,0);
  reset();kingCast('signal');const group=king.events.slice();king.t=time=2.4;kingEventTick(.02);for(const v of group)kingTap(v.x,ys[v.r]);assert.equal(group[0].batch.got,3);assert.equal(king.cards.at(-1).i,20);
- reset();kingCast('signal');king.t=time=8;kingEventTick(.02);assert.equal(king.cards.length,3);
+ reset();king.cards.pop();kingCast('signal');king.t=time=8;kingEventTick(.02);assert.equal(king.cards.length,3);
  reset();king.n=5;king.spent=[0,3];kingAdvance();assert.deepEqual(king.spent,[0,3]);king.save=kingStart();
  reset();const fl=kingSpawn(0,'flakes',xs[5]);fl.x=xs[4];kingMoveMob(fl,.02);assert(kingBlocked(5,0));
  king.selected=king.cards[0];kingTap(xs[5],ys[0]);assert(!kingAt(5,0));king.remove=true;kingTap(xs[5],ys[0]);assert(!kingBlocked(5,0));

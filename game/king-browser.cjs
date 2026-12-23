@@ -21,12 +21,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
      window.fake=dest.stream;return dest.stream
     }}})
    });
-   const launch=async hash=>{await p.goto(url+'?v=reunion14#'+hash,{timeout:90000,waitUntil:'domcontentloaded'});await wait()};
+   const launch=async hash=>{await p.goto(url+'?v=relief15#'+hash,{timeout:90000,waitUntil:'domcontentloaded'});await wait()};
    await launch('king');assert.equal(await p.evaluate(()=>page),'king');
    await hit(967,843);assert(await p.evaluate(()=>bookEnemies()[detail]==='king'));
    await hit(1430,775);await hit(1330,838);await p.waitForFunction(()=>king.mode==='field');
+   assert(await p.evaluate(()=>kingHP[0]===1240&&kingHP[7]===5000&&king.cards.slice(0,3).every(v=>v.i===1)));
    await hit(95,53);await hit(202,522);
-   assert(await p.evaluate(()=>king.units.length===3&&king.cards.length===6));
+   assert(await p.evaluate(()=>king.units.length===3&&king.cards.length===7&&kingAt(0,2).i===1));
    await p.waitForFunction(()=>king.damage>0);
    await hit(1552,69);assert(await p.evaluate(()=>paused));await hit(955,546);
    await p.evaluate(()=>{king.hp=1;kingHurt(1,king.row);tick(.05);kingAdvance()});
