@@ -10,9 +10,9 @@ const maps=['手指表皮','引流淋巴结','腭扁桃体隐窝','喉部声带'
 const grounds=['bg','m2','m3','m4','m5'];
 const imgs={},files={},vectors=['atp','marker','impact','basal','shield','alert'];
 let loadedImages=0;
-const imageKeys=[...keys,...grounds,'doctor','tile','flakes','fork','rush','junction','lobber','engulf','barrier','iga','home','prize','book','goldy','pulse','twiny','dome',...vectors];
+const imageKeys=['niaid-strep',...keys,...grounds,'doctor','tile','flakes','fork','rush','junction','lobber','engulf','barrier','iga','home','prize','book','goldy','pulse','twiny','dome',...vectors];
 const ready=Promise.all(imageKeys.map(async k=>{
-  const im=imgs[k]=new Image();im.src=files[k]='assets/'+k+(vectors.includes(k)?'.svg':'.webp');await im.decode();
+  const im=imgs[k]=new Image();im.src=files[k]='assets/'+k+(k==='niaid-strep'?'.jpg':vectors.includes(k)?'.svg':'.webp');await im.decode();
   window.gameLoader?.progress(++loadedImages/imageKeys.length);
 }));
 function raw(c,id,x,y,w,frame=0,rot=0){
@@ -20,7 +20,7 @@ function raw(c,id,x,y,w,frame=0,rot=0){
  const icon=id===0||id===7;
  pic(c,keys[id],x,y,w,w*(id===7?.715:1),rot,icon?-1:frame)
 }
-// Every clip has an independent time in seconds. Sprite frames supply the pose changes.
+
 function actor(c,id,x,y,t,clip='idle',p=0,scale=1,shadow=true,live=false){
  if(id===14)return bannerActor(c,x,y,t,clip,p,scale,shadow);
  c.save();c.translate(x,y);c.scale(scale,scale);

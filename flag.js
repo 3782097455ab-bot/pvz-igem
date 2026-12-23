@@ -1,4 +1,4 @@
-// The atlas uses absolute source pivots. Keep this object in sync with flag-atlas.json.
+
 const bannerAtlas={
   "image": "assets/flag.webp",
   "width": 2172,

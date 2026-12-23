@@ -73,7 +73,7 @@ function battle(){
  const preview=phase==='plan'&&!series||waiting;
  if(!reveal&&phase==='play'&&page!=='king'){
   panel(c,1204,143,431,42,19,waiting?'#236556':'#113147ea','#ffe7bb',2);
-  txt(c,waiting?'补阵  '+Math.ceil(-clock)+' 秒    ·    '+waves[biome][wave][0]:'第 '+(wave+1)+' 波    '+waves[biome][wave][0],1420,165,22,'#fff3c6')
+  line(waiting?'补阵  '+Math.ceil(-clock)+' 秒    ·    '+waves[biome][wave][0]:'第 '+(wave+1)+' 波    '+waves[biome][wave][0],1420,165,22,410,'#fff3c6')
  }
  if(!reveal&&(preview||phase==='play')){
   const marked=new Set();
@@ -183,7 +183,7 @@ function battle(){
   for(let i=1;i<4;i++)oval(c,s.x-15*i*Math.cos(a),s.y-15*i*Math.sin(a),8-i,8-i,'#ffdf5a');
   if(s.kind==='manual')badge(c,2,s.x,s.y,83);else raw(c,0,s.x,s.y,70,0,a+PI/2)
  }
- if(larynx)airMotion();
+ if(larynx||airDrops.length||airSweeps.length)airMotion();
  if(nodeMode())drawNodeJobs();
  showDocs();
  for(const v of coins){ring(c,v.x,v.y,37,'#fff1a5',5);pic(c,'atp',v.x,v.y,62)}
@@ -196,10 +196,10 @@ function battle(){
  }
  if(reveal)return revealHud();
  panel(c,102,870,1462,58,26,'#10384bec');
- txt(c,phase==='plan'?'自由布阵':phase==='play'?'第 '+(wave+1)+' / '+waves[biome].length+' 波':'挑战结束',276,900,26,'#ffdc87');
+ line(phase==='plan'?'自由布阵':phase==='play'?'第 '+(wave+1)+' / '+waves[biome].length+' 波':'挑战结束',252,900,26,221,'#ffdc87');
  c.save();c.font='bold 23px "Microsoft YaHei",sans-serif';c.fillStyle='#fff7d5';
- c.fillText(time<until?info:sel>=0?deck[sel][3]:phase==='plan'&&!series?planTip():waiting?'补给已到账，留意下一波预告。':label()+'   ·   '+waves[biome][wave][0],820,900,871);c.restore();
- txt(c,'医生 '+docs.filter(v=>v.state==='ready').length+' / '+docs.length,1380,900,26,'#ffdf8d');
+ c.fillText(tx(time<until?info:sel>=0?deck[sel][3]:phase==='plan'&&!series?planTip():waiting?'补给已到账，留意下一波预告。':label()+'   ·   '+waves[biome][wave][0]),820,900,871);c.restore();
+ line('医生 '+docs.filter(v=>v.state==='ready').length+' / '+docs.length,1403,900,26,231,'#ffdf8d');
 
  if(page==='king')return;
  if(!paused&&phase!=='lost')button(28,145,130,42,'菜单',()=>pause(true),'teal',21);

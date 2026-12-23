@@ -1,5 +1,5 @@
 'use strict';
-// 第五章 • 只在转化区试验场替换自由挑战配置。
+
 let cervix=null;
 const zoneBase=[waves[4],tactics[4],openings[4]];
 const zoneDeck=[0,1,19,20,3,8,9,2,12,6,7,11,4,10,16,17,18,15];
@@ -30,7 +30,7 @@ const zoneFacts=[
  '筛查有助于在癌症发生前发现宫颈病变。',
  '疫苗接种和宫颈筛查都是预防宫颈癌的重要措施。'
 ];
-// J 交界感染格，D 持续感染灶，C 异常细胞团，P 单颗，G 三颗团。
+
 const zonePlan=[
  ['交界巡查','亮线每 7 秒换列。效应 T 可在本路调位，点它再点空格。先守第 3 路第 5 列。',225,
  '相接 2J3 4P2 7P4 9J3 12G3 15P1 18P5','跟线 1G2 3J3 6P1 9P4 11J2 14G3 17P5','交汇 1J3 4G4 6P1 9J2 12G5 16P2'],
@@ -67,7 +67,7 @@ const zonePlan=[
 function closeZone(){
  if(cervix){[waves[4],tactics[4],openings[4]]=zoneBase;cervix=null}
 }
-function zoneMenu(){closeVoice();closeCrypt();closeZone();go('zone')}
+function zoneMenu(){selectChapter(5)}
 function enterZone(n){
  closeVoice();closeCrypt();closeZone();switchLanes();stage=0;biome=4;nodePractice=false;
  cervix=zonePlan[n-1];waves[4]=cervix.rounds;tactics[4]=[['推荐阵容',cervix.ids,cervix.tip]];openings[4]=[cervix.spots];openPicker()
@@ -97,29 +97,6 @@ function zoneSpread(){
   const row=f.row+(f.row<2?1:-1);
   spawn(row,'t',f.col);effect(f.x,ys[row],'pop','新增红格','#ffac84')
  }
-}
-function zoneLevels(){
- bg('m5');shade(.58);plate(74,42,1524,850);
- button(118,83,195,60,'第四章',voiceMenu,'cream',24);
- button(1354,83,193,60,'主菜单',()=>go('home'),'cream',24);
- title('第五章  ·  宫颈转化区',836,114,49);
- line('亮线提示鳞柱交界的位置，正常化生无需攻击。只处理红条目标并拦截移动颗粒。',836,186,25,1370,'#bffff4');
- for(const d of zonePlan){
-  const i=d.n-1,x=123+i%3*482,y=228+Math.floor(i/3)*140;
-  let done=false;try{done=localStorage.getItem('epiwatch.zone.'+d.n)==='1'}catch{}
-  button(x,y,454,79,'5-'+d.n+'    '+d.name,()=>enterZone(d.n),done?'teal':[1,4,6].includes(d.n)?'gold':'cream',31);
-  line((done?'已通过  ·  ':'')+['移动交界','新卡 · 朗格汉斯细胞','持续感染灶','新卡 · 记忆 T 细胞','跨路扫描','异常细胞团','连续红条','两翼增援','综合挑战'][i],x+227,y+106,23,434,'#ffecbf')
- }
- for(const [j,k] of [19,20,'persist','cluster'].entries()){
-  const x=119+j*361,over=zone(x,666,348,132,()=>{showBook('zone');tab=j<2?0:1;detail=j<2?bookCards.indexOf(k):bookEnemies().indexOf(k)});
-  panel(c,x,666,348,132,24,over?'#215974':'#0a3042',j<2?'#74e3d7':'#f8ae89',3);
-  zoneArt(k,x+68,729,119,animTime,(animTime+j)%3);
-  line(j<2?deck[k][0]:threats[k][0],x+230,708,25,206,'#fff2cf');
-  line(['标记相邻三路','追击金色标记','两格耐久','六秒后扩展'][j],x+230,757,21,200,'#a3ebef')
- }
- let won=false;try{won=localStorage.getItem('epiwatch.zone.10')==='1'}catch{}
- button(121,815,476,53,'HPV 大魔王   ·   查看图鉴',()=>kingBook(),'teal',23);
- button(620,815,919,53,'5-10    无声的最后一格'+(won?'   ·   已通过':''),openKing,'gold',26)
 }
 function zoneArt(id,x,y,w,t,age=10){
  const pulse=Math.sin(Math.PI*clamp(age/.72)),wave=Math.sin(t*4+x*.005),ink='#321834';

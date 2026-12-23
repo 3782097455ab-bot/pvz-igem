@@ -1,5 +1,5 @@
 'use strict';
-// Vector sprites are rendered at the same resolution in battle, gallery and portraits.
+
 function nodeArt(k,x,y,w,t,mode='idle'){
  const pulse=Math.sin(t*5),beat=Math.sin(t*8),blink=t%2.8>2.64;
  c.save();c.translate(x,y);c.scale(w/150,w/150);

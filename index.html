@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="上皮守望 · HPV 微观防线。选择伙伴，收集 ATP，守住手指表皮，在引流淋巴结接应信使。"><link rel="icon" href="assets/shield.svg"><title>上皮守望 · 微观防线</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="上皮守望 · HPV 微观防线。五章五十关，和免疫伙伴一起探索人体防线。Epithelial Guard · A bilingual HPV education game."><link rel="icon" href="assets/shield.svg"><title>上皮守望 · 微观防线</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse,#126563,#061d29);display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden;font:18px system-ui;color:#ffecc2}
 #world{width:min(100vw,177.68vh);width:min(100vw,177.68dvh);height:auto;aspect-ratio:1672/941;object-fit:contain;touch-action:none;user-select:none;outline:none;display:block}#world:fullscreen{width:100%;height:100%;background:#061d29}
@@ -112,6 +112,14 @@ window.gameLoader=(()=>{
  if(strip.complete)startRunner();else strip.addEventListener('load',startRunner,{once:true});
  function stop(){stopped=true;cancelAnimationFrame(handle)}
  function hide(){stop();root.hidden=true}
+ let en=false;
+ try{en=localStorage.getItem('epi.lang')==='en'}catch{}
+ if(en){
+  document.documentElement.lang='en';document.title='Epithelial Guard · HPV Defense';
+  document.getElementById('fbh').setAttribute('aria-label','FBH doctor running');
+  document.getElementById('status').textContent='Entering the microscopic world…';
+  document.getElementById('retry').textContent='Reload'
+ }
  function progress(value){
   if(failed)return;
   const pct=Math.round(value*100)+'%';counter.textContent=pct;root.style.setProperty('--progress',pct)
@@ -124,11 +132,11 @@ window.gameLoader=(()=>{
  }
  function error(){
   failed=true;stop();root.classList.add('failed');counter.hidden=true;
-  document.getElementById('status').textContent=location.protocol==='file:'?'素材加载失败，请检查 assets 文件夹。':'素材加载失败，请检查网络。';
+  document.getElementById('status').textContent=en?"Could not load assets. Check the connection or assets folder.":location.protocol==='file:'?'素材加载失败，请检查 assets 文件夹。':'素材加载失败，请检查网络。';
   const retry=document.getElementById('retry');retry.hidden=false;retry.onclick=()=>location.reload()
  }
  window.addEventListener('error',event=>{if(!stopped&&event.target instanceof HTMLScriptElement)error()},true);
  return {progress,finish,error}
 })();
 </script>
-<script defer src="drawing.js?v=relief15"></script><script defer src="flag.js?v=relief15"></script><script defer src="motion.js?v=relief15"></script><script defer src="arena.js?v=relief15"></script><script defer src="waves.js?v=relief15"></script><script defer src="friends.js?v=relief15"></script><script defer src="loadout.js?v=relief15"></script><script defer src="campaign.js?v=relief15"></script><script defer src="display.js?v=relief15"></script><script defer src="screens.js?v=relief15"></script><script defer src="library.js?v=relief15"></script><script defer src="combat.js?v=relief15"></script><script defer src="special.js?v=relief15"></script><script defer src="node-chapter.js?v=relief15"></script><script defer src="node-art.js?v=relief15"></script><script defer src="crypt.js?v=relief15"></script><script defer src="finales.js?v=relief15"></script><script defer src="voice.js?v=relief15"></script><script defer src="voice-art.js?v=relief15"></script><script defer src="zone.js?v=relief15"></script><script defer src="echo.js?v=relief15"></script><script defer src="king-art.js?v=relief15"></script><script defer src="king-scenes.js?v=relief15"></script><script defer src="king-rules.js?v=relief15"></script><script defer src="king.js?v=relief15"></script><script defer src="game.js?v=relief15"></script></body></html>
+<script defer src="drawing.js?v=guard16"></script><script defer src="flag.js?v=guard16"></script><script defer src="motion.js?v=guard16"></script><script defer src="arena.js?v=guard16"></script><script defer src="waves.js?v=guard16"></script><script defer src="friends.js?v=guard16"></script><script defer src="loadout.js?v=guard16"></script><script defer src="campaign.js?v=guard16"></script><script defer src="display.js?v=guard16"></script><script defer src="screens.js?v=guard16"></script><script defer src="library.js?v=guard16"></script><script defer src="combat.js?v=guard16"></script><script defer src="special.js?v=guard16"></script><script defer src="node-chapter.js?v=guard16"></script><script defer src="node-art.js?v=guard16"></script><script defer src="crypt.js?v=guard16"></script><script defer src="finales.js?v=guard16"></script><script defer src="voice.js?v=guard16"></script><script defer src="voice-art.js?v=guard16"></script><script defer src="zone.js?v=guard16"></script><script defer src="echo.js?v=guard16"></script><script defer src="king-art.js?v=guard16"></script><script defer src="king-scenes.js?v=guard16"></script><script defer src="king-rules.js?v=guard16"></script><script defer src="king.js?v=guard16"></script><script defer src="release.js?v=guard16"></script><script defer src="handbook.js?v=guard16"></script><script defer src="biology.js?v=guard16"></script><script defer src="english.js?v=guard16"></script><script defer src="game.js?v=guard16"></script></body></html>
